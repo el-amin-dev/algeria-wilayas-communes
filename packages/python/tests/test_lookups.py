@@ -148,7 +148,7 @@ def test_find_communes_by_name_disambiguates_by_wilaya() -> None:
     first — would be a silent data loss that no type error catches.
     """
     matches = find_communes_by_name("Sidi Ameur")
-    assert [c.wilaya for c in matches] == [32, 64]
+    assert [c.wilaya for c in matches] == [32, 68]
 
     assert [c.wilaya for c in find_communes_by_name("Souk El Had")] == [35, 48]
 

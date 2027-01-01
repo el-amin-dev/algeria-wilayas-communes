@@ -215,26 +215,26 @@ describe("search — the other anchored queries", () => {
 // ── The duplicated names — every result carries its wilaya ──────────────────
 
 describe("search — duplicated names are disambiguated by the wilaya", () => {
-  it("returns Sidi Ameur as two daïras and two communes, wilayas 32 and 64", () => {
+  it("returns Sidi Ameur as two daïras and two communes, wilayas 32 and 68", () => {
     // A result that were only a name would be undisambiguable. Four records
     // share the key `sidi ameur`; the documented tie-break orders them by kind
     // and then by wilaya code, so the whole array is pinned.
     const hits = search("sidi ameur");
     expect(hits.map((r) => [r.kind, r.wilaya.code])).toEqual([
       ["daira", 32],
-      ["daira", 64],
+      ["daira", 68],
       ["commune", 32],
-      ["commune", 64],
+      ["commune", 68],
     ]);
 
     // The two-element answer everyone quotes is the COMMUNE-FILTERED one. The
     // unfiltered call returns four results, and the difference is not cosmetic:
-    // `[32, 64, 32, 64]` is what a consumer building a disambiguation dropdown
+    // `[32, 68, 32, 68]` is what a consumer building a disambiguation dropdown
     // actually receives if they forget `kinds`.
     const communes = search("sidi ameur", { kinds: ["commune"] });
-    expect(communes.map((r) => r.wilaya.code)).toEqual([32, 64]);
-    expect(ids(communes)).toEqual(["32-sidi-ameur-sidi-ameur", "64-sidi-ameur-sidi-ameur"]);
-    expect(hits.map((r) => r.wilaya.code)).toEqual([32, 64, 32, 64]);
+    expect(communes.map((r) => r.wilaya.code)).toEqual([32, 68]);
+    expect(ids(communes)).toEqual(["32-sidi-ameur-sidi-ameur", "68-sidi-ameur-sidi-ameur"]);
+    expect(hits.map((r) => r.wilaya.code)).toEqual([32, 68, 32, 68]);
     expect(ids(hits.filter((r) => r.kind === "commune"))).toEqual(ids(communes));
   });
 
@@ -938,9 +938,9 @@ describe("search — the documented tie-break, asserted as an order", () => {
   });
 
   it("breaks a wilaya-code tie before it ever looks at the key", () => {
-    // Same score, same kind, different wilaya: 32 before 64, ascending.
+    // Same score, same kind, different wilaya: 32 before 68, ascending.
     const communes = search("sidi ameur").filter((r) => r.kind === "commune");
-    expect(communes.map((r) => r.wilaya.code)).toEqual([32, 64]);
+    expect(communes.map((r) => r.wilaya.code)).toEqual([32, 68]);
     expect(communes.map((r) => r.score)).toEqual([1, 1]);
   });
 });

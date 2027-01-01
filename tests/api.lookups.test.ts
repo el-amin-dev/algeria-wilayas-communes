@@ -109,10 +109,10 @@ describe("getDaira", () => {
 
   it("keeps the wilaya prefix load-bearing — the same slug in two wilayas is two records", () => {
     // 566 daïras carry only 545 distinct names, so an id without the wilaya
-    // prefix would collide. `Sidi Ameur` exists in wilaya 32 and wilaya 64.
+    // prefix would collide. `Sidi Ameur` exists in wilaya 32 and wilaya 68.
     expect(getDaira("32-sidi-ameur")?.wilaya).toBe(32);
-    expect(getDaira("64-sidi-ameur")?.wilaya).toBe(64);
-    expect(getDaira("32-sidi-ameur")).not.toBe(getDaira("64-sidi-ameur"));
+    expect(getDaira("68-sidi-ameur")?.wilaya).toBe(68);
+    expect(getDaira("32-sidi-ameur")).not.toBe(getDaira("68-sidi-ameur"));
   });
 
   it("returns undefined, not null, for an id that does not exist", () => {

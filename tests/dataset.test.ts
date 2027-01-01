@@ -154,7 +154,7 @@ describe("uniqueness", () => {
       COMMUNES.filter((c) => c.name.fr === "Sidi Ameur")
         .map((c) => c.wilaya)
         .sort((a, b) => a - b),
-    ).toEqual([32, 64]);
+    ).toEqual([32, 68]);
     expect(
       COMMUNES.filter((c) => c.name.fr === "Souk El Had")
         .map((c) => c.wilaya)
@@ -193,7 +193,7 @@ describe("names", () => {
 
 describe("provenance", () => {
   it("exports the source law verbatim", () => {
-    expect(SOURCE_LAW).toBe("Loi 26-06 du 4 avril 2026, JO n°25");
+    expect(SOURCE_LAW).toBe("Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40");
   });
 
   it("exports LAST_VERIFIED as an ISO date STRING, not a Date", () => {

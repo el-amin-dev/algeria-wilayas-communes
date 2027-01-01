@@ -16,9 +16,10 @@ Source file: `data/raw/reform.json`, validated by
   still does: paperwork, archives and records created before 2027 are on the
   58 map, and reading them still needs it.
 
-The 11 new wilayas are codes **59**–**69**: Aflou, El Abiodh Sidi Cheikh,
-El Aricha, El Kantara, Barika, Bou Saada, Bir El Ater, Ksar El Boukhari,
-Ksar Chellala, Ain Oussara, Messaad.
+The 11 new wilayas are codes **59**–**69**, as numbered by décret présidentiel
+26-206 (*JO* n°40, 3 June 2026): Aflou, Barika, El Kantara, Bir El Ater,
+El Aricha, Ksar Chellala, Ain Oussara, Messaad, Ksar El Boukhari, Bou Saada,
+El Abiodh Sidi Cheikh.
 
 ## The parent mapping does not exist in the dataset, and is not guessed
 

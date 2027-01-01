@@ -83,8 +83,8 @@ describe("provenance is quoted, not paraphrased", () => {
   }
 
   it("the published constants are the ones the docs claim", () => {
-    expect(DATA_VERSION).toBe("2.0.0");
-    expect(SOURCE_LAW).toBe("Loi 26-06 du 4 avril 2026, JO n°25");
+    expect(DATA_VERSION).toBe("3.0.0");
+    expect(SOURCE_LAW).toBe("Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40");
     expect(LAST_VERIFIED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
@@ -154,9 +154,16 @@ describe("the unverified parent-wilaya mapping never leaks", () => {
           // `| 59 Aflou | 03 Laghouat |`, or a sentence saying Aflou was
           // detached from Laghouat. Either name alone is innocent, which is why
           // the whole-document check produced false positives.
+          // `\b${parentCode}\b` is not tight enough: a word boundary sits
+          // between the "26" and the "-" of "décret 26-206" and of "Loi 26-06",
+          // so the instrument numbers this project cites in every one of these
+          // documents read as a leak of the candidate parent 26 Medea. Require
+          // the code NOT to be part of a longer numeric or hyphenated token. A
+          // real leak -- the table row `| 67 Ksar El Boukhari | 26 Medea |`, or
+          // a sentence detaching one from the other -- still trips it.
+          const codeAlone = new RegExp(`(?<![\\d-])${parentCode}(?![\\d-])`);
           const leaked =
-            line.includes(childName) &&
-            (line.includes(parentName) || new RegExp(`\\b${parentCode}\\b`).test(line));
+            line.includes(childName) && (line.includes(parentName) || codeAlone.test(line));
           expect(
             leaked,
             `${doc}:${i + 1} pairs "${childName}" with candidate parent "${parentCode} ${parentName}":\n  ${line.trim()}`,

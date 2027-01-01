@@ -100,7 +100,7 @@ class SearchResult:
         item: The matched record.
         wilaya: The owning wilaya, **always resolved**. Without it a result is
             undisambiguable: ``search("sidi ameur")`` legitimately returns two
-            communes, in wilaya 32 and wilaya 64.
+            communes, in wilaya 32 and wilaya 68.
         score: See the tier table in ``shared/contract/search.md``. Stable
             across releases so callers can threshold on it.
         matched: Which language layer matched - ``"ar"``, ``"fr"`` or ``"en"``.
@@ -620,7 +620,7 @@ def search(
         >>> search("سطيف")[0].matched
         'ar'
         >>> [r.wilaya.code for r in search("sidi ameur", kinds=["commune"])]
-        [32, 64]
+        [32, 68]
         >>> search("ain lahdjar", wilaya=19)[0].item.id
         '19-ain-azel-ain-lahdjar'
         >>> search("algier", fuzzy=True)[0].item.name.fr

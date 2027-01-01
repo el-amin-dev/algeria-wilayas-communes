@@ -1,4 +1,90 @@
-# Migrating from v1 to v2
+# Migrating
+
+- **[v2 → v3](#v2--v3-ten-wilaya-codes-were-wrong)** — the wilaya codes 60–69 change. Read this
+  if you store or index wilaya codes or record ids.
+- **[v1 → v2](#migrating-from-v1-to-v2)** — the typed API, the dual ESM/CJS build, the subpaths.
+
+---
+
+## v2 → v3: ten wilaya codes were wrong
+
+**This is a data correction, not an API change.** No function signature changes, no import moves,
+no field is renamed. What changes is which integer ten of the eleven new wilayas carry.
+
+`algeria-wilayas-communes` shipped wilayas 60–69 numbered against a permutation. The eleven names
+were each paired with the right communes — every commune count matched its name exactly — but the
+code attached to each pair was wrong. Corrected against **décret présidentiel n° 26-206**
+(*Journal Officiel* n°40, 3 June 2026), the only instrument that numbers them.
+
+| Was (v1, v2) | Is (v3) | Wilaya |
+|---|---|---|
+| 59 | **59** | Aflou *(unchanged)* |
+| 63 | **60** | Barika |
+| 62 | **61** | El Kantara |
+| 65 | **62** | Bir El Ater |
+| 61 | **63** | El Aricha |
+| 67 | **64** | Ksar Chellala |
+| 68 | **65** | Ain Oussara |
+| 69 | **66** | Messaad |
+| 66 | **67** | Ksar El Boukhari |
+| 64 | **68** | Bou Saada |
+| 60 | **69** | El Abiodh Sidi Cheikh |
+
+### Does this affect you?
+
+**No, if** you only look wilayas up by name, search, or resolve postal codes. Those all still
+return the same places; they now return them with the right code.
+
+**Yes, if** any of the following is true:
+
+1. **You store wilaya codes.** A row saved as wilaya `63` means Barika today and meant El Aricha
+   before. Nothing in your database marks which.
+2. **You store record ids.** Every daïra and commune id is prefixed with its wilaya code, so
+   `64-sidi-ameur-sidi-ameur` is now `68-sidi-ameur-sidi-ameur`. Ids for wilayas 1–58 are
+   untouched.
+3. **You hard-code a code in a URL, a filename or a `<select>`.** `data/by-wilaya/64.json` is now
+   Bou Saada's, not Ksar Chellala's.
+
+### Migrating stored data
+
+Apply this permutation once to any stored wilaya code in 60–69, and to the numeric prefix of any
+stored daïra or commune id. It is a bijection, so it is safe to apply exactly once and destructive
+to apply twice — **gate it on a migration flag, not on the values themselves**, because there is no
+way to tell an already-migrated row from an unmigrated one.
+
+```js
+// old code -> new code. 59 and 1..58 are unchanged.
+const WILAYA_V2_TO_V3 = { 60: 69, 61: 63, 62: 61, 63: 60, 64: 68, 65: 62, 66: 67, 67: 64, 68: 65, 69: 66 };
+
+const migrateCode = (code) => WILAYA_V2_TO_V3[code] ?? code;
+const migrateId = (id) => id.replace(/^(\d{2})-/, (_, c) => String(migrateCode(Number(c))).padStart(2, "0") + "-");
+```
+
+```python
+WILAYA_V2_TO_V3 = {60: 69, 61: 63, 62: 61, 63: 60, 64: 68, 65: 62, 66: 67, 67: 64, 68: 65, 69: 66}
+
+def migrate_code(code: int) -> int:
+    return WILAYA_V2_TO_V3.get(code, code)
+
+def migrate_id(record_id: str) -> str:
+    head, _, tail = record_id.partition("-")
+    return f"{migrate_code(int(head)):02d}-{tail}"
+```
+
+### How to check you are on the corrected data
+
+```js
+import { getWilaya, DATA_VERSION } from "algeria-wilayas-communes";
+getWilaya(60).name.fr;  // v3 → "Barika"   · v1/v2 → "El Abiodh Sidi Cheikh"
+DATA_VERSION;           // v3 → "3.0.0"
+```
+
+The reasoning, the primary sources, and why the wrong numbering survived two releases are in
+[DECISIONS.md ADR-023](DECISIONS.md) and [`data/raw/jo/`](../data/raw/jo/README.md).
+
+---
+
+## Migrating from v1 to v2
 
 This guide covers **both** packages — `algeria-wilayas-communes` on npm and
 `algeria-wilayas-communes` on PyPI. They publish from the same tag with the same

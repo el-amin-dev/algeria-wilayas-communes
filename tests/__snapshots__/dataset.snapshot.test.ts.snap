@@ -1,10 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`dataset fingerprint > COMMUNES fingerprint is unchanged 1`] = `"c9da6b936cc55f35ee96c8de15767182e5880f9512ad6aa2c9e68adf83c98704"`;
+exports[`dataset fingerprint > COMMUNES fingerprint is unchanged 1`] = `"a96eba5d0d0b34dd4de02492a3610ffbb9313d7b2075256347753bc866cfa805"`;
 
-exports[`dataset fingerprint > DAIRAS fingerprint is unchanged 1`] = `"1305a12a0634228fb328a673b65c72615a60476dd55d752873ef5fa42656f3bd"`;
+exports[`dataset fingerprint > DAIRAS fingerprint is unchanged 1`] = `"da4d0f86472f53e95605842d842c473f0e0254a88eec639233efc7a125dff911"`;
 
-exports[`dataset fingerprint > WILAYAS fingerprint is unchanged 1`] = `"2727f1ac7bdd0c416ad3a6da8bdb5af871bb23451e42a83d68ac7303075bf9c7"`;
+exports[`dataset fingerprint > WILAYAS fingerprint is unchanged 1`] = `"4b5d0defa0fcf8aa2ba33246ef3faa847d7c54b0d75e2d2db6ed886ef4f066a8"`;
 
 exports[`dataset summary > dataset summary is unchanged 1`] = `
 {
@@ -58,8 +58,8 @@ exports[`dataset summary > dataset summary is unchanged 1`] = `
     "48-ammi-moussa-el-hassi",
     "48-ammi-moussa-el-ouldja",
     "48-thenia-souk-el-had",
-    "64-sidi-ameur-sidi-ameur",
-    "66-chahbounia-bouaiche",
+    "67-chahbounia-bouaiche",
+    "68-sidi-ameur-sidi-ameur",
   ],
   "missingPostalCode": 48,
   "perWilaya": [
@@ -301,43 +301,43 @@ exports[`dataset summary > dataset summary is unchanged 1`] = `
     ],
     [
       60,
-      7,
+      8,
     ],
     [
       61,
-      4,
-    ],
-    [
-      62,
       5,
     ],
     [
-      63,
-      8,
-    ],
-    [
-      64,
-      23,
-    ],
-    [
-      65,
+      62,
       4,
     ],
     [
-      66,
-      21,
+      63,
+      4,
     ],
     [
-      67,
+      64,
       6,
     ],
     [
-      68,
+      65,
       10,
     ],
     [
-      69,
+      66,
       8,
+    ],
+    [
+      67,
+      21,
+    ],
+    [
+      68,
+      23,
+    ],
+    [
+      69,
+      7,
     ],
   ],
   "sharedPostalCodes": 17,

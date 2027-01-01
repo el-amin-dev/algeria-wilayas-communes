@@ -3,7 +3,7 @@
   "name": "algeria-wilayas-communes",
   "title": "Algeria administrative divisions — 69 wilayas, 566 daïras, 1541 communes",
   "description": "Algeria's administrative divisions current as of the 2026 reform (Loi 26-06). Trilingual names (Arabic, French, English) and postal codes. Most other sources still say 58 wilayas, which was correct only until April 2026.",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "created": "2026-07-20",
   "homepage": "https://github.com/el-amin-dev/algeria-wilayas-communes",
   "licenses": [

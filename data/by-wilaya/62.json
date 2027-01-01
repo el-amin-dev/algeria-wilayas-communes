@@ -1,62 +1,48 @@
 {
   "wilaya_num": 62,
   "code": "62",
-  "nom_ar": "القنطرة",
-  "nom_fr": "El Kantara",
-  "nom_en": "El Kantara",
-  "nb_dairas": 3,
-  "nb_communes": 5,
+  "nom_ar": "بير العاتر",
+  "nom_fr": "Bir El Ater",
+  "nom_en": "Bir El Ater",
+  "nb_dairas": 2,
+  "nb_communes": 4,
   "dairas": [
     {
-      "nom_ar": "جمورة",
-      "nom_fr": "Djemorah",
-      "nom_en": "Djemorah",
+      "nom_ar": "نقرين",
+      "nom_fr": "Negrine",
+      "nom_en": "Negrine",
       "communes": [
         {
-          "nom_ar": "جمورة",
-          "nom_fr": "Djemorah",
-          "nom_en": "Djemorah",
-          "code_postal": "07025"
+          "nom_ar": "فركان",
+          "nom_fr": "Ferkane",
+          "nom_en": "Ferkane",
+          "code_postal": "12044"
         },
         {
-          "nom_ar": "برانيس",
-          "nom_fr": "Branis",
-          "nom_en": "Branis",
-          "code_postal": "07023"
+          "nom_ar": "نقرين",
+          "nom_fr": "Negrine",
+          "nom_en": "Negrine",
+          "code_postal": "12024"
         }
       ],
       "nb_communes": 2
     },
     {
-      "nom_ar": "الوطاية",
-      "nom_fr": "El Outaya",
-      "nom_en": "El Outaya",
+      "nom_ar": "بئر العاتر",
+      "nom_fr": "Bir El Ater",
+      "nom_en": "Bir El Ater",
       "communes": [
         {
-          "nom_ar": "الوطاية",
-          "nom_fr": "El Outaya",
-          "nom_en": "El Outaya",
-          "code_postal": "07030"
-        }
-      ],
-      "nb_communes": 1
-    },
-    {
-      "nom_ar": "القنطرة",
-      "nom_fr": "El Kantara",
-      "nom_en": "El Kantara",
-      "communes": [
-        {
-          "nom_ar": "القنطرة",
-          "nom_fr": "El Kantara",
-          "nom_en": "El Kantara",
-          "code_postal": "07008"
+          "nom_ar": "العقلة المالحة",
+          "nom_fr": "El Ogla El Malha",
+          "nom_en": "El Ogla El Malha",
+          "code_postal": "12043"
         },
         {
-          "nom_ar": "عين زعطوط",
-          "nom_fr": "Ain Zaatout",
-          "nom_en": "Ain Zaatout",
-          "code_postal": "07013"
+          "nom_ar": "بئر العاتر",
+          "nom_fr": "Bir-El-Ater",
+          "nom_en": "Bir-El-Ater",
+          "code_postal": "12001"
         }
       ],
       "nb_communes": 2

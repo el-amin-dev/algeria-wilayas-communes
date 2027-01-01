@@ -190,16 +190,16 @@ class TestAFilledMapping:
         real = _loader.load
         parents = {
             "59": "03",
-            "60": "32",
-            "61": "13",
-            "62": "07",
-            "63": "05",
-            "64": "28",
-            "65": "12",
-            "66": "26",
-            "67": "14",
-            "68": "17",
-            "69": "17",
+            "60": "05",
+            "61": "07",
+            "62": "12",
+            "63": "13",
+            "64": "14",
+            "65": "17",
+            "66": "17",
+            "67": "26",
+            "68": "28",
+            "69": "32",
         }
 
         def fake(filename: str) -> object:
@@ -232,8 +232,8 @@ class TestAFilledMapping:
     def test_parent_wilaya_is_populated_not_hardcoded(self, filled: None) -> None:
         # The regression this exists for: a hardcoded None passes every
         # stub-state test forever while JS returns the real parent.
-        assert _api.get_wilaya(63).parent_wilaya == 5
-        assert _api.get_wilaya(69).parent_wilaya == 17
+        assert _api.get_wilaya(63).parent_wilaya == 13
+        assert _api.get_wilaya(69).parent_wilaya == 32
 
     def test_pre_reform_wilayas_still_have_no_parent(self, filled: None) -> None:
         # None means two different things, and `code <= 58` is what tells them
@@ -252,12 +252,12 @@ class TestAFilledMapping:
     def test_the_58_view_re_aggregates_counts_onto_the_parent(self, filled: None) -> None:
         current = {w.code: w for w in _api.get_wilayas()}
         legacy_view = {w.code: w for w in _api.get_wilayas(as_of="58")}
-        # 68 Ain Oussara and 69 Messaad were both carved out of 17 Djelfa.
+        # 65 Ain Oussara and 66 Messaad were both carved out of 17 Djelfa.
         assert legacy_view[17].daira_count == (
-            current[17].daira_count + current[68].daira_count + current[69].daira_count
+            current[17].daira_count + current[65].daira_count + current[66].daira_count
         )
         assert legacy_view[17].commune_count == (
-            current[17].commune_count + current[68].commune_count + current[69].commune_count
+            current[17].commune_count + current[65].commune_count + current[66].commune_count
         )
 
     def test_the_58_view_conserves_every_daira_and_commune(self, filled: None) -> None:
@@ -272,7 +272,7 @@ class TestAFilledMapping:
         assert _api.get_commune("19-ain-azel-ain-lahdjar").postal_code == "19018"
 
     def test_the_resolvers_answer_in_both_directions(self, filled: None) -> None:
-        assert _reform.resolve_legacy_wilaya(63) == 5
+        assert _reform.resolve_legacy_wilaya(63) == 13
         assert _reform.resolve_legacy_wilaya(19) == 19  # 1..58 map to themselves
-        assert _reform.resolve_current_wilaya(17) == (17, 68, 69)
+        assert _reform.resolve_current_wilaya(17) == (17, 65, 66)
         assert _reform.resolve_current_wilaya(19) == (19,)

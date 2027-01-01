@@ -8,7 +8,7 @@ Algeria's administrative divisions as a zero-dependency Python package — **69 
 ![Typed](https://img.shields.io/badge/typed-py.typed-blue)
 [![CI](https://github.com/el-amin-dev/algeria-wilayas-communes/actions/workflows/ci.yml/badge.svg)](https://github.com/el-amin-dev/algeria-wilayas-communes/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-CC0--1.0-blue)
-![Last verified](https://img.shields.io/badge/verified-2026--07--20-blue)
+![Last verified](https://img.shields.io/badge/verified-2027--01--02-blue)
 
 **69 wilayas, 1541 communes. Updated for Loi 26-06 (April 2026).** Most Algeria datasets still ship the 1984 or 2019 map.
 
@@ -736,8 +736,8 @@ Provenance is **exported, not merely documented** — compliance, legal and proc
 
 ```python
 DATA_VERSION  # '2.0.0'
-SOURCE_LAW  # 'Loi 26-06 du 4 avril 2026, JO n°25'
-LAST_VERIFIED  # '2026-07-20'
+SOURCE_LAW  # 'Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40'
+LAST_VERIFIED  # '2027-01-02'
 ```
 
 Pin them in **your own** test suite, so a data release that changes the shape under you fails your build rather than your users:
@@ -757,9 +757,9 @@ from algeria_wilayas_communes import (
 
 
 def test_dataset_is_the_one_we_reviewed():
-    assert DATA_VERSION == "2.0.0"
-    assert SOURCE_LAW == "Loi 26-06 du 4 avril 2026, JO n°25"
-    assert LAST_VERIFIED == "2026-07-20"
+    assert DATA_VERSION == "3.0.0"
+    assert SOURCE_LAW == "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40"
+    assert LAST_VERIFIED == "2027-01-02"
     assert (WILAYA_COUNT, DAIRA_COUNT, COMMUNE_COUNT) == (69, 566, 1541)
     assert POSTAL_CODE_COUNT == 1493
     assert MISSING_POSTAL_CODE_COUNT == len(COMMUNES_MISSING_POSTAL_CODE) == 48
@@ -842,9 +842,9 @@ They ship as `postal_code=None` and are listed by id in `COMMUNES_MISSING_POSTAL
 
 | | | | |
 |---|---|---|---|
-| 59 Aflou | 60 El Abiodh Sidi Cheikh | 61 El Aricha | 62 El Kantara |
-| 63 Barika | 64 Bou Saada | 65 Bir El Ater | 66 Ksar El Boukhari |
-| 67 Ksar Chellala | 68 Ain Oussara | 69 Messaad | |
+| 59 Aflou | 60 Barika | 61 El Kantara | 62 Bir El Ater |
+| 63 El Aricha | 64 Ksar Chellala | 65 Ain Oussara | 66 Messaad |
+| 67 Ksar El Boukhari | 68 Bou Saada | 69 El Abiodh Sidi Cheikh | |
 
 The transition ran until **31 December 2026**; the new wilayas have been **fully operational since 1 January 2027**. Through 2026 both maps were legally real — the 58-wilaya map and the 69-wilaya map were each in genuine administrative use — which is why this package carries the reform as data rather than as a migration. That view has not been removed now the transition is over: the 58 map is **historical**, and records written before 2027 are still on it.
 

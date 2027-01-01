@@ -12,7 +12,7 @@ Plain JSON. No framework, no runtime, no lock-in. Use it from **jq, JavaScript/T
 ![Wilayas](https://img.shields.io/badge/wilayas-69-brightgreen)
 ![Communes](https://img.shields.io/badge/communes-1541-brightgreen)
 ![License](https://img.shields.io/badge/license-CC0--1.0-blue)
-![Last verified](https://img.shields.io/badge/verified-2026--07--20-blue)
+![Last verified](https://img.shields.io/badge/verified-2027--01--02-blue)
 
 ---
 
@@ -127,7 +127,7 @@ The dataset states its own provenance. `data/algeria.json` carries a `sources` a
 - **Loi 26-06** was **signed on 4 April 2026** and **published in the *Journal Officiel* n°25 on 5 April 2026**. The two dates are one day apart and are not interchangeable: the law is dated 4 April, the JO issue is dated 5 April.
 - **[`othmanus/algeria-cities`](https://github.com/othmanus/algeria-cities)** — the community dataset the daïra→commune membership and the postal codes were cross-referenced against. Named outright rather than folded into "open community datasets", because a dataset that will not name its inputs cannot be audited.
 
-Both packages **export** their provenance, so it can be logged or asserted on rather than looked up: `DATA_VERSION` (`"2.0.0"`), `SOURCE_LAW` (`"Loi 26-06 du 4 avril 2026, JO n°25"`) and `LAST_VERIFIED` (`"2026-07-20"`) — the date a maintainer last checked the data against the sources above.
+Both packages **export** their provenance, so it can be logged or asserted on rather than looked up: `DATA_VERSION` (`"3.0.0"`), `SOURCE_LAW` (`"Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40"`) and `LAST_VERIFIED` (`"2027-01-02"`) — the date a maintainer last checked the data against the sources above.
 
 Details: **[docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md)** (record-by-record origin) · **[docs/DATA_POLICY.md](docs/DATA_POLICY.md)** (what may and may not be inferred) · **[SUPPORT.md](SUPPORT.md)** (how to report a wrong record) · **[CITATION.cff](CITATION.cff)** (how to cite this dataset).
 
@@ -143,7 +143,9 @@ Most of the web still says 58 — including Wikipedia mirrors, OpenStreetMap, an
 
 ### What are the 11 new wilayas in the 2026 reform?
 
-Codes **59–69**: Aflou, El Abiodh Sidi Cheikh, El Aricha, El Kantara, Barika, Bou Saada, Bir El Ater, Ksar El Boukhari, Ksar Chellala, Ain Oussara, Messaad. Between them they hold 108 communes.
+Codes **59–69**, numbered by *décret présidentiel* **26-206** (*JO* n°40, 3 June 2026): **59** Aflou · **60** Barika · **61** El Kantara · **62** Bir El Ater · **63** El Aricha · **64** Ksar Chellala · **65** Ain Oussara · **66** Messaad · **67** Ksar El Boukhari · **68** Bou Saada · **69** El Abiodh Sidi Cheikh. Between them they hold 108 communes.
+
+> ⚠️ **If you used v1 or v2, ten of these codes were wrong.** The names and their commune sets were always right; the number attached to each was permuted. v3.0.0 corrects it against the *Journal Officiel* itself — see [MIGRATION.md](docs/MIGRATION.md) and [ADR-023](docs/DECISIONS.md).
 
 The reform was signed **4 April 2026**, published in *Journal Officiel* **n°25** on **5 April 2026**, and is fully operational from **1 January 2027**.
 

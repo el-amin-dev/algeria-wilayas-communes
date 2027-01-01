@@ -73,7 +73,7 @@ class TestDuplicatedNames:
     def test_sidi_ameur_exists_twice(self) -> None:
         # 38 commune names are shared across wilayas. Returning one record, or
         # returning two that cannot be told apart, are both wrong answers.
-        assert _wilayas("sidi ameur", kinds=["commune"]) == [32, 64]
+        assert _wilayas("sidi ameur", kinds=["commune"]) == [32, 68]
 
     def test_souk_el_had_exists_twice(self) -> None:
         assert _wilayas("souk el had", kinds=["commune"]) == [35, 48]
@@ -125,7 +125,7 @@ class TestOrdering:
         assert [r.kind for r in search("bejaia")] == ["wilaya", "daira", "commune"]
 
     def test_wilaya_code_breaks_a_kind_tie(self) -> None:
-        assert _wilayas("sidi ameur", kinds=["commune"]) == [32, 64]
+        assert _wilayas("sidi ameur", kinds=["commune"]) == [32, 68]
 
 
 class TestOptions:

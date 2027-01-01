@@ -955,6 +955,114 @@ would make this gate stable and would also freeze the half of the toolchain that
 trusted publishing depends on, which is the part most likely to need a security
 update. Tolerating drift beats pretending it will not happen.
 
+## ADR-022 — A documented count is a build output, not a sentence
+
+**Status:** accepted (v2.1.0)
+
+Fourteen numbers in the published documentation disagreed with the shipped data. The ADR-018
+correction pass moved "communes with no postal code" from 27 to 48 and "codes shared by more than
+one commune" from 38 to 17; the root README was updated and nothing else was.
+
+The worst of them were not merely stale:
+
+- `packages/python/README.md` read **"1493 + 30 = 1541"** — arithmetically false, and in
+  contradiction with its own table three lines above, which said 27.
+- That same table published **38** shared codes while the paragraph beneath it said **17**.
+- `packages/js/README.md` claimed `findByPostalCode("19046")` returns **three** communes, "in Setif,
+  Khenchela and Relizane". It returns **two** — `El-Ouldja` in Setif and `El Oueldja` in Khenchela —
+  and no shared code in the dataset maps to more than two communes.
+- `llms.txt`, the file written specifically so that AI assistants quote this dataset correctly,
+  carried two of the wrong numbers, including the pair that does not sum to 1541.
+
+**Nothing failed.** That is the decision's whole premise: a wrong count in prose is invisible to
+every gate this repository has, a reader cannot tell, and the one document aimed at the largest
+possible audience was the one that went longest without being checked.
+
+**Decision.** Counts stop being prose. `scripts/build-data.ts` emits `shared/facts.json` from the
+same model as `generated/meta.ts`, and the two are pinned against each other, so a wrong number
+cannot enter through the generator either — one of the two would have to be hand-edited. The split
+of the 48 gaps into their two causes is **derived** (21 communes had a wrong code withdrawn by the
+correction ledger; the remaining 27 were never published by any source) rather than restated.
+
+**Why the gate matches sentence shapes and not bare numbers.** The obvious test — "the string `27`
+must not appear in a README" — cannot work here. `27 Mostaganem` and `38 Tissemsilt` are wilaya
+codes, and they appear in the very tables that list the documented gaps. A test that rejected them
+would push correct content out of the documentation, which is the test breaking the docs rather
+than checking them. So each entry in `tests/docs.test.ts` pins a phrasing and captures the number
+inside it; a document that does not make the claim is skipped.
+
+**The gap this leaves, named rather than hidden:** a NEW phrasing in a README escapes the net until
+someone adds its pattern. That is why `facts.json` is also asserted against the generated constants
+— the numbers themselves cannot drift, only a new sentence can.
+
+The tier counts are deliberately **not** pinned by that mechanism. "58 wilayas" and "48 wilayas" are
+the pre-reform maps, stated correctly as history in `llms.txt` and the migration guide, and a
+pattern that cannot tell a historical count from a current one would force that history out of the
+documentation. `WILAYA_COUNT`, `DAIRA_COUNT` and `COMMUNE_COUNT` are pinned against
+`generated/meta.ts` directly, and against the crawlable descriptors by the existing
+`the machine-readable dataset descriptors` block.
+
+---
+
+## ADR-023 — The wilaya codes 60–69 were wrong, and the *Journal Officiel* says so
+
+**Status:** accepted (v3.0.0) — **supersedes the research note of 2026-11-18 in
+`docs/DATA_PROVENANCE.md`**
+
+**Ten of the eleven new wilaya codes this project shipped are wrong.** Only 59 (Aflou) was right.
+
+The primary source was retrieved directly from the official government site, `joradp.dz`:
+
+- **`F2026025.pdf`** — *Journal Officiel* n°25 of 5 April 2026, carrying **Loi 26-06** of
+  4 April 2026. Its Art. 2 rewrites Art. 3 of Loi 84-09 to read "soixante-neuf (69) wilayas et
+  mille cinq cent quarante-et-une (1541) communes", and its Art. 3 appends articles
+  `52 bis 10` … `52 bis 20` — the eleven new wilayas, each with its full commune list.
+- **`F2026040.pdf`** — *Journal Officiel* n°40 of 3 June 2026, carrying **décret présidentiel
+  n° 26-206** of 25 May 2026, which completes décret 84-79 and **names and numbers** wilayas 59–69.
+
+Décret 26-206, Art. 1, verbatim order:
+
+| Code | Official name | This project shipped |
+|---|---|---|
+| 59 | Aflou | Aflou ✅ |
+| 60 | **Barika** | El Abiodh Sidi Cheikh |
+| 61 | **El Kantara** | El Aricha |
+| 62 | **Bir El Ater** | El Kantara |
+| 63 | **El Aricha** | Barika |
+| 64 | **Ksar Chellala** | Bou Saada |
+| 65 | **Aïn Ouessara** | Bir El Ater |
+| 66 | **Messaad** | Ksar El Boukhari |
+| 67 | **Ksar El Boukhari** | Ksar Chellala |
+| 68 | **Bou Saâda** | Ain Oussara |
+| 69 | **El Abiodh Sidi Cheikh** | Messaad |
+
+**The name-to-commune-set pairing was always right; only the number attached to each pair was
+wrong.** Every one of the eleven commune counts matches its name exactly — Aflou 12, Barika 8,
+El Kantara 5, Bir El Ater 4, El Aricha 4, Ksar Chellala 6, Aïn Ouessara 10, Messaad 8,
+Ksar El Boukhari 21, Bou Saâda 23, El Abiodh Sidi Cheikh 7, summing to the 108 this project already
+published. So the repair is a **renumbering**, not a re-partition.
+
+**Why the 2026-11-18 research note got it backwards, recorded because the reasoning is instructive.**
+That note saw the correct ordering in two web sources and rejected it, on the grounds that it "is
+exactly the list of wilayas mères sorted by code ascending, which is what one would expect a content
+farm to generate from a parent table". The observation was right and the inference was inverted: the
+official codes **are** ordered by wilaya mère ascending (03, 05, 07, 12, 13, 14, 17, 17, 26, 28, 32),
+because Loi 26-06 amends the articles of Loi 84-09 in ascending order and appends the new wilayas in
+that same order. The pattern the note treated as evidence of fabrication was evidence of
+authenticity.
+
+The note's second argument — that our codes are "corroborated from inside the dataset" because each
+new wilaya's communes carry the postal prefix of the parent named in its own `todo` string — proves
+nothing about the **numbering**. It confirms the name-to-commune-set pairing, which was never in
+doubt, and is silent on which integer the decree assigns to that pair.
+
+**The rule this replaces.** ADR-005 set the bar at "the text of JO n°25" and held it for two
+sessions against a 11/11 agreement between heuristics. That bar was right, and it was finally met
+the only way it could be: by fetching the *Journal Officiel* itself rather than reading about it.
+**A secondary source is not evidence about a legal instrument that is published for free.**
+
+---
+
 ## Recorded, deliberately not fixed
 
 - **`DairaFlat` has no `wilaya_ar`** (8 fields) while `CommuneFlat` does (12). Almost certainly an

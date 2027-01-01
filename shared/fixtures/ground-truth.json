@@ -69,15 +69,15 @@
     "48-ammi-moussa-el-hassi",
     "48-ammi-moussa-el-ouldja",
     "48-thenia-souk-el-had",
-    "64-sidi-ameur-sidi-ameur",
-    "66-chahbounia-bouaiche"
+    "67-chahbounia-bouaiche",
+    "68-sidi-ameur-sidi-ameur"
   ],
   "duplicatedCommuneNameExamples": [
     {
       "name": "Sidi Ameur",
       "wilayas": [
         32,
-        64
+        68
       ]
     },
     {

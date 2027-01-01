@@ -5,12 +5,12 @@
  * ╔══════════════════════════════════════════════════════════════════════════╗
  * ║  ⚠  THE PARENT CODES BELOW ARE A TEST FIXTURE. THEY ARE NOT DATA.        ║
  * ║                                                                          ║
- * ║  They are the UNVERIFIED postal-prefix candidates from the session        ║
- * ║  document: the majority first-two-digits of `code_postal` across each     ║
- * ║  new wilaya's communes. That heuristic is NOT a source. It already        ║
- * ║  disagrees with the wilaya code for 94 of the 1408 coded communes in      ║
- * ║  wilayas 1–58 (6.7 %), and a second heuristic — daïra names shared with   ║
- * ║  an old wilaya — CONTRADICTS it on rows 67 and 69.                        ║
+ * ║  They are the mapping INFERRED from the order in which Loi 26-06 amends   ║
+ * ║  the articles of Loi 84-09 (art = wilaya code + 4), corroborated by the   ║
+ * ║  postal prefixes each new wilaya's communes carry. Both agree on all      ║
+ * ║  eleven rows — and agreement between two views of the same commune        ║
+ * ║  records is not a second opinion, it is one opinion restated. Neither is  ║
+ * ║  a sentence in the Journal Officiel, so neither is a source (ADR-005).    ║
  * ║                                                                          ║
  * ║  They exist here for one reason: to exercise the code paths that are      ║
  * ║  unreachable while `REFORM.mappingComplete` is `false`. Without a         ║
@@ -48,7 +48,7 @@ import type { WilayaCode } from "../packages/js/src/index";
  * The candidate mapping, hoisted so the `vi.mock` factory below can close over
  * it (`vi.mock` calls are lifted above every import in the file).
  *
- * Note **68 and 69 both point at 17 Djelfa**: one wilaya mère splitting into two
+ * Note **65 and 66 both point at 17 Djelfa**: one wilaya mère splitting into two
  * new wilayas. That is not an accident of the fixture, it is the case that
  * forces `resolveCurrentWilaya` to return an array rather than a single code,
  * and the reason `17` is used as the worked example throughout this file.
@@ -56,16 +56,16 @@ import type { WilayaCode } from "../packages/js/src/index";
 const { FIXTURE_PARENTS } = vi.hoisted(() => ({
   FIXTURE_PARENTS: [
     [59, 3],
-    [60, 32],
-    [61, 13],
-    [62, 7],
-    [63, 5],
-    [64, 28],
-    [65, 12],
-    [66, 26],
-    [67, 14],
-    [68, 17],
-    [69, 17],
+    [60, 5],
+    [61, 7],
+    [62, 12],
+    [63, 13],
+    [64, 14],
+    [65, 17],
+    [66, 17],
+    [67, 26],
+    [68, 28],
+    [69, 32],
   ] as const,
 }));
 
@@ -157,16 +157,16 @@ describe('getWilayas({ asOf: "58" })', () => {
     expect(withKey.map((w) => w.code)).toEqual([]);
   });
 
-  it("aggregates 17 Djelfa's counts over itself plus 68 and 69", async () => {
+  it("aggregates 17 Djelfa's counts over itself plus 65 and 66", async () => {
     const { getWilaya, getWilayas } = await load();
 
     // Measured on this checkout: Djelfa 6/18, Ain Oussara 4/10, Messaad 2/8.
     expect(getWilaya(17)?.dairaCount).toBe(6);
     expect(getWilaya(17)?.communeCount).toBe(18);
-    expect(getWilaya(68)?.dairaCount).toBe(4);
-    expect(getWilaya(68)?.communeCount).toBe(10);
-    expect(getWilaya(69)?.dairaCount).toBe(2);
-    expect(getWilaya(69)?.communeCount).toBe(8);
+    expect(getWilaya(65)?.dairaCount).toBe(4);
+    expect(getWilaya(65)?.communeCount).toBe(10);
+    expect(getWilaya(66)?.dairaCount).toBe(2);
+    expect(getWilaya(66)?.communeCount).toBe(8);
 
     const djelfa58 = getWilayas({ asOf: "58" }).find((w) => w.code === 17);
     expect(djelfa58?.dairaCount).toBe(12);
@@ -175,7 +175,7 @@ describe('getWilayas({ asOf: "58" })', () => {
     // …and stated again as arithmetic, so the intent survives a data refresh:
     // these two numbers are DERIVED over a maintainer-supplied mapping, not
     // transcribed from the Journal Officiel.
-    const family = [17, 68, 69] as readonly WilayaCode[];
+    const family = [17, 65, 66] as readonly WilayaCode[];
     const sumDairas = family.reduce((n, c) => n + (getWilaya(c)?.dairaCount ?? 0), 0);
     const sumCommunes = family.reduce((n, c) => n + (getWilaya(c)?.communeCount ?? 0), 0);
     expect(djelfa58?.dairaCount).toBe(sumDairas);
@@ -350,8 +350,8 @@ describe("asOf rewrites attribution, never identity", () => {
 describe("resolveLegacyWilaya", () => {
   it("maps a new wilaya to its mère", async () => {
     const { resolveLegacyWilaya } = await load();
-    expect(resolveLegacyWilaya(68)).toBe(17);
-    expect(resolveLegacyWilaya(69)).toBe(17);
+    expect(resolveLegacyWilaya(65)).toBe(17);
+    expect(resolveLegacyWilaya(66)).toBe(17);
     expect(resolveLegacyWilaya(59)).toBe(3);
   });
 
@@ -372,7 +372,7 @@ describe("resolveLegacyWilaya", () => {
 describe("resolveCurrentWilaya", () => {
   it("returns the mère first, then its children ascending", async () => {
     const { resolveCurrentWilaya } = await load();
-    expect(resolveCurrentWilaya(17)).toEqual([17, 68, 69]);
+    expect(resolveCurrentWilaya(17)).toEqual([17, 65, 66]);
   });
 
   it("returns a single-element array for a wilaya that lost no territory", async () => {

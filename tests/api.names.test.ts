@@ -25,15 +25,15 @@ import { findCommunesByName, getCommunes } from "../packages/js/src/index";
 import { normalize } from "../packages/js/src/normalize";
 
 describe("findCommunesByName — the duplicated names", () => {
-  it("returns Sidi Ameur in wilayas 32 and 64", () => {
+  it("returns Sidi Ameur in wilayas 32 and 68", () => {
     const hits = findCommunesByName("Sidi Ameur");
     expect(hits).toHaveLength(2);
     // `wilaya` is a NUMBER on the record, so the sort is numeric and the
-    // expectation is `[32, 64]`, not `["32", "64"]`.
-    expect(hits.map((c) => c.wilaya).sort((a, b) => a - b)).toEqual([32, 64]);
+    // expectation is `[32, 68]`, not `["32", "68"]`.
+    expect(hits.map((c) => c.wilaya).sort((a, b) => a - b)).toEqual([32, 68]);
     expect(hits.map((c) => c.id).sort()).toEqual([
       "32-sidi-ameur-sidi-ameur",
-      "64-sidi-ameur-sidi-ameur",
+      "68-sidi-ameur-sidi-ameur",
     ]);
     // Both of them are also among the 48 communes with no postal code, so this
     // pair cannot be disambiguated by postal code either.
@@ -50,11 +50,11 @@ describe("findCommunesByName — the duplicated names", () => {
     ]);
   });
 
-  it("returns Sidi M'hamed in wilayas 16 and 64", () => {
+  it("returns Sidi M'hamed in wilayas 16 and 68", () => {
     // The apostrophe is removed, not replaced by a space, so `Sidi M'hamed`
     // and `Sidi Mhamed` are the same key: `sidi mhamed`.
     const hits = findCommunesByName("Sidi M'hamed");
-    expect(hits.map((c) => c.wilaya).sort((a, b) => a - b)).toEqual([16, 64]);
+    expect(hits.map((c) => c.wilaya).sort((a, b) => a - b)).toEqual([16, 68]);
     expect(findCommunesByName("sidi mhamed").map((c) => c.id)).toEqual(hits.map((c) => c.id));
   });
 

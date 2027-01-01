@@ -1444,99 +1444,99 @@ commune_id,code,wilaya_num,wilaya_fr,daira_id,daira_fr,nom_ar,nom_fr,nom_en,code
 59-aflou-aflou,59,59,Aflou,59-aflou,Aflou,أفلو,Aflou,Aflou,03001
 59-oued-morra-oued-morra,59,59,Aflou,59-oued-morra,Oued Morra,وادي مرة,Oued Morra,Oued Morra,03027
 59-oued-morra-oued-mzi,59,59,Aflou,59-oued-morra,Oued Morra,وادي مزي,Oued M'zi,Oued M'zi,03041
-60-brezina-brezina,60,60,El Abiodh Sidi Cheikh,60-brezina,Brezina,بريزينة,Brezina,Brezina,32002
-60-brezina-ghassoul,60,60,El Abiodh Sidi Cheikh,60-brezina,Brezina,الغاسول,Ghassoul,Ghassoul,32017
-60-labiodh-sidi-cheikh-labiodh-sidi-cheikh,60,60,El Abiodh Sidi Cheikh,60-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,الأبيض سيدي الشيخ,Labiodh Sidi Cheikh,Labiodh Sidi Cheikh,32003
-60-labiodh-sidi-cheikh-arbaouat,60,60,El Abiodh Sidi Cheikh,60-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,اربوات,Arbaouat,Arbaouat,32005
-60-boussemghoun-boussemghoun,60,60,El Abiodh Sidi Cheikh,60-boussemghoun,Boussemghoun,بوسمغون,Boussemghoun,Boussemghoun,32014
-60-rogassa-cheguig,60,60,El Abiodh Sidi Cheikh,60-rogassa,Rogassa,الشقيق,Cheguig,Cheguig,32022
-60-chellala-chellala,60,60,El Abiodh Sidi Cheikh,60-chellala,Chellala,شلالة,Chellala,Chellala,32015
-61-sidi-djillali-sidi-djillali,61,61,El Aricha,61-sidi-djillali,Sidi Djillali,سيدي الجيلالي,Sidi Djillali,Sidi Djillali,13043
-61-sidi-djillali-bouihi,61,61,El Aricha,61-sidi-djillali,Sidi Djillali,البويهي,Bouihi,Bouihi,13030
-61-sebdou-el-gor,61,61,El Aricha,61-sebdou,Sebdou,القور,El Gor,El Gor,13034
-61-sebdou-el-aricha,61,61,El Aricha,61-sebdou,Sebdou,العريشة,El Aricha,El Aricha,13031
-62-djemorah-djemorah,62,62,El Kantara,62-djemorah,Djemorah,جمورة,Djemorah,Djemorah,07025
-62-djemorah-branis,62,62,El Kantara,62-djemorah,Djemorah,برانيس,Branis,Branis,07023
-62-el-outaya-el-outaya,62,62,El Kantara,62-el-outaya,El Outaya,الوطاية,El Outaya,El Outaya,07030
-62-el-kantara-el-kantara,62,62,El Kantara,62-el-kantara,El Kantara,القنطرة,El Kantara,El Kantara,07008
-62-el-kantara-ain-zaatout,62,62,El Kantara,62-el-kantara,El Kantara,عين زعطوط,Ain Zaatout,Ain Zaatout,07013
-63-seggana-seggana,63,63,Barika,63-seggana,Seggana,سقانة,Seggana,Seggana,05027
-63-seggana-tilatou,63,63,Barika,63-seggana,Seggana,تيلاطو,Tilatou,Tilatou,05127
-63-barika-barika,63,63,Barika,63-barika,Barika,بريكة,Barika,Barika,05001
-63-barika-bitam,63,63,Barika,63-barika,Barika,بيطام,Bitam,Bitam,05045
-63-barika-m-doukal,63,63,Barika,63-barika,Barika,إمدوكل,M Doukal,M Doukal,05037
-63-djezzar-azil-abedelkader,63,63,Barika,63-djezzar,Djezzar,عزيل عبد القادر,Azil Abedelkader,Azil Abedelkader,05087
-63-djezzar-djezzar,63,63,Barika,63-djezzar,Djezzar,الجزار,Djezzar,Djezzar,05046
-63-djezzar-ouled-ammar,63,63,Barika,63-djezzar,Djezzar,أولاد عمار,Ouled Ammar,Ouled Ammar,05121
-64-ain-el-hadjel-sidi-hadjeres,64,64,Bou Saada,64-ain-el-hadjel,Ain El Hadjel,سيدي هجرس,Sidi Hadjeres,Sidi Hadjeres,28036
-64-bousaada-bou-saada,64,64,Bou Saada,64-bousaada,Bousaada,بوسعادة,Bou Saada,Bou Saada,28001
-64-bousaada-el-hamel,64,64,Bou Saada,64-bousaada,Bousaada,الهامل,El Hamel,El Hamel,28015
-64-bousaada-oulteme,64,64,Bou Saada,64-bousaada,Bousaada,ولتام,Oulteme,Oulteme,28054
-64-ouled-sidi-brahim-benzouh,64,64,Bou Saada,64-ouled-sidi-brahim,Ouled Sidi Brahim,بن زوه,Benzouh,Benzouh,28028
-64-ouled-sidi-brahim-ouled-sidi-brahim,64,64,Bou Saada,64-ouled-sidi-brahim,Ouled Sidi Brahim,أولاد سيدي ابراهيم,Ouled Sidi Brahim,Ouled Sidi Brahim,28032
-64-sidi-ameur-sidi-ameur,64,64,Bou Saada,64-sidi-ameur,Sidi Ameur,سيدي عامر,Sidi Ameur,Sidi Ameur,
-64-sidi-ameur-tamsa,64,64,Bou Saada,64-sidi-ameur,Sidi Ameur,تامسة,Tamsa,Tamsa,28065
-64-ben-srour-ben-srour,64,64,Bou Saada,64-ben-srour,Ben Srour,بن سرور,Ben Srour,Ben Srour,28009
-64-ben-srour-mohamed-boudiaf,64,64,Bou Saada,64-ben-srour,Ben Srour,محمد بوضياف,Mohamed Boudiaf,Mohamed Boudiaf,28033
-64-ben-srour-ouled-slimane,64,64,Bou Saada,64-ben-srour,Ben Srour,أولاد سليمان,Ouled Slimane,Ouled Slimane,28031
-64-ben-srour-zarzour,64,64,Bou Saada,64-ben-srour,Ben Srour,زرزور,Zarzour,Zarzour,28067
-64-ain-el-melh-ain-el-melh,64,64,Bou Saada,64-ain-el-melh,Ain El Melh,عين الملح,Ain El Melh,Ain El Melh,28004
-64-ain-el-melh-ain-fares,64,64,Bou Saada,64-ain-el-melh,Ain El Melh,عين فارس,Ain Fares,Ain Fares,28023
-64-ain-el-melh-ain-rich,64,64,Bou Saada,64-ain-el-melh,Ain El Melh,عين الريش,Ain Rich,Ain Rich,28025
-64-ain-el-melh-bir-foda,64,64,Bou Saada,64-ain-el-melh,Ain El Melh,بئر فضة,Bir Foda,Bir Foda,28043
-64-sidi-mhamed-sidi-mhamed,64,64,Bou Saada,64-sidi-mhamed,Sidi M'hamed,سيدي امحمد,Sidi M'hamed,Sidi M'hamed,16002
-64-medjedel-medjedel,64,64,Bou Saada,64-medjedel,Medjedel,امجدل,Medjedel,Medjedel,28016
-64-medjedel-menaa,64,64,Bou Saada,64-medjedel,Medjedel,مناعة,Menaa,Menaa,05012
-64-djebel-messaad-slim,64,64,Bou Saada,64-djebel-messaad,Djebel Messaad,سليم,Slim,Slim,28037
-64-ouled-derradj-maadid,64,64,Bou Saada,64-ouled-derradj,Ouled Derradj,المعاضيد,Maadid,Maadid,28011
-64-ouled-derradj-mtarfa,64,64,Bou Saada,64-ouled-derradj,Ouled Derradj,المطارفة,M'tarfa,M'tarfa,01033
-64-chellal-maarif,64,64,Bou Saada,64-chellal,Chellal,معاريف,Maarif,Maarif,28041
-65-negrine-ferkane,65,65,Bir El Ater,65-negrine,Negrine,فركان,Ferkane,Ferkane,12044
-65-negrine-negrine,65,65,Bir El Ater,65-negrine,Negrine,نقرين,Negrine,Negrine,12024
-65-bir-el-ater-el-ogla-el-malha,65,65,Bir El Ater,65-bir-el-ater,Bir El Ater,العقلة المالحة,El Ogla El Malha,El Ogla El Malha,12043
-65-bir-el-ater-bir-el-ater,65,65,Bir El Ater,65-bir-el-ater,Bir El Ater,بئر العاتر,Bir-El-Ater,Bir-El-Ater,12001
-66-ouled-antar-ouled-hellal,66,66,Ksar El Boukhari,66-ouled-antar,Ouled Antar,أولاد هلال,Ouled Hellal,Ouled Hellal,26037
-66-ouled-antar-boghar,66,66,Ksar El Boukhari,66-ouled-antar,Ouled Antar,بوغار,Boghar,Boghar,26013
-66-ouled-antar-ouled-antar,66,66,Ksar El Boukhari,66-ouled-antar,Ouled Antar,أولاد عنتر,Ouled Antar,Ouled Antar,26035
-66-ksar-el-boukhari-ksar-el-boukhari,66,66,Ksar El Boukhari,66-ksar-el-boukhari,Ksar El Boukhari,قصر البخاري,Ksar El Boukhari,Ksar El Boukhari,26003
-66-ksar-el-boukhari-mfatha,66,66,Ksar El Boukhari,66-ksar-el-boukhari,Ksar El Boukhari,مفاتحة,M'fatha,M'fatha,26049
-66-ksar-el-boukhari-saneg,66,66,Ksar El Boukhari,66-ksar-el-boukhari,Ksar El Boukhari,السانق,Saneg,Saneg,26067
-66-chahbounia-bouaiche,66,66,Ksar El Boukhari,66-chahbounia,Chahbounia,بوعيش,Bouaiche,Bouaiche,
-66-chahbounia-boughzoul,66,66,Ksar El Boukhari,66-chahbounia,Chahbounia,بوغزول,Boughzoul,Boughzoul,26023
-66-chahbounia-chabounia,66,66,Ksar El Boukhari,66-chahbounia,Chahbounia,الشهبونية,Chabounia,Chabounia,26026
-66-ain-boucif-ain-boucif,66,66,Ksar El Boukhari,66-ain-boucif,Ain Boucif,عين بوسيف,Ain Boucif,Ain Boucif,26005
-66-ain-boucif-el-ouinet,66,66,Ksar El Boukhari,66-ain-boucif,Ain Boucif,العوينات,El Ouinet,El Ouinet,12005
-66-ain-boucif-kef-lakhdar,66,66,Ksar El Boukhari,66-ain-boucif,Ain Boucif,الكاف الاخضر,Kef Lakhdar,Kef Lakhdar,26051
-66-ain-boucif-ouled-emaaraf,66,66,Ksar El Boukhari,66-ain-boucif,Ain Boucif,أولاد امعرف,Ouled Emaaraf,Ouled Emaaraf,26038
-66-ain-boucif-sidi-demed,66,66,Ksar El Boukhari,66-ain-boucif,Ain Boucif,سيدي دامد,Sidi Demed,Sidi Demed,26069
-66-chellalat-el-adhaoura-ain-ouksir,66,66,Ksar El Boukhari,66-chellalat-el-adhaoura,Chellalat El Adhaoura,عين اقصير,Ain Ouksir,Ain Ouksir,26048
-66-chellalat-el-adhaoura-chelalet-el-adhaoura,66,66,Ksar El Boukhari,66-chellalat-el-adhaoura,Chellalat El Adhaoura,شلالة العذاورة,Chelalet El Adhaoura,Chelalet El Adhaoura,26007
-66-chellalat-el-adhaoura-cheniguel,66,66,Ksar El Boukhari,66-chellalat-el-adhaoura,Chellalat El Adhaoura,شنيقل,Cheniguel,Cheniguel,26057
-66-chellalat-el-adhaoura-tafraout,66,66,Ksar El Boukhari,66-chellalat-el-adhaoura,Chellalat El Adhaoura,تفراوت,Tafraout,Tafraout,26074
-66-aziz-aziz,66,66,Ksar El Boukhari,66-aziz,Aziz,عزيز,Aziz,Aziz,26040
-66-aziz-derrag,66,66,Ksar El Boukhari,66-aziz,Aziz,دراق,Derrag,Derrag,26015
-66-aziz-oum-el-djellil,66,66,Ksar El Boukhari,66-aziz,Aziz,أم الجليل,Oum El Djellil,Oum El Djellil,26042
-67-ksar-chellala-ksar-chellala,67,67,Ksar Chellala,67-ksar-chellala,Ksar Chellala,قصر الشلالة,Ksar Chellala,Ksar Chellala,14002
-67-ksar-chellala-serghine,67,67,Ksar Chellala,67-ksar-chellala,Ksar Chellala,سرغين,Serghine,Serghine,14051
-67-ksar-chellala-zmalet-el-emir-abdelkade,67,67,Ksar Chellala,67-ksar-chellala,Ksar Chellala,زمالة  الأمير عبد القادر,Zmalet El Emir Abdelkade,Zmalet El Emir Abdelkade,14038
-67-bougara-bougara,67,67,Ksar Chellala,67-bougara,Bougara,بوقرة,Bougara,Bougara,09008
-67-hamadia-hamadia,67,67,Ksar Chellala,67-hamadia,Hamadia,حمادية,Hamadia,Hamadia,14020
-67-hamadia-rechaiga,67,67,Ksar Chellala,67-hamadia,Hamadia,الرشايقة,Rechaiga,Rechaiga,14026
-68-had-sahary-had-sahary,68,68,Ain Oussara,68-had-sahary,Had Sahary,حد الصحاري,Had Sahary,Had Sahary,17022
-68-had-sahary-bouira-lahdab,68,68,Ain Oussara,68-had-sahary,Had Sahary,بويرة الأحداب,Bouira Lahdab,Bouira Lahdab,17044
-68-had-sahary-ain-fekka,68,68,Ain Oussara,68-had-sahary,Had Sahary,عين فقه,Ain Fekka,Ain Fekka,17040
-68-sidi-laadjel-sidi-laadjel,68,68,Ain Oussara,68-sidi-laadjel,Sidi Laadjel,سيدي لعجال,Sidi Laadjel,Sidi Laadjel,17024
-68-sidi-laadjel-hassi-fedoul,68,68,Ain Oussara,68-sidi-laadjel,Sidi Laadjel,حاسي فدول,Hassi Fedoul,Hassi Fedoul,17056
-68-sidi-laadjel-el-khemis,68,68,Ain Oussara,68-sidi-laadjel,Sidi Laadjel,الخميس,El Khemis,El Khemis,17051
-68-birine-birine,68,68,Ain Oussara,68-birine,Birine,بيرين,Birine,Birine,17014
-68-birine-benhar,68,68,Ain Oussara,68-birine,Birine,بنهار,Benhar,Benhar,17043
-68-ain-oussera-guernini,68,68,Ain Oussara,68-ain-oussera,Ain Oussera,قرنيني,Guernini,Guernini,17054
-68-ain-oussera-ain-oussera,68,68,Ain Oussara,68-ain-oussera,Ain Oussera,عين وسارة,Ain Oussera,Ain Oussera,17001
-69-messaad-selmana,69,69,Messaad,69-messaad,Messaad,سلمانة,Selmana,Selmana,17063
-69-messaad-sed-rahal,69,69,Messaad,69-messaad,Messaad,سد الرحال,Sed Rahal,Sed Rahal,17062
-69-messaad-messaad,69,69,Messaad,69-messaad,Messaad,مسعد,Messaad,Messaad,17003
-69-messaad-guettara,69,69,Messaad,69-messaad,Messaad,قطارة,Guettara,Guettara,17055
-69-messaad-deldoul,69,69,Messaad,69-messaad,Messaad,دلدول,Deldoul,Deldoul,17046
-69-faidh-el-botma-oum-laadham,69,69,Messaad,69-faidh-el-botma,Faidh El Botma,أم العظام,Oum Laadham,Oum Laadham,17061
-69-faidh-el-botma-faidh-el-botma,69,69,Messaad,69-faidh-el-botma,Faidh El Botma,فيض البطمة,Faidh El Botma,Faidh El Botma,17021
-69-faidh-el-botma-amourah,69,69,Messaad,69-faidh-el-botma,Faidh El Botma,عمورة,Amourah,Amourah,17042
+60-seggana-seggana,60,60,Barika,60-seggana,Seggana,سقانة,Seggana,Seggana,05027
+60-seggana-tilatou,60,60,Barika,60-seggana,Seggana,تيلاطو,Tilatou,Tilatou,05127
+60-barika-barika,60,60,Barika,60-barika,Barika,بريكة,Barika,Barika,05001
+60-barika-bitam,60,60,Barika,60-barika,Barika,بيطام,Bitam,Bitam,05045
+60-barika-m-doukal,60,60,Barika,60-barika,Barika,إمدوكل,M Doukal,M Doukal,05037
+60-djezzar-azil-abedelkader,60,60,Barika,60-djezzar,Djezzar,عزيل عبد القادر,Azil Abedelkader,Azil Abedelkader,05087
+60-djezzar-djezzar,60,60,Barika,60-djezzar,Djezzar,الجزار,Djezzar,Djezzar,05046
+60-djezzar-ouled-ammar,60,60,Barika,60-djezzar,Djezzar,أولاد عمار,Ouled Ammar,Ouled Ammar,05121
+61-djemorah-djemorah,61,61,El Kantara,61-djemorah,Djemorah,جمورة,Djemorah,Djemorah,07025
+61-djemorah-branis,61,61,El Kantara,61-djemorah,Djemorah,برانيس,Branis,Branis,07023
+61-el-outaya-el-outaya,61,61,El Kantara,61-el-outaya,El Outaya,الوطاية,El Outaya,El Outaya,07030
+61-el-kantara-el-kantara,61,61,El Kantara,61-el-kantara,El Kantara,القنطرة,El Kantara,El Kantara,07008
+61-el-kantara-ain-zaatout,61,61,El Kantara,61-el-kantara,El Kantara,عين زعطوط,Ain Zaatout,Ain Zaatout,07013
+62-negrine-ferkane,62,62,Bir El Ater,62-negrine,Negrine,فركان,Ferkane,Ferkane,12044
+62-negrine-negrine,62,62,Bir El Ater,62-negrine,Negrine,نقرين,Negrine,Negrine,12024
+62-bir-el-ater-el-ogla-el-malha,62,62,Bir El Ater,62-bir-el-ater,Bir El Ater,العقلة المالحة,El Ogla El Malha,El Ogla El Malha,12043
+62-bir-el-ater-bir-el-ater,62,62,Bir El Ater,62-bir-el-ater,Bir El Ater,بئر العاتر,Bir-El-Ater,Bir-El-Ater,12001
+63-sidi-djillali-sidi-djillali,63,63,El Aricha,63-sidi-djillali,Sidi Djillali,سيدي الجيلالي,Sidi Djillali,Sidi Djillali,13043
+63-sidi-djillali-bouihi,63,63,El Aricha,63-sidi-djillali,Sidi Djillali,البويهي,Bouihi,Bouihi,13030
+63-sebdou-el-gor,63,63,El Aricha,63-sebdou,Sebdou,القور,El Gor,El Gor,13034
+63-sebdou-el-aricha,63,63,El Aricha,63-sebdou,Sebdou,العريشة,El Aricha,El Aricha,13031
+64-ksar-chellala-ksar-chellala,64,64,Ksar Chellala,64-ksar-chellala,Ksar Chellala,قصر الشلالة,Ksar Chellala,Ksar Chellala,14002
+64-ksar-chellala-serghine,64,64,Ksar Chellala,64-ksar-chellala,Ksar Chellala,سرغين,Serghine,Serghine,14051
+64-ksar-chellala-zmalet-el-emir-abdelkade,64,64,Ksar Chellala,64-ksar-chellala,Ksar Chellala,زمالة  الأمير عبد القادر,Zmalet El Emir Abdelkade,Zmalet El Emir Abdelkade,14038
+64-bougara-bougara,64,64,Ksar Chellala,64-bougara,Bougara,بوقرة,Bougara,Bougara,09008
+64-hamadia-hamadia,64,64,Ksar Chellala,64-hamadia,Hamadia,حمادية,Hamadia,Hamadia,14020
+64-hamadia-rechaiga,64,64,Ksar Chellala,64-hamadia,Hamadia,الرشايقة,Rechaiga,Rechaiga,14026
+65-had-sahary-had-sahary,65,65,Ain Oussara,65-had-sahary,Had Sahary,حد الصحاري,Had Sahary,Had Sahary,17022
+65-had-sahary-bouira-lahdab,65,65,Ain Oussara,65-had-sahary,Had Sahary,بويرة الأحداب,Bouira Lahdab,Bouira Lahdab,17044
+65-had-sahary-ain-fekka,65,65,Ain Oussara,65-had-sahary,Had Sahary,عين فقه,Ain Fekka,Ain Fekka,17040
+65-sidi-laadjel-sidi-laadjel,65,65,Ain Oussara,65-sidi-laadjel,Sidi Laadjel,سيدي لعجال,Sidi Laadjel,Sidi Laadjel,17024
+65-sidi-laadjel-hassi-fedoul,65,65,Ain Oussara,65-sidi-laadjel,Sidi Laadjel,حاسي فدول,Hassi Fedoul,Hassi Fedoul,17056
+65-sidi-laadjel-el-khemis,65,65,Ain Oussara,65-sidi-laadjel,Sidi Laadjel,الخميس,El Khemis,El Khemis,17051
+65-birine-birine,65,65,Ain Oussara,65-birine,Birine,بيرين,Birine,Birine,17014
+65-birine-benhar,65,65,Ain Oussara,65-birine,Birine,بنهار,Benhar,Benhar,17043
+65-ain-oussera-guernini,65,65,Ain Oussara,65-ain-oussera,Ain Oussera,قرنيني,Guernini,Guernini,17054
+65-ain-oussera-ain-oussera,65,65,Ain Oussara,65-ain-oussera,Ain Oussera,عين وسارة,Ain Oussera,Ain Oussera,17001
+66-messaad-selmana,66,66,Messaad,66-messaad,Messaad,سلمانة,Selmana,Selmana,17063
+66-messaad-sed-rahal,66,66,Messaad,66-messaad,Messaad,سد الرحال,Sed Rahal,Sed Rahal,17062
+66-messaad-messaad,66,66,Messaad,66-messaad,Messaad,مسعد,Messaad,Messaad,17003
+66-messaad-guettara,66,66,Messaad,66-messaad,Messaad,قطارة,Guettara,Guettara,17055
+66-messaad-deldoul,66,66,Messaad,66-messaad,Messaad,دلدول,Deldoul,Deldoul,17046
+66-faidh-el-botma-oum-laadham,66,66,Messaad,66-faidh-el-botma,Faidh El Botma,أم العظام,Oum Laadham,Oum Laadham,17061
+66-faidh-el-botma-faidh-el-botma,66,66,Messaad,66-faidh-el-botma,Faidh El Botma,فيض البطمة,Faidh El Botma,Faidh El Botma,17021
+66-faidh-el-botma-amourah,66,66,Messaad,66-faidh-el-botma,Faidh El Botma,عمورة,Amourah,Amourah,17042
+67-ouled-antar-ouled-hellal,67,67,Ksar El Boukhari,67-ouled-antar,Ouled Antar,أولاد هلال,Ouled Hellal,Ouled Hellal,26037
+67-ouled-antar-boghar,67,67,Ksar El Boukhari,67-ouled-antar,Ouled Antar,بوغار,Boghar,Boghar,26013
+67-ouled-antar-ouled-antar,67,67,Ksar El Boukhari,67-ouled-antar,Ouled Antar,أولاد عنتر,Ouled Antar,Ouled Antar,26035
+67-ksar-el-boukhari-ksar-el-boukhari,67,67,Ksar El Boukhari,67-ksar-el-boukhari,Ksar El Boukhari,قصر البخاري,Ksar El Boukhari,Ksar El Boukhari,26003
+67-ksar-el-boukhari-mfatha,67,67,Ksar El Boukhari,67-ksar-el-boukhari,Ksar El Boukhari,مفاتحة,M'fatha,M'fatha,26049
+67-ksar-el-boukhari-saneg,67,67,Ksar El Boukhari,67-ksar-el-boukhari,Ksar El Boukhari,السانق,Saneg,Saneg,26067
+67-chahbounia-bouaiche,67,67,Ksar El Boukhari,67-chahbounia,Chahbounia,بوعيش,Bouaiche,Bouaiche,
+67-chahbounia-boughzoul,67,67,Ksar El Boukhari,67-chahbounia,Chahbounia,بوغزول,Boughzoul,Boughzoul,26023
+67-chahbounia-chabounia,67,67,Ksar El Boukhari,67-chahbounia,Chahbounia,الشهبونية,Chabounia,Chabounia,26026
+67-ain-boucif-ain-boucif,67,67,Ksar El Boukhari,67-ain-boucif,Ain Boucif,عين بوسيف,Ain Boucif,Ain Boucif,26005
+67-ain-boucif-el-ouinet,67,67,Ksar El Boukhari,67-ain-boucif,Ain Boucif,العوينات,El Ouinet,El Ouinet,12005
+67-ain-boucif-kef-lakhdar,67,67,Ksar El Boukhari,67-ain-boucif,Ain Boucif,الكاف الاخضر,Kef Lakhdar,Kef Lakhdar,26051
+67-ain-boucif-ouled-emaaraf,67,67,Ksar El Boukhari,67-ain-boucif,Ain Boucif,أولاد امعرف,Ouled Emaaraf,Ouled Emaaraf,26038
+67-ain-boucif-sidi-demed,67,67,Ksar El Boukhari,67-ain-boucif,Ain Boucif,سيدي دامد,Sidi Demed,Sidi Demed,26069
+67-chellalat-el-adhaoura-ain-ouksir,67,67,Ksar El Boukhari,67-chellalat-el-adhaoura,Chellalat El Adhaoura,عين اقصير,Ain Ouksir,Ain Ouksir,26048
+67-chellalat-el-adhaoura-chelalet-el-adhaoura,67,67,Ksar El Boukhari,67-chellalat-el-adhaoura,Chellalat El Adhaoura,شلالة العذاورة,Chelalet El Adhaoura,Chelalet El Adhaoura,26007
+67-chellalat-el-adhaoura-cheniguel,67,67,Ksar El Boukhari,67-chellalat-el-adhaoura,Chellalat El Adhaoura,شنيقل,Cheniguel,Cheniguel,26057
+67-chellalat-el-adhaoura-tafraout,67,67,Ksar El Boukhari,67-chellalat-el-adhaoura,Chellalat El Adhaoura,تفراوت,Tafraout,Tafraout,26074
+67-aziz-aziz,67,67,Ksar El Boukhari,67-aziz,Aziz,عزيز,Aziz,Aziz,26040
+67-aziz-derrag,67,67,Ksar El Boukhari,67-aziz,Aziz,دراق,Derrag,Derrag,26015
+67-aziz-oum-el-djellil,67,67,Ksar El Boukhari,67-aziz,Aziz,أم الجليل,Oum El Djellil,Oum El Djellil,26042
+68-ain-el-hadjel-sidi-hadjeres,68,68,Bou Saada,68-ain-el-hadjel,Ain El Hadjel,سيدي هجرس,Sidi Hadjeres,Sidi Hadjeres,28036
+68-bousaada-bou-saada,68,68,Bou Saada,68-bousaada,Bousaada,بوسعادة,Bou Saada,Bou Saada,28001
+68-bousaada-el-hamel,68,68,Bou Saada,68-bousaada,Bousaada,الهامل,El Hamel,El Hamel,28015
+68-bousaada-oulteme,68,68,Bou Saada,68-bousaada,Bousaada,ولتام,Oulteme,Oulteme,28054
+68-ouled-sidi-brahim-benzouh,68,68,Bou Saada,68-ouled-sidi-brahim,Ouled Sidi Brahim,بن زوه,Benzouh,Benzouh,28028
+68-ouled-sidi-brahim-ouled-sidi-brahim,68,68,Bou Saada,68-ouled-sidi-brahim,Ouled Sidi Brahim,أولاد سيدي ابراهيم,Ouled Sidi Brahim,Ouled Sidi Brahim,28032
+68-sidi-ameur-sidi-ameur,68,68,Bou Saada,68-sidi-ameur,Sidi Ameur,سيدي عامر,Sidi Ameur,Sidi Ameur,
+68-sidi-ameur-tamsa,68,68,Bou Saada,68-sidi-ameur,Sidi Ameur,تامسة,Tamsa,Tamsa,28065
+68-ben-srour-ben-srour,68,68,Bou Saada,68-ben-srour,Ben Srour,بن سرور,Ben Srour,Ben Srour,28009
+68-ben-srour-mohamed-boudiaf,68,68,Bou Saada,68-ben-srour,Ben Srour,محمد بوضياف,Mohamed Boudiaf,Mohamed Boudiaf,28033
+68-ben-srour-ouled-slimane,68,68,Bou Saada,68-ben-srour,Ben Srour,أولاد سليمان,Ouled Slimane,Ouled Slimane,28031
+68-ben-srour-zarzour,68,68,Bou Saada,68-ben-srour,Ben Srour,زرزور,Zarzour,Zarzour,28067
+68-ain-el-melh-ain-el-melh,68,68,Bou Saada,68-ain-el-melh,Ain El Melh,عين الملح,Ain El Melh,Ain El Melh,28004
+68-ain-el-melh-ain-fares,68,68,Bou Saada,68-ain-el-melh,Ain El Melh,عين فارس,Ain Fares,Ain Fares,28023
+68-ain-el-melh-ain-rich,68,68,Bou Saada,68-ain-el-melh,Ain El Melh,عين الريش,Ain Rich,Ain Rich,28025
+68-ain-el-melh-bir-foda,68,68,Bou Saada,68-ain-el-melh,Ain El Melh,بئر فضة,Bir Foda,Bir Foda,28043
+68-sidi-mhamed-sidi-mhamed,68,68,Bou Saada,68-sidi-mhamed,Sidi M'hamed,سيدي امحمد,Sidi M'hamed,Sidi M'hamed,16002
+68-medjedel-medjedel,68,68,Bou Saada,68-medjedel,Medjedel,امجدل,Medjedel,Medjedel,28016
+68-medjedel-menaa,68,68,Bou Saada,68-medjedel,Medjedel,مناعة,Menaa,Menaa,05012
+68-djebel-messaad-slim,68,68,Bou Saada,68-djebel-messaad,Djebel Messaad,سليم,Slim,Slim,28037
+68-ouled-derradj-maadid,68,68,Bou Saada,68-ouled-derradj,Ouled Derradj,المعاضيد,Maadid,Maadid,28011
+68-ouled-derradj-mtarfa,68,68,Bou Saada,68-ouled-derradj,Ouled Derradj,المطارفة,M'tarfa,M'tarfa,01033
+68-chellal-maarif,68,68,Bou Saada,68-chellal,Chellal,معاريف,Maarif,Maarif,28041
+69-brezina-brezina,69,69,El Abiodh Sidi Cheikh,69-brezina,Brezina,بريزينة,Brezina,Brezina,32002
+69-brezina-ghassoul,69,69,El Abiodh Sidi Cheikh,69-brezina,Brezina,الغاسول,Ghassoul,Ghassoul,32017
+69-labiodh-sidi-cheikh-labiodh-sidi-cheikh,69,69,El Abiodh Sidi Cheikh,69-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,الأبيض سيدي الشيخ,Labiodh Sidi Cheikh,Labiodh Sidi Cheikh,32003
+69-labiodh-sidi-cheikh-arbaouat,69,69,El Abiodh Sidi Cheikh,69-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,اربوات,Arbaouat,Arbaouat,32005
+69-boussemghoun-boussemghoun,69,69,El Abiodh Sidi Cheikh,69-boussemghoun,Boussemghoun,بوسمغون,Boussemghoun,Boussemghoun,32014
+69-rogassa-cheguig,69,69,El Abiodh Sidi Cheikh,69-rogassa,Rogassa,الشقيق,Cheguig,Cheguig,32022
+69-chellala-chellala,69,69,El Abiodh Sidi Cheikh,69-chellala,Chellala,شلالة,Chellala,Chellala,32015

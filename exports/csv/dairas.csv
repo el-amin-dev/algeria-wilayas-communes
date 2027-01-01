@@ -524,44 +524,44 @@ daira_id,code,wilaya_num,nom_ar,nom_fr,nom_en,nb_communes
 59-el-ghicha,59,59,الغيشة,El Ghicha,El Ghicha,1
 59-aflou,59,59,أفلو,Aflou,Aflou,3
 59-oued-morra,59,59,وادي مرة,Oued Morra,Oued Morra,2
-60-brezina,60,60,بريزينة,Brezina,Brezina,2
-60-labiodh-sidi-cheikh,60,60,الأبيض سيدي الشيخ,Labiodh Sidi Cheikh,Labiodh Sidi Cheikh,2
-60-boussemghoun,60,60,بوسمغون,Boussemghoun,Boussemghoun,1
-60-rogassa,60,60,رقاصة,Rogassa,Rogassa,1
-60-chellala,60,60,شلالة,Chellala,Chellala,1
-61-sidi-djillali,61,61,سيدي الجيلالي,Sidi Djillali,Sidi Djillali,2
-61-sebdou,61,61,سبدو,Sebdou,Sebdou,2
-62-djemorah,62,62,جمورة,Djemorah,Djemorah,2
-62-el-outaya,62,62,الوطاية,El Outaya,El Outaya,1
-62-el-kantara,62,62,القنطرة,El Kantara,El Kantara,2
-63-seggana,63,63,سقانة,Seggana,Seggana,2
-63-barika,63,63,بريكة,Barika,Barika,3
-63-djezzar,63,63,الجزار,Djezzar,Djezzar,3
-64-ain-el-hadjel,64,64,عين الحجل,Ain El Hadjel,Ain El Hadjel,1
-64-bousaada,64,64,بوسعادة,Bousaada,Bousaada,3
-64-ouled-sidi-brahim,64,64,أولاد سيدي ابراهيم,Ouled Sidi Brahim,Ouled Sidi Brahim,2
-64-sidi-ameur,64,64,سيدي عامر,Sidi Ameur,Sidi Ameur,2
-64-ben-srour,64,64,بن سرور,Ben Srour,Ben Srour,4
-64-ain-el-melh,64,64,عين الملح,Ain El Melh,Ain El Melh,4
-64-sidi-mhamed,64,64,سيدي امحمد,Sidi M'hamed,Sidi M'hamed,1
-64-medjedel,64,64,امجدل,Medjedel,Medjedel,2
-64-djebel-messaad,64,64,جبل مساعد,Djebel Messaad,Djebel Messaad,1
-64-ouled-derradj,64,64,أولاد دراج,Ouled Derradj,Ouled Derradj,2
-64-chellal,64,64,شلال,Chellal,Chellal,1
-65-negrine,65,65,نقرين,Negrine,Negrine,2
-65-bir-el-ater,65,65,بئر العاتر,Bir El Ater,Bir El Ater,2
-66-ouled-antar,66,66,أولاد عنتر,Ouled Antar,Ouled Antar,3
-66-ksar-el-boukhari,66,66,قصر البخاري,Ksar El Boukhari,Ksar El Boukhari,3
-66-chahbounia,66,66,الشهبونية,Chahbounia,Chahbounia,3
-66-ain-boucif,66,66,عين بوسيف,Ain Boucif,Ain Boucif,5
-66-chellalat-el-adhaoura,66,66,شلالة العذاورة,Chellalat El Adhaoura,Chellalat El Adhaoura,4
-66-aziz,66,66,عزيز,Aziz,Aziz,3
-67-ksar-chellala,67,67,قصر الشلالة,Ksar Chellala,Ksar Chellala,3
-67-bougara,67,67,بوقرة,Bougara,Bougara,1
-67-hamadia,67,67,حمادية,Hamadia,Hamadia,2
-68-had-sahary,68,68,حد الصحاري,Had Sahary,Had Sahary,3
-68-sidi-laadjel,68,68,سيدي لعجال,Sidi Laadjel,Sidi Laadjel,3
-68-birine,68,68,بيرين,Birine,Birine,2
-68-ain-oussera,68,68,عين وسارة,Ain Oussera,Ain Oussera,2
-69-messaad,69,69,مسعد,Messaad,Messaad,5
-69-faidh-el-botma,69,69,فيض البطمة,Faidh El Botma,Faidh El Botma,3
+60-seggana,60,60,سقانة,Seggana,Seggana,2
+60-barika,60,60,بريكة,Barika,Barika,3
+60-djezzar,60,60,الجزار,Djezzar,Djezzar,3
+61-djemorah,61,61,جمورة,Djemorah,Djemorah,2
+61-el-outaya,61,61,الوطاية,El Outaya,El Outaya,1
+61-el-kantara,61,61,القنطرة,El Kantara,El Kantara,2
+62-negrine,62,62,نقرين,Negrine,Negrine,2
+62-bir-el-ater,62,62,بئر العاتر,Bir El Ater,Bir El Ater,2
+63-sidi-djillali,63,63,سيدي الجيلالي,Sidi Djillali,Sidi Djillali,2
+63-sebdou,63,63,سبدو,Sebdou,Sebdou,2
+64-ksar-chellala,64,64,قصر الشلالة,Ksar Chellala,Ksar Chellala,3
+64-bougara,64,64,بوقرة,Bougara,Bougara,1
+64-hamadia,64,64,حمادية,Hamadia,Hamadia,2
+65-had-sahary,65,65,حد الصحاري,Had Sahary,Had Sahary,3
+65-sidi-laadjel,65,65,سيدي لعجال,Sidi Laadjel,Sidi Laadjel,3
+65-birine,65,65,بيرين,Birine,Birine,2
+65-ain-oussera,65,65,عين وسارة,Ain Oussera,Ain Oussera,2
+66-messaad,66,66,مسعد,Messaad,Messaad,5
+66-faidh-el-botma,66,66,فيض البطمة,Faidh El Botma,Faidh El Botma,3
+67-ouled-antar,67,67,أولاد عنتر,Ouled Antar,Ouled Antar,3
+67-ksar-el-boukhari,67,67,قصر البخاري,Ksar El Boukhari,Ksar El Boukhari,3
+67-chahbounia,67,67,الشهبونية,Chahbounia,Chahbounia,3
+67-ain-boucif,67,67,عين بوسيف,Ain Boucif,Ain Boucif,5
+67-chellalat-el-adhaoura,67,67,شلالة العذاورة,Chellalat El Adhaoura,Chellalat El Adhaoura,4
+67-aziz,67,67,عزيز,Aziz,Aziz,3
+68-ain-el-hadjel,68,68,عين الحجل,Ain El Hadjel,Ain El Hadjel,1
+68-bousaada,68,68,بوسعادة,Bousaada,Bousaada,3
+68-ouled-sidi-brahim,68,68,أولاد سيدي ابراهيم,Ouled Sidi Brahim,Ouled Sidi Brahim,2
+68-sidi-ameur,68,68,سيدي عامر,Sidi Ameur,Sidi Ameur,2
+68-ben-srour,68,68,بن سرور,Ben Srour,Ben Srour,4
+68-ain-el-melh,68,68,عين الملح,Ain El Melh,Ain El Melh,4
+68-sidi-mhamed,68,68,سيدي امحمد,Sidi M'hamed,Sidi M'hamed,1
+68-medjedel,68,68,امجدل,Medjedel,Medjedel,2
+68-djebel-messaad,68,68,جبل مساعد,Djebel Messaad,Djebel Messaad,1
+68-ouled-derradj,68,68,أولاد دراج,Ouled Derradj,Ouled Derradj,2
+68-chellal,68,68,شلال,Chellal,Chellal,1
+69-brezina,69,69,بريزينة,Brezina,Brezina,2
+69-labiodh-sidi-cheikh,69,69,الأبيض سيدي الشيخ,Labiodh Sidi Cheikh,Labiodh Sidi Cheikh,2
+69-boussemghoun,69,69,بوسمغون,Boussemghoun,Boussemghoun,1
+69-rogassa,69,69,رقاصة,Rogassa,Rogassa,1
+69-chellala,69,69,شلالة,Chellala,Chellala,1

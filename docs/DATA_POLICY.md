@@ -181,9 +181,10 @@ The facts, precisely (see [`DATA_PROVENANCE.md`](DATA_PROVENANCE.md#4-the-2026-r
   **n°25 on 5 April 2026**. The law's date and its publication date are one day apart; they
   are not interchangeable.
 - Powers transfer to the 11 new wilayas progressively, until **31 December 2026**.
-- The 11 new wilayas — 59 Aflou, 60 El Abiodh Sidi Cheikh, 61 El Aricha, 62 El Kantara,
-  63 Barika, 64 Bou Saada, 65 Bir El Ater, 66 Ksar El Boukhari, 67 Ksar Chellala,
-  68 Ain Oussara, 69 Messaad — are **fully operational from 1 January 2027**.
+- The 11 new wilayas — 59 Aflou, 60 Barika, 61 El Kantara, 62 Bir El Ater, 63 El Aricha,
+  64 Ksar Chellala, 65 Ain Oussara, 66 Messaad, 67 Ksar El Boukhari, 68 Bou Saada,
+  69 El Abiodh Sidi Cheikh — are **fully operational from 1 January 2027**. The numbering is
+  décret présidentiel 26-206's, not the law's; see ADR-023.
 - Through 2026, **both maps were legally real**: the 58-wilaya map and the 69-wilaya map were
   in simultaneous administrative use. That is the entire reason an `asOf` view exists.
 

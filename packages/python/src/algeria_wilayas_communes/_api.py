@@ -242,7 +242,7 @@ def find_communes_by_name(name: str) -> tuple[Commune, ...]:
     work.
 
     Returns a tuple because 38 commune names are shared across wilayas:
-    ``Sidi Ameur`` exists in wilaya 32 and 64, ``Souk El Had`` in 35 and 48.
+    ``Sidi Ameur`` exists in wilaya 32 and 68, ``Souk El Had`` in 35 and 48.
 
     Args:
         name: A commune name in Arabic, French or English.
@@ -252,7 +252,7 @@ def find_communes_by_name(name: str) -> tuple[Commune, ...]:
 
     Example:
         >>> [c.wilaya for c in find_communes_by_name("Sidi Ameur")]
-        [32, 64]
+        [32, 68]
         >>> find_communes_by_name("ain lahdjar")[0].id
         '19-ain-azel-ain-lahdjar'
         >>> find_communes_by_name("nowhere")

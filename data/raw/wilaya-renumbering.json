@@ -1,0 +1,21 @@
+{
+  "$comment": "The v3.0.0 renumbering of wilayas 60-69. This project shipped ten wrong wilaya codes through v1 and v2: the name-to-commune-set pairing was always right, but the integer attached to each pair was not. Applied by scripts/apply-renumbering.mjs and enforced by scripts/build-data.ts. See docs/DECISIONS.md ADR-023.",
+  "source": "Décret présidentiel n° 26-206 du 8 Dhou El Hidja 1447 correspondant au 25 mai 2026, complétant le décret n° 84-79 du 3 avril 1984 fixant les noms et les chefs-lieux des wilayas — Journal Officiel n° 40 du 3 juin 2026, article 1er",
+  "sourceUrl": "https://www.joradp.dz/FTP/jo-francais/2026/F2026040.pdf",
+  "retrieved": "2027-01-02",
+  "extract": "data/raw/jo/jo40-decret-26-206.txt",
+  "confidence": "confirmed",
+  "renumbering": [
+    { "from": 59, "to": 59, "nom_fr": "Aflou",                 "communes": 12, "note": "unchanged — the only code v2 had right" },
+    { "from": 63, "to": 60, "nom_fr": "Barika",                "communes": 8 },
+    { "from": 62, "to": 61, "nom_fr": "El Kantara",            "communes": 5 },
+    { "from": 65, "to": 62, "nom_fr": "Bir El Ater",           "communes": 4 },
+    { "from": 61, "to": 63, "nom_fr": "El Aricha",             "communes": 4 },
+    { "from": 67, "to": 64, "nom_fr": "Ksar Chellala",         "communes": 6 },
+    { "from": 68, "to": 65, "nom_fr": "Ain Oussara",           "communes": 10, "officialSpelling": "Aïn Ouessara" },
+    { "from": 69, "to": 66, "nom_fr": "Messaad",               "communes": 8 },
+    { "from": 66, "to": 67, "nom_fr": "Ksar El Boukhari",      "communes": 21 },
+    { "from": 64, "to": 68, "nom_fr": "Bou Saada",             "communes": 23, "officialSpelling": "Bou Saâda" },
+    { "from": 60, "to": 69, "nom_fr": "El Abiodh Sidi Cheikh", "communes": 7 }
+  ]
+}

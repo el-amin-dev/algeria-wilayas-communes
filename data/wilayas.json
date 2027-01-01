@@ -540,33 +540,6 @@
     {
       "wilaya_num": 60,
       "code": "60",
-      "nom_ar": "الأبيض سيدي الشيخ",
-      "nom_fr": "El Abiodh Sidi Cheikh",
-      "nom_en": "El Abiodh Sidi Cheikh",
-      "nb_dairas": 5,
-      "nb_communes": 7
-    },
-    {
-      "wilaya_num": 61,
-      "code": "61",
-      "nom_ar": "العريشة",
-      "nom_fr": "El Aricha",
-      "nom_en": "El Aricha",
-      "nb_dairas": 2,
-      "nb_communes": 4
-    },
-    {
-      "wilaya_num": 62,
-      "code": "62",
-      "nom_ar": "القنطرة",
-      "nom_fr": "El Kantara",
-      "nom_en": "El Kantara",
-      "nb_dairas": 3,
-      "nb_communes": 5
-    },
-    {
-      "wilaya_num": 63,
-      "code": "63",
       "nom_ar": "بريكة",
       "nom_fr": "Barika",
       "nom_en": "Barika",
@@ -574,17 +547,17 @@
       "nb_communes": 8
     },
     {
-      "wilaya_num": 64,
-      "code": "64",
-      "nom_ar": "بوسعادة",
-      "nom_fr": "Bou Saada",
-      "nom_en": "Bou Saada",
-      "nb_dairas": 11,
-      "nb_communes": 23
+      "wilaya_num": 61,
+      "code": "61",
+      "nom_ar": "القنطرة",
+      "nom_fr": "El Kantara",
+      "nom_en": "El Kantara",
+      "nb_dairas": 3,
+      "nb_communes": 5
     },
     {
-      "wilaya_num": 65,
-      "code": "65",
+      "wilaya_num": 62,
+      "code": "62",
       "nom_ar": "بير العاتر",
       "nom_fr": "Bir El Ater",
       "nom_en": "Bir El Ater",
@@ -592,17 +565,17 @@
       "nb_communes": 4
     },
     {
-      "wilaya_num": 66,
-      "code": "66",
-      "nom_ar": "قصر البخاري",
-      "nom_fr": "Ksar El Boukhari",
-      "nom_en": "Ksar El Boukhari",
-      "nb_dairas": 6,
-      "nb_communes": 21
+      "wilaya_num": 63,
+      "code": "63",
+      "nom_ar": "العريشة",
+      "nom_fr": "El Aricha",
+      "nom_en": "El Aricha",
+      "nb_dairas": 2,
+      "nb_communes": 4
     },
     {
-      "wilaya_num": 67,
-      "code": "67",
+      "wilaya_num": 64,
+      "code": "64",
       "nom_ar": "قصر الشلالة",
       "nom_fr": "Ksar Chellala",
       "nom_en": "Ksar Chellala",
@@ -610,8 +583,8 @@
       "nb_communes": 6
     },
     {
-      "wilaya_num": 68,
-      "code": "68",
+      "wilaya_num": 65,
+      "code": "65",
       "nom_ar": "عين وسارة",
       "nom_fr": "Ain Oussara",
       "nom_en": "Ain Oussara",
@@ -619,13 +592,40 @@
       "nb_communes": 10
     },
     {
-      "wilaya_num": 69,
-      "code": "69",
+      "wilaya_num": 66,
+      "code": "66",
       "nom_ar": "مسعد",
       "nom_fr": "Messaad",
       "nom_en": "Messaad",
       "nb_dairas": 2,
       "nb_communes": 8
+    },
+    {
+      "wilaya_num": 67,
+      "code": "67",
+      "nom_ar": "قصر البخاري",
+      "nom_fr": "Ksar El Boukhari",
+      "nom_en": "Ksar El Boukhari",
+      "nb_dairas": 6,
+      "nb_communes": 21
+    },
+    {
+      "wilaya_num": 68,
+      "code": "68",
+      "nom_ar": "بوسعادة",
+      "nom_fr": "Bou Saada",
+      "nom_en": "Bou Saada",
+      "nb_dairas": 11,
+      "nb_communes": 23
+    },
+    {
+      "wilaya_num": 69,
+      "code": "69",
+      "nom_ar": "الأبيض سيدي الشيخ",
+      "nom_fr": "El Abiodh Sidi Cheikh",
+      "nom_en": "El Abiodh Sidi Cheikh",
+      "nb_dairas": 5,
+      "nb_communes": 7
     }
   ]
 }

@@ -166,7 +166,7 @@ describe("shared/fixtures/ground-truth.json", () => {
     // These are real data, not a defect: a result that is only a name is
     // undisambiguable, which is why every SearchResult carries its wilaya.
     expect(truth.duplicatedCommuneNameExamples).toEqual([
-      { name: "Sidi Ameur", wilayas: [32, 64] },
+      { name: "Sidi Ameur", wilayas: [32, 68] },
       { name: "Souk El Had", wilayas: [35, 48] },
     ]);
   });

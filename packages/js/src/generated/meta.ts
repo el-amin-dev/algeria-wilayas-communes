@@ -10,10 +10,10 @@
  */
 
 /** Version of the *data*, bumped per data release — not the package version. */
-export const DATA_VERSION = "2.0.0";
+export const DATA_VERSION = "3.0.0";
 
 /** The legal instrument these administrative boundaries come from. */
-export const SOURCE_LAW = "Loi 26-06 du 4 avril 2026, JO n°25";
+export const SOURCE_LAW = "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40";
 
 /**
  * The date the dataset was last checked against its sources.
@@ -21,7 +21,7 @@ export const SOURCE_LAW = "Loi 26-06 du 4 avril 2026, JO n°25";
  * An ISO `YYYY-MM-DD` string, deliberately NOT a `Date`: dates are not
  * serializable in a config dump, and a `Date` in a const object buys nothing.
  */
-export const LAST_VERIFIED = "2026-07-20";
+export const LAST_VERIFIED = "2027-01-02";
 
 export const WILAYA_COUNT = 69;
 export const DAIRA_COUNT = 566;

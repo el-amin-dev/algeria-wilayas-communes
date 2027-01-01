@@ -356,8 +356,8 @@
         },
         {
           "kind": "daira",
-          "id": "64-sidi-mhamed",
-          "wilaya": 64,
+          "id": "68-sidi-mhamed",
+          "wilaya": 68,
           "score": 1,
           "matched": "fr"
         },
@@ -370,8 +370,8 @@
         },
         {
           "kind": "commune",
-          "id": "64-sidi-mhamed-sidi-mhamed",
-          "wilaya": 64,
+          "id": "68-sidi-mhamed-sidi-mhamed",
+          "wilaya": 68,
           "score": 1,
           "matched": "fr"
         },
@@ -608,8 +608,8 @@
         },
         {
           "kind": "commune",
-          "id": "64-sidi-ameur-sidi-ameur",
-          "wilaya": 64,
+          "id": "68-sidi-ameur-sidi-ameur",
+          "wilaya": 68,
           "score": 1,
           "matched": "fr"
         }

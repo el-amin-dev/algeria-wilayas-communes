@@ -267,19 +267,30 @@ that is what a citation to the *JO* needs.
 
 Codes **59**–**69**, created by Loi 26-06:
 
-| Code | Name |
-|---|---|
-| 59 | Aflou |
-| 60 | El Abiodh Sidi Cheikh |
-| 61 | El Aricha |
-| 62 | El Kantara |
-| 63 | Barika |
-| 64 | Bou Saada |
-| 65 | Bir El Ater |
-| 66 | Ksar El Boukhari |
-| 67 | Ksar Chellala |
-| 68 | Ain Oussara |
-| 69 | Messaad |
+| Code | Name | Chef-lieu |
+|---|---|---|
+| 59 | Aflou | Aflou |
+| 60 | Barika | Barika |
+| 61 | El Kantara | El Kantara |
+| 62 | Bir El Ater | Bir El Ater |
+| 63 | El Aricha | El Aricha |
+| 64 | Ksar Chellala | Ksar Chellala |
+| 65 | Ain Oussara | Aïn Ouessara |
+| 66 | Messaad | Messaad |
+| 67 | Ksar El Boukhari | Ksar El Boukhari |
+| 68 | Bou Saada | Bou Saâda |
+| 69 | El Abiodh Sidi Cheikh | El Abiodh Sidi Cheikh |
+
+**The codes are the decree's, not the law's.** Loi 26-06 creates the eleven wilayas and names
+none of them; **décret présidentiel n° 26-206** of 25 May 2026 (*JO* n°40, 3 June 2026), which
+completes décret 84-79, is the only instrument that assigns a name, a chef-lieu and a number.
+Both are quoted verbatim in [`data/raw/jo/`](../data/raw/jo/README.md).
+
+> ⚠️ **Versions 1.x and 2.x shipped ten of these eleven codes wrong.** Each name was paired with
+> the right communes, and the integer attached to that pair was permuted. The research note
+> below is the reasoning that kept the wrong numbering for two releases; it is preserved rather
+> than deleted, because the way it failed is the lesson. See
+> [ADR-023](DECISIONS.md).
 
 The dataset's own note on how the hierarchy was reassembled around them, quoted from
 `data/algeria.json`:
@@ -309,6 +320,11 @@ of the 11 rows, disagree on 2, and say nothing at all about the remaining 6**. T
 independent heuristics agreeing a quarter of the time is the strongest possible argument for
 publishing neither. Neither is a source.
 
+> **⚠️ SUPERSEDED, 2027-01-02. The conclusion below about the wilaya CODES is wrong** — the
+> *Journal Officiel* was fetched and it agrees with the sources this note rejected. Its
+> conclusion about the PARENT MAPPING still stands: that is still unfilled. Kept verbatim
+> because the failure mode is instructive, and ADR-023 analyses it.
+>
 > **Research note, 2026-11-18 — candidates checked, deliberately still not written down.**
 >
 > Two secondary web sources were examined. They agree with each other on which wilaya *mère* each

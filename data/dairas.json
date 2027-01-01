@@ -5254,106 +5254,6 @@
     {
       "wilaya_num": 60,
       "wilaya_code": "60",
-      "wilaya_fr": "El Abiodh Sidi Cheikh",
-      "wilaya_en": "El Abiodh Sidi Cheikh",
-      "nom_ar": "بريزينة",
-      "nom_fr": "Brezina",
-      "nom_en": "Brezina",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 60,
-      "wilaya_code": "60",
-      "wilaya_fr": "El Abiodh Sidi Cheikh",
-      "wilaya_en": "El Abiodh Sidi Cheikh",
-      "nom_ar": "الأبيض سيدي الشيخ",
-      "nom_fr": "Labiodh Sidi Cheikh",
-      "nom_en": "Labiodh Sidi Cheikh",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 60,
-      "wilaya_code": "60",
-      "wilaya_fr": "El Abiodh Sidi Cheikh",
-      "wilaya_en": "El Abiodh Sidi Cheikh",
-      "nom_ar": "بوسمغون",
-      "nom_fr": "Boussemghoun",
-      "nom_en": "Boussemghoun",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 60,
-      "wilaya_code": "60",
-      "wilaya_fr": "El Abiodh Sidi Cheikh",
-      "wilaya_en": "El Abiodh Sidi Cheikh",
-      "nom_ar": "رقاصة",
-      "nom_fr": "Rogassa",
-      "nom_en": "Rogassa",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 60,
-      "wilaya_code": "60",
-      "wilaya_fr": "El Abiodh Sidi Cheikh",
-      "wilaya_en": "El Abiodh Sidi Cheikh",
-      "nom_ar": "شلالة",
-      "nom_fr": "Chellala",
-      "nom_en": "Chellala",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 61,
-      "wilaya_code": "61",
-      "wilaya_fr": "El Aricha",
-      "wilaya_en": "El Aricha",
-      "nom_ar": "سيدي الجيلالي",
-      "nom_fr": "Sidi Djillali",
-      "nom_en": "Sidi Djillali",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 61,
-      "wilaya_code": "61",
-      "wilaya_fr": "El Aricha",
-      "wilaya_en": "El Aricha",
-      "nom_ar": "سبدو",
-      "nom_fr": "Sebdou",
-      "nom_en": "Sebdou",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 62,
-      "wilaya_code": "62",
-      "wilaya_fr": "El Kantara",
-      "wilaya_en": "El Kantara",
-      "nom_ar": "جمورة",
-      "nom_fr": "Djemorah",
-      "nom_en": "Djemorah",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 62,
-      "wilaya_code": "62",
-      "wilaya_fr": "El Kantara",
-      "wilaya_en": "El Kantara",
-      "nom_ar": "الوطاية",
-      "nom_fr": "El Outaya",
-      "nom_en": "El Outaya",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 62,
-      "wilaya_code": "62",
-      "wilaya_fr": "El Kantara",
-      "wilaya_en": "El Kantara",
-      "nom_ar": "القنطرة",
-      "nom_fr": "El Kantara",
-      "nom_en": "El Kantara",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 63,
-      "wilaya_code": "63",
       "wilaya_fr": "Barika",
       "wilaya_en": "Barika",
       "nom_ar": "سقانة",
@@ -5362,8 +5262,8 @@
       "nb_communes": 2
     },
     {
-      "wilaya_num": 63,
-      "wilaya_code": "63",
+      "wilaya_num": 60,
+      "wilaya_code": "60",
       "wilaya_fr": "Barika",
       "wilaya_en": "Barika",
       "nom_ar": "بريكة",
@@ -5372,8 +5272,8 @@
       "nb_communes": 3
     },
     {
-      "wilaya_num": 63,
-      "wilaya_code": "63",
+      "wilaya_num": 60,
+      "wilaya_code": "60",
       "wilaya_fr": "Barika",
       "wilaya_en": "Barika",
       "nom_ar": "الجزار",
@@ -5382,118 +5282,38 @@
       "nb_communes": 3
     },
     {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "عين الحجل",
-      "nom_fr": "Ain El Hadjel",
-      "nom_en": "Ain El Hadjel",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "بوسعادة",
-      "nom_fr": "Bousaada",
-      "nom_en": "Bousaada",
-      "nb_communes": 3
-    },
-    {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "أولاد سيدي ابراهيم",
-      "nom_fr": "Ouled Sidi Brahim",
-      "nom_en": "Ouled Sidi Brahim",
+      "wilaya_num": 61,
+      "wilaya_code": "61",
+      "wilaya_fr": "El Kantara",
+      "wilaya_en": "El Kantara",
+      "nom_ar": "جمورة",
+      "nom_fr": "Djemorah",
+      "nom_en": "Djemorah",
       "nb_communes": 2
     },
     {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "سيدي عامر",
-      "nom_fr": "Sidi Ameur",
-      "nom_en": "Sidi Ameur",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "بن سرور",
-      "nom_fr": "Ben Srour",
-      "nom_en": "Ben Srour",
-      "nb_communes": 4
-    },
-    {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "عين الملح",
-      "nom_fr": "Ain El Melh",
-      "nom_en": "Ain El Melh",
-      "nb_communes": 4
-    },
-    {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "سيدي امحمد",
-      "nom_fr": "Sidi M'hamed",
-      "nom_en": "Sidi M'hamed",
+      "wilaya_num": 61,
+      "wilaya_code": "61",
+      "wilaya_fr": "El Kantara",
+      "wilaya_en": "El Kantara",
+      "nom_ar": "الوطاية",
+      "nom_fr": "El Outaya",
+      "nom_en": "El Outaya",
       "nb_communes": 1
     },
     {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "امجدل",
-      "nom_fr": "Medjedel",
-      "nom_en": "Medjedel",
+      "wilaya_num": 61,
+      "wilaya_code": "61",
+      "wilaya_fr": "El Kantara",
+      "wilaya_en": "El Kantara",
+      "nom_ar": "القنطرة",
+      "nom_fr": "El Kantara",
+      "nom_en": "El Kantara",
       "nb_communes": 2
     },
     {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "جبل مساعد",
-      "nom_fr": "Djebel Messaad",
-      "nom_en": "Djebel Messaad",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "أولاد دراج",
-      "nom_fr": "Ouled Derradj",
-      "nom_en": "Ouled Derradj",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 64,
-      "wilaya_code": "64",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "شلال",
-      "nom_fr": "Chellal",
-      "nom_en": "Chellal",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 65,
-      "wilaya_code": "65",
+      "wilaya_num": 62,
+      "wilaya_code": "62",
       "wilaya_fr": "Bir El Ater",
       "wilaya_en": "Bir El Ater",
       "nom_ar": "نقرين",
@@ -5502,8 +5322,8 @@
       "nb_communes": 2
     },
     {
-      "wilaya_num": 65,
-      "wilaya_code": "65",
+      "wilaya_num": 62,
+      "wilaya_code": "62",
       "wilaya_fr": "Bir El Ater",
       "wilaya_en": "Bir El Ater",
       "nom_ar": "بئر العاتر",
@@ -5512,68 +5332,28 @@
       "nb_communes": 2
     },
     {
-      "wilaya_num": 66,
-      "wilaya_code": "66",
-      "wilaya_fr": "Ksar El Boukhari",
-      "wilaya_en": "Ksar El Boukhari",
-      "nom_ar": "أولاد عنتر",
-      "nom_fr": "Ouled Antar",
-      "nom_en": "Ouled Antar",
-      "nb_communes": 3
+      "wilaya_num": 63,
+      "wilaya_code": "63",
+      "wilaya_fr": "El Aricha",
+      "wilaya_en": "El Aricha",
+      "nom_ar": "سيدي الجيلالي",
+      "nom_fr": "Sidi Djillali",
+      "nom_en": "Sidi Djillali",
+      "nb_communes": 2
     },
     {
-      "wilaya_num": 66,
-      "wilaya_code": "66",
-      "wilaya_fr": "Ksar El Boukhari",
-      "wilaya_en": "Ksar El Boukhari",
-      "nom_ar": "قصر البخاري",
-      "nom_fr": "Ksar El Boukhari",
-      "nom_en": "Ksar El Boukhari",
-      "nb_communes": 3
+      "wilaya_num": 63,
+      "wilaya_code": "63",
+      "wilaya_fr": "El Aricha",
+      "wilaya_en": "El Aricha",
+      "nom_ar": "سبدو",
+      "nom_fr": "Sebdou",
+      "nom_en": "Sebdou",
+      "nb_communes": 2
     },
     {
-      "wilaya_num": 66,
-      "wilaya_code": "66",
-      "wilaya_fr": "Ksar El Boukhari",
-      "wilaya_en": "Ksar El Boukhari",
-      "nom_ar": "الشهبونية",
-      "nom_fr": "Chahbounia",
-      "nom_en": "Chahbounia",
-      "nb_communes": 3
-    },
-    {
-      "wilaya_num": 66,
-      "wilaya_code": "66",
-      "wilaya_fr": "Ksar El Boukhari",
-      "wilaya_en": "Ksar El Boukhari",
-      "nom_ar": "عين بوسيف",
-      "nom_fr": "Ain Boucif",
-      "nom_en": "Ain Boucif",
-      "nb_communes": 5
-    },
-    {
-      "wilaya_num": 66,
-      "wilaya_code": "66",
-      "wilaya_fr": "Ksar El Boukhari",
-      "wilaya_en": "Ksar El Boukhari",
-      "nom_ar": "شلالة العذاورة",
-      "nom_fr": "Chellalat El Adhaoura",
-      "nom_en": "Chellalat El Adhaoura",
-      "nb_communes": 4
-    },
-    {
-      "wilaya_num": 66,
-      "wilaya_code": "66",
-      "wilaya_fr": "Ksar El Boukhari",
-      "wilaya_en": "Ksar El Boukhari",
-      "nom_ar": "عزيز",
-      "nom_fr": "Aziz",
-      "nom_en": "Aziz",
-      "nb_communes": 3
-    },
-    {
-      "wilaya_num": 67,
-      "wilaya_code": "67",
+      "wilaya_num": 64,
+      "wilaya_code": "64",
       "wilaya_fr": "Ksar Chellala",
       "wilaya_en": "Ksar Chellala",
       "nom_ar": "قصر الشلالة",
@@ -5582,8 +5362,8 @@
       "nb_communes": 3
     },
     {
-      "wilaya_num": 67,
-      "wilaya_code": "67",
+      "wilaya_num": 64,
+      "wilaya_code": "64",
       "wilaya_fr": "Ksar Chellala",
       "wilaya_en": "Ksar Chellala",
       "nom_ar": "بوقرة",
@@ -5592,8 +5372,8 @@
       "nb_communes": 1
     },
     {
-      "wilaya_num": 67,
-      "wilaya_code": "67",
+      "wilaya_num": 64,
+      "wilaya_code": "64",
       "wilaya_fr": "Ksar Chellala",
       "wilaya_en": "Ksar Chellala",
       "nom_ar": "حمادية",
@@ -5602,8 +5382,8 @@
       "nb_communes": 2
     },
     {
-      "wilaya_num": 68,
-      "wilaya_code": "68",
+      "wilaya_num": 65,
+      "wilaya_code": "65",
       "wilaya_fr": "Ain Oussara",
       "wilaya_en": "Ain Oussara",
       "nom_ar": "حد الصحاري",
@@ -5612,8 +5392,8 @@
       "nb_communes": 3
     },
     {
-      "wilaya_num": 68,
-      "wilaya_code": "68",
+      "wilaya_num": 65,
+      "wilaya_code": "65",
       "wilaya_fr": "Ain Oussara",
       "wilaya_en": "Ain Oussara",
       "nom_ar": "سيدي لعجال",
@@ -5622,8 +5402,8 @@
       "nb_communes": 3
     },
     {
-      "wilaya_num": 68,
-      "wilaya_code": "68",
+      "wilaya_num": 65,
+      "wilaya_code": "65",
       "wilaya_fr": "Ain Oussara",
       "wilaya_en": "Ain Oussara",
       "nom_ar": "بيرين",
@@ -5632,8 +5412,8 @@
       "nb_communes": 2
     },
     {
-      "wilaya_num": 68,
-      "wilaya_code": "68",
+      "wilaya_num": 65,
+      "wilaya_code": "65",
       "wilaya_fr": "Ain Oussara",
       "wilaya_en": "Ain Oussara",
       "nom_ar": "عين وسارة",
@@ -5642,8 +5422,8 @@
       "nb_communes": 2
     },
     {
-      "wilaya_num": 69,
-      "wilaya_code": "69",
+      "wilaya_num": 66,
+      "wilaya_code": "66",
       "wilaya_fr": "Messaad",
       "wilaya_en": "Messaad",
       "nom_ar": "مسعد",
@@ -5652,14 +5432,234 @@
       "nb_communes": 5
     },
     {
-      "wilaya_num": 69,
-      "wilaya_code": "69",
+      "wilaya_num": 66,
+      "wilaya_code": "66",
       "wilaya_fr": "Messaad",
       "wilaya_en": "Messaad",
       "nom_ar": "فيض البطمة",
       "nom_fr": "Faidh El Botma",
       "nom_en": "Faidh El Botma",
       "nb_communes": 3
+    },
+    {
+      "wilaya_num": 67,
+      "wilaya_code": "67",
+      "wilaya_fr": "Ksar El Boukhari",
+      "wilaya_en": "Ksar El Boukhari",
+      "nom_ar": "أولاد عنتر",
+      "nom_fr": "Ouled Antar",
+      "nom_en": "Ouled Antar",
+      "nb_communes": 3
+    },
+    {
+      "wilaya_num": 67,
+      "wilaya_code": "67",
+      "wilaya_fr": "Ksar El Boukhari",
+      "wilaya_en": "Ksar El Boukhari",
+      "nom_ar": "قصر البخاري",
+      "nom_fr": "Ksar El Boukhari",
+      "nom_en": "Ksar El Boukhari",
+      "nb_communes": 3
+    },
+    {
+      "wilaya_num": 67,
+      "wilaya_code": "67",
+      "wilaya_fr": "Ksar El Boukhari",
+      "wilaya_en": "Ksar El Boukhari",
+      "nom_ar": "الشهبونية",
+      "nom_fr": "Chahbounia",
+      "nom_en": "Chahbounia",
+      "nb_communes": 3
+    },
+    {
+      "wilaya_num": 67,
+      "wilaya_code": "67",
+      "wilaya_fr": "Ksar El Boukhari",
+      "wilaya_en": "Ksar El Boukhari",
+      "nom_ar": "عين بوسيف",
+      "nom_fr": "Ain Boucif",
+      "nom_en": "Ain Boucif",
+      "nb_communes": 5
+    },
+    {
+      "wilaya_num": 67,
+      "wilaya_code": "67",
+      "wilaya_fr": "Ksar El Boukhari",
+      "wilaya_en": "Ksar El Boukhari",
+      "nom_ar": "شلالة العذاورة",
+      "nom_fr": "Chellalat El Adhaoura",
+      "nom_en": "Chellalat El Adhaoura",
+      "nb_communes": 4
+    },
+    {
+      "wilaya_num": 67,
+      "wilaya_code": "67",
+      "wilaya_fr": "Ksar El Boukhari",
+      "wilaya_en": "Ksar El Boukhari",
+      "nom_ar": "عزيز",
+      "nom_fr": "Aziz",
+      "nom_en": "Aziz",
+      "nb_communes": 3
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "عين الحجل",
+      "nom_fr": "Ain El Hadjel",
+      "nom_en": "Ain El Hadjel",
+      "nb_communes": 1
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "بوسعادة",
+      "nom_fr": "Bousaada",
+      "nom_en": "Bousaada",
+      "nb_communes": 3
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "أولاد سيدي ابراهيم",
+      "nom_fr": "Ouled Sidi Brahim",
+      "nom_en": "Ouled Sidi Brahim",
+      "nb_communes": 2
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "سيدي عامر",
+      "nom_fr": "Sidi Ameur",
+      "nom_en": "Sidi Ameur",
+      "nb_communes": 2
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "بن سرور",
+      "nom_fr": "Ben Srour",
+      "nom_en": "Ben Srour",
+      "nb_communes": 4
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "عين الملح",
+      "nom_fr": "Ain El Melh",
+      "nom_en": "Ain El Melh",
+      "nb_communes": 4
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "سيدي امحمد",
+      "nom_fr": "Sidi M'hamed",
+      "nom_en": "Sidi M'hamed",
+      "nb_communes": 1
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "امجدل",
+      "nom_fr": "Medjedel",
+      "nom_en": "Medjedel",
+      "nb_communes": 2
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "جبل مساعد",
+      "nom_fr": "Djebel Messaad",
+      "nom_en": "Djebel Messaad",
+      "nb_communes": 1
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "أولاد دراج",
+      "nom_fr": "Ouled Derradj",
+      "nom_en": "Ouled Derradj",
+      "nb_communes": 2
+    },
+    {
+      "wilaya_num": 68,
+      "wilaya_code": "68",
+      "wilaya_fr": "Bou Saada",
+      "wilaya_en": "Bou Saada",
+      "nom_ar": "شلال",
+      "nom_fr": "Chellal",
+      "nom_en": "Chellal",
+      "nb_communes": 1
+    },
+    {
+      "wilaya_num": 69,
+      "wilaya_code": "69",
+      "wilaya_fr": "El Abiodh Sidi Cheikh",
+      "wilaya_en": "El Abiodh Sidi Cheikh",
+      "nom_ar": "بريزينة",
+      "nom_fr": "Brezina",
+      "nom_en": "Brezina",
+      "nb_communes": 2
+    },
+    {
+      "wilaya_num": 69,
+      "wilaya_code": "69",
+      "wilaya_fr": "El Abiodh Sidi Cheikh",
+      "wilaya_en": "El Abiodh Sidi Cheikh",
+      "nom_ar": "الأبيض سيدي الشيخ",
+      "nom_fr": "Labiodh Sidi Cheikh",
+      "nom_en": "Labiodh Sidi Cheikh",
+      "nb_communes": 2
+    },
+    {
+      "wilaya_num": 69,
+      "wilaya_code": "69",
+      "wilaya_fr": "El Abiodh Sidi Cheikh",
+      "wilaya_en": "El Abiodh Sidi Cheikh",
+      "nom_ar": "بوسمغون",
+      "nom_fr": "Boussemghoun",
+      "nom_en": "Boussemghoun",
+      "nb_communes": 1
+    },
+    {
+      "wilaya_num": 69,
+      "wilaya_code": "69",
+      "wilaya_fr": "El Abiodh Sidi Cheikh",
+      "wilaya_en": "El Abiodh Sidi Cheikh",
+      "nom_ar": "رقاصة",
+      "nom_fr": "Rogassa",
+      "nom_en": "Rogassa",
+      "nb_communes": 1
+    },
+    {
+      "wilaya_num": 69,
+      "wilaya_code": "69",
+      "wilaya_fr": "El Abiodh Sidi Cheikh",
+      "wilaya_en": "El Abiodh Sidi Cheikh",
+      "nom_ar": "شلالة",
+      "nom_fr": "Chellala",
+      "nom_en": "Chellala",
+      "nb_communes": 1
     }
   ]
 }

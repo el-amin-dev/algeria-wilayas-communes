@@ -1,6 +1,6 @@
 {
   "$schema": "../../shared/schema/reform.schema.json",
-  "$comment": "STUB — parentCode is NOT yet supplied for any entry. Fill each one from the text of Loi 26-06, Journal Officiel n°25 (5 April 2026), set a real `source` citation, and set `confidence` to \"confirmed\". DO NOT guess. DO NOT paste the postal-prefix candidates from the session document — they are unverified heuristics, not a source.",
+  "$comment": "Codes and names are from décret présidentiel 26-206 (JO n°40, 3 June 2026), article 1 -- the ONLY instrument that numbers the eleven wilayas. v1 and v2 shipped ten of these codes wrong; see docs/DECISIONS.md ADR-023 and data/raw/jo/README.md. parentCode is still NOT supplied: the candidate below is derived from the ORDER in which Loi 26-06 amends the articles of Loi 84-09, which is an inference about the text and not a sentence in it. DO NOT fill it from this string -- fill it from a literal reading, and cite the article.",
   "law": "Loi 26-06",
   "journalOfficiel": "JO n°25",
   "publishedOn": "2026-04-05",
@@ -9,16 +9,95 @@
   "previousWilayaCount": 58,
   "currentWilayaCount": 69,
   "newWilayas": [
-    { "code": "59", "nom_fr": "Aflou", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 03 Laghouat (12/12) — UNVERIFIED." },
-    { "code": "60", "nom_fr": "El Abiodh Sidi Cheikh", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 32 El Bayadh (7/7) — UNVERIFIED." },
-    { "code": "61", "nom_fr": "El Aricha", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 13 Tlemcen (4/4) — UNVERIFIED." },
-    { "code": "62", "nom_fr": "El Kantara", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 07 Biskra (5/5) — UNVERIFIED." },
-    { "code": "63", "nom_fr": "Barika", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 05 Batna (8/8) — UNVERIFIED." },
-    { "code": "64", "nom_fr": "Bou Saada", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 28 M'Sila (19/23) — UNVERIFIED." },
-    { "code": "65", "nom_fr": "Bir El Ater", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 12 Tebessa (4/4) — UNVERIFIED." },
-    { "code": "66", "nom_fr": "Ksar El Boukhari", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 26 Medea (19/21) — UNVERIFIED." },
-    { "code": "67", "nom_fr": "Ksar Chellala", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 14 Tiaret (5/6) — UNVERIFIED." },
-    { "code": "68", "nom_fr": "Ain Oussara", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 17 Djelfa (10/10) — UNVERIFIED." },
-    { "code": "69", "nom_fr": "Messaad", "parentCode": null, "source": null, "confidence": "unverified", "todo": "Fill from JO n°25. Postal-prefix candidate: 17 Djelfa (8/8) — UNVERIFIED." }
-  ]
+    {
+      "code": "59",
+      "nom_fr": "Aflou",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 03 Laghouat — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "60",
+      "nom_fr": "Barika",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 05 Batna — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "61",
+      "nom_fr": "El Kantara",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 07 Biskra — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "62",
+      "nom_fr": "Bir El Ater",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 12 Tebessa — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "63",
+      "nom_fr": "El Aricha",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 13 Tlemcen — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "64",
+      "nom_fr": "Ksar Chellala",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 14 Tiaret — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "65",
+      "nom_fr": "Ain Oussara",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 17 Djelfa — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "66",
+      "nom_fr": "Messaad",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 17 Djelfa — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "67",
+      "nom_fr": "Ksar El Boukhari",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 26 Medea — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "68",
+      "nom_fr": "Bou Saada",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 28 M'Sila — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    },
+    {
+      "code": "69",
+      "nom_fr": "El Abiodh Sidi Cheikh",
+      "parentCode": null,
+      "source": null,
+      "confidence": "unverified",
+      "todo": "Fill parentCode from the text of JO n°25. Candidate: 32 El Bayadh — INFERRED from the order of the articles Loi 26-06 amends (art = wilaya code + 4), corroborated by the postal prefixes this wilaya's communes carry. Not yet a literal reading."
+    }
+  ],
+  "numberingSource": "Décret présidentiel n° 26-206 du 25 mai 2026 — Journal Officiel n° 40 du 3 juin 2026, art. 1er",
+  "numberingSourceUrl": "https://www.joradp.dz/FTP/jo-francais/2026/F2026040.pdf"
 }

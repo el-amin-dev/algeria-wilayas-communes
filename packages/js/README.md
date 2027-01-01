@@ -9,7 +9,7 @@ Algeria's administrative divisions — wilayas, daïras and communes — as a ty
 [![license](https://img.shields.io/badge/license-CC0--1.0-blue)](https://github.com/el-amin-dev/algeria-wilayas-communes/blob/main/LICENSE)
 [![CI](https://github.com/el-amin-dev/algeria-wilayas-communes/actions/workflows/ci.yml/badge.svg)](https://github.com/el-amin-dev/algeria-wilayas-communes/actions/workflows/ci.yml)
 [![provenance](https://img.shields.io/badge/npm-provenance%20attested-blue)](https://www.npmjs.com/package/algeria-wilayas-communes)
-[![verified](https://img.shields.io/badge/verified-2026--07--20-blue)](#provenance-gaps-and-the-reform)
+[![verified](https://img.shields.io/badge/verified-2027--01--02-blue)](#provenance-gaps-and-the-reform)
 
 **69 wilayas, 1541 communes. Updated for Loi 26-06 (April 2026).** Most Algeria datasets still ship the 1984 or 2019 map.
 
@@ -517,9 +517,9 @@ Three provenance constants are **exported**, not merely documented, so complianc
 import { DATA_VERSION, SOURCE_LAW, LAST_VERIFIED, REFORM } from "algeria-wilayas-communes";
 import assert from "node:assert/strict";
 
-assert.equal(DATA_VERSION, "2.0.0");
-assert.equal(SOURCE_LAW, "Loi 26-06 du 4 avril 2026, JO n°25");
-assert.equal(LAST_VERIFIED, "2026-07-20");
+assert.equal(DATA_VERSION, "3.0.0");
+assert.equal(SOURCE_LAW, "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40");
+assert.equal(LAST_VERIFIED, "2027-01-02");
 assert.equal(REFORM.mappingComplete, false); // see "The stub, and its limit" below
 ```
 
@@ -599,9 +599,9 @@ If you have a sourced code for any of these — an official document, not an inf
 
 | | | | |
 |---|---|---|---|
-| 59 Aflou | 60 El Abiodh Sidi Cheikh | 61 El Aricha | 62 El Kantara |
-| 63 Barika | 64 Bou Saada | 65 Bir El Ater | 66 Ksar El Boukhari |
-| 67 Ksar Chellala | 68 Ain Oussara | 69 Messaad | |
+| 59 Aflou | 60 Barika | 61 El Kantara | 62 Bir El Ater |
+| 63 El Aricha | 64 Ksar Chellala | 65 Ain Oussara | 66 Messaad |
+| 67 Ksar El Boukhari | 68 Bou Saada | 69 El Abiodh Sidi Cheikh | |
 
 Through 2026 **both** the 58- and the 69-wilaya maps are legally real — an address is not wrong under either — and that is the problem this package exists to solve. The default is the 69-wilaya map; `REFORM` carries the law reference and the three dates and never throws.
 

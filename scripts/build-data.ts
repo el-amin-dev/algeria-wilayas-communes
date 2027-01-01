@@ -108,9 +108,18 @@ const EXPECTED_DAIRA_COUNT = 566;
 const EXPECTED_COMMUNE_COUNT = 1541;
 
 /** Provenance, emitted into `meta.ts`. Bumped by hand per data release. */
-const DATA_VERSION = "2.0.0";
-const SOURCE_LAW = "Loi 26-06 du 4 avril 2026, JO n°25";
-const LAST_VERIFIED = "2026-07-20";
+const DATA_VERSION = "3.0.0";
+// BOTH instruments, deliberately. Through v2 this string named only the law --
+// and the law creates the eleven new wilayas while naming and numbering none of
+// them. The numbers come from décret 26-206 alone, which is exactly the fact
+// this project got wrong for two releases (ADR-023). A provenance constant that
+// omits the instrument the data most depends on is not provenance.
+const SOURCE_LAW =
+  "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40";
+// The date the data was last checked against its sources. Moved here because on
+// this date the sources were, for the first time, the Journal Officiel itself
+// rather than a transcription of it -- see data/raw/jo/.
+const LAST_VERIFIED = "2027-01-02";
 
 const POSTAL_CODE_PATTERN = /^\d{5}$/;
 
