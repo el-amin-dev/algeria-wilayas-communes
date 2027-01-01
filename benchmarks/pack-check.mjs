@@ -56,7 +56,18 @@ if (!existsSync(distIndex)) {
   process.exit(1);
 }
 
-const [meta] = JSON.parse(raw);
+// `npm pack --json` returns an ARRAY of tarball records on npm 11.15 and a
+// bare OBJECT on the npm the publish workflow installs (`npm install -g
+// npm@latest`, required for trusted publishing). Destructuring assumed the
+// array and threw "object is not iterable" in CI while passing locally -- the
+// worst shape of break, because the gate that is supposed to protect the
+// publish is the thing that failed it. Accept both.
+const parsed = JSON.parse(raw);
+const meta = Array.isArray(parsed) ? parsed[0] : parsed;
+if (!meta || !Array.isArray(meta.files)) {
+  console.error(`npm pack --json returned an unrecognised shape: ${raw.slice(0, 200)}`);
+  process.exit(1);
+}
 const paths = meta.files.map((f) => f.path);
 
 /**

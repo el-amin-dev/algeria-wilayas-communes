@@ -65,7 +65,18 @@ jobs:
           import json, pathlib
 
           root = pathlib.Path("packages/python/src/algeria_wilayas_communes/data/raw")
-          (root / "en-overrides.json").unlink(missing_ok=True)
+
+          # Remove EVERY build input except the reform table, by exclusion
+          # rather than by naming each file. Naming them is how this broke:
+          # data/raw/postal-corrections.json (the correction ledger, ADR-018)
+          # was added long after this step was written, nothing here knew about
+          # it, and the wheel check failed the release with "expected 74 data
+          # files, got 75". The wheel's contract is "exactly one raw file, the
+          # sanitized reform.json" -- so express that, and a future raw input
+          # cannot break a release again.
+          for leftover in sorted(root.glob("*")):
+              if leftover.name != "reform.json":
+                  leftover.unlink()
 
           path = root / "reform.json"
           reform = json.loads(path.read_text(encoding="utf-8"))
