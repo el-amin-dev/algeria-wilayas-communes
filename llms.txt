@@ -197,9 +197,10 @@ numeric code and `daira` as a daira id, so `wilaya.code` / `daira.name.fr` come 
 ## The 2026 reform (Loi 26-06)
 
 Signed 4 April 2026. Published in the Journal Officiel n°25 on 5 April 2026. (Two different
-dates, one day apart — do not report one as the other.) Transition runs through 31 December
-2026; fully operational from 1 January 2027. Takes the country from 58 wilayas to 69. The 11
-new wilayas:
+dates, one day apart — do not report one as the other.) The transition ran through 31 December
+2026; the 11 new wilayas have been fully operational since 1 January 2027, so the 69-wilaya map
+is now the ONLY operative one and the 58-wilaya map is historical. Takes the country from 58
+wilayas to 69. The 11 new wilayas:
 
     59 Aflou   60 El Abiodh Sidi Cheikh   61 El Aricha   62 El Kantara   63 Barika
     64 Bou Saada   65 Bir El Ater   66 Ksar El Boukhari   67 Ksar Chellala

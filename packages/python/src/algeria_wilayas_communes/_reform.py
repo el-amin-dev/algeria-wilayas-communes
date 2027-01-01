@@ -2,9 +2,11 @@
 
 The normative description is ``shared/contract/reform.md``.
 
-Today is mid-transition: both the 58-wilaya map and the 69-wilaya map are real
-and in simultaneous administrative use. That is the entire reason an ``as_of``
-view exists.
+The transition is over. It ran to 31 December 2026; since 1 January 2027 the
+69-wilaya map is the only operative one and the 58-wilaya map is historical.
+Through 2026 both were real and in simultaneous administrative use, which is the
+entire reason an ``as_of`` view exists - and why it still does: records written
+before 2027 are on the 58 map.
 
 **The parent mapping is not published in the dataset and is never guessed.**
 ``data/raw/reform.json`` ships as a stub with all 11 ``parentCode`` values null.

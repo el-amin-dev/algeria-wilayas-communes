@@ -846,7 +846,7 @@ They ship as `postal_code=None` and are listed by id in `COMMUNES_MISSING_POSTAL
 | 63 Barika | 64 Bou Saada | 65 Bir El Ater | 66 Ksar El Boukhari |
 | 67 Ksar Chellala | 68 Ain Oussara | 69 Messaad | |
 
-The transition runs until **31 December 2026**; the new wilayas are fully operational on **1 January 2027**. Through 2026, **both maps are legally real** — the 58-wilaya map and the 69-wilaya map are each in genuine administrative use, which is why this package carries the reform as data rather than as a migration.
+The transition ran until **31 December 2026**; the new wilayas have been **fully operational since 1 January 2027**. Through 2026 both maps were legally real — the 58-wilaya map and the 69-wilaya map were each in genuine administrative use — which is why this package carries the reform as data rather than as a migration. That view has not been removed now the transition is over: the 58 map is **historical**, and records written before 2027 are still on it.
 
 ```python
 REFORM.law  # 'Loi 26-06'

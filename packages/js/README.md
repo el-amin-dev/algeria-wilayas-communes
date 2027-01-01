@@ -13,7 +13,7 @@ Algeria's administrative divisions — wilayas, daïras and communes — as a ty
 
 **69 wilayas, 1541 communes. Updated for Loi 26-06 (April 2026).** Most Algeria datasets still ship the 1984 or 2019 map.
 
-Through 2026 both maps are legally real, so the package answers from the 69-wilaya map by default and keeps the 58-wilaya view behind an explicit `asOf` flag. It runs anywhere JavaScript runs — browser, Vite, Next.js, Cloudflare Workers, Deno, Bun, React Native — because nothing in it touches the filesystem.
+The 69-wilaya map has been the only operative one since 1 January 2027, and it is what the package answers from by default. The 58-wilaya map is historical and stays available behind an explicit `asOf` flag, because records written before 2027 are on it. It runs anywhere JavaScript runs — browser, Vite, Next.js, Cloudflare Workers, Deno, Bun, React Native — because nothing in it touches the filesystem.
 
 ## Install
 

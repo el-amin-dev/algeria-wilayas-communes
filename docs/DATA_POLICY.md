@@ -184,8 +184,14 @@ The facts, precisely (see [`DATA_PROVENANCE.md`](DATA_PROVENANCE.md#4-the-2026-r
 - The 11 new wilayas — 59 Aflou, 60 El Abiodh Sidi Cheikh, 61 El Aricha, 62 El Kantara,
   63 Barika, 64 Bou Saada, 65 Bir El Ater, 66 Ksar El Boukhari, 67 Ksar Chellala,
   68 Ain Oussara, 69 Messaad — are **fully operational from 1 January 2027**.
-- Through 2026, **both maps are legally real**: the 58-wilaya map and the 69-wilaya map are
+- Through 2026, **both maps were legally real**: the 58-wilaya map and the 69-wilaya map were
   in simultaneous administrative use. That is the entire reason an `asOf` view exists.
+
+> **Applied on 1 January 2027.** This rule has now been exercised, not merely scheduled. The
+> cutover was handled as a documentation pass (the wording describing `asOf: "58"` moved from
+> "still used for some paperwork" to "historical") with **no version bump, no API change and no
+> record change** — exactly as written below. Issue #2, opened automatically by
+> `.github/workflows/freshness.yml`, tracked it.
 
 ### The rule
 

@@ -258,8 +258,9 @@ that is what a citation to the *JO* needs.
 
 - Powers transfer to the new wilayas **progressively, until 31 December 2026**.
 - The 11 new wilayas are **fully operational from 1 January 2027**.
-- **Through 2026, both maps are legally real.** The 58-wilaya map (Loi 19-12) and the
-  69-wilaya map (Loi 26-06) are in simultaneous administrative use. That is the entire reason
+- **Through 2026, both maps were legally real.** The 58-wilaya map (Loi 19-12) and the
+  69-wilaya map (Loi 26-06) were in simultaneous administrative use. Since 1 January 2027 the
+  69-wilaya map is the only operative one and the 58 map is historical. That is the entire reason
   an `asOf` view exists in the API.
 
 ### The 11 new wilayas
