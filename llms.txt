@@ -4,7 +4,7 @@ Algeria's administrative divisions as data: 69 wilayas, 566 daïras, 1541 commun
 Arabic, French and English names plus a postal code where one is published. Current as of the
 2026 reform (Loi 26-06). Ships as raw JSON in the repo, as an npm package, and as a PyPI
 package — same name, same records, same ids. Of the 1541 communes, 1493 carry a postal code
-and 27 do not; the 1493 resolve to 1476 distinct codes, 38 of which are shared by more than
+and 48 do not; the 1493 resolve to 1476 distinct codes, 17 of which are shared by more than
 one commune.
 
 ## Install
@@ -240,7 +240,7 @@ transcribes JO n°25. Branch on `mappingComplete` rather than catching the error
 
 ## DO NOT GUESS: the 48 missing postal codes
 
-27 of the 1541 communes are published without a postal code. Their `postalCode` / `postal_code`
+48 of the 1541 communes are published without a postal code. Their `postalCode` / `postal_code`
 is `null` / `None` — "published as absent", not "not looked up". The exact ids are exported as
 `COMMUNES_MISSING_POSTAL_CODE` in both packages. Never fill one in from a neighbouring commune,
 from the wilaya prefix, or from any other heuristic.

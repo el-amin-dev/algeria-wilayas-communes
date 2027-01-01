@@ -26,7 +26,7 @@ bun  add     algeria-wilayas-communes
 
 ## Thirty seconds
 
-A customer types a postal code. 38 of the 1476 distinct codes are shared by more than one commune, so the answer is an array — treat it as one.
+A customer types a postal code. 17 of the 1476 distinct codes are shared by more than one commune, so the answer is an array — treat it as one.
 
 ```js
 import { findByPostalCode, getWilaya } from "algeria-wilayas-communes/communes";
@@ -525,13 +525,13 @@ assert.equal(REFORM.mappingComplete, false); // see "The stub, and its limit" be
 
 Details: [DATA_PROVENANCE.md](../../docs/DATA_PROVENANCE.md) · [DATA_POLICY.md](../../docs/DATA_POLICY.md) · [SUPPORT.md](../../SUPPORT.md)
 
-### The postal-code shape: 1493 / 1476 / 38
+### The postal-code shape: 1493 / 1476 / 17
 
-- **1493** of the 1541 communes carry a postal code; **27** do not.
+- **1493** of the 1541 communes carry a postal code; **48** do not.
 - Those 1493 codes are only **1476 distinct** values.
-- **38** codes are used by more than one commune.
+- **17** codes are used by more than one commune.
 
-Those are three different numbers and conflating them writes a bug. `findByPostalCode` therefore returns `readonly Commune[]`, not `Commune | undefined`: `findByPostalCode("19046")` legitimately returns three communes, in Setif, Khenchela and Relizane. A postal code is not a key; the commune `id` is. Any lookup that assumes one code means one commune is wrong on 17 codes.
+Those are three different numbers and conflating them writes a bug. `findByPostalCode` therefore returns `readonly Commune[]`, not `Commune | undefined`: `findByPostalCode("19046")` legitimately returns two communes: `El-Ouldja` in Setif and `El Oueldja` in Khenchela. A postal code is not a key; the commune `id` is. Any lookup that assumes one code means one commune is wrong on 17 codes.
 
 ### The 48 communes with no postal code
 

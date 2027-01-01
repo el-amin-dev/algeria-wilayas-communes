@@ -395,3 +395,185 @@ describe("the descriptor and manifest claims found wrong in review", () => {
     }
   });
 });
+
+describe("every documented count comes from shared/facts.json", () => {
+  // ── Why this block exists ────────────────────────────────────────────────
+  //
+  // The ADR-018 correction pass moved "communes with no postal code" from 27 to
+  // 48 and "shared codes" from 38 to 17. The root README was updated. llms.txt
+  // was not -- and llms.txt is the file written FOR AI assistants, so for ten
+  // months the one document aimed at the largest possible audience taught a
+  // dataset this repository does not ship, including a pair of numbers (1493
+  // coded + 27 missing) that do not sum to 1541. Three more survived in the two
+  // package READMEs, where they render on npm and PyPI, and one of them was a
+  // worked example claiming `findByPostalCode("19046")` returns three communes
+  // in Setif, Khenchela and Relizane. It returns two, in Setif and Khenchela.
+  //
+  // Nothing failed. That is the whole problem: a wrong count in prose is
+  // invisible to every gate this repository has, and a reader cannot tell.
+  //
+  // ── Why it matches CLAIMS and not bare numbers ───────────────────────────
+  //
+  // The obvious test -- "the string 27 must not appear in any README" -- cannot
+  // work here. `27 Mostaganem` and `38 Tissemsilt` are wilaya codes, and they
+  // appear in the very tables that list the documented gaps. A test that
+  // rejected them would push correct content out of the docs, which is the test
+  // breaking the documentation rather than checking it.
+  //
+  // So each entry below pins a SENTENCE SHAPE and captures the number inside
+  // it. A document that does not make the claim is skipped; a document that
+  // makes it must make it correctly. Adding a new phrasing to a README without
+  // adding it here is the one gap left, and it is why `facts.json` is also
+  // asserted against the generated constants: the numbers themselves cannot
+  // drift, only a new sentence can escape the net.
+  //
+  // See docs/DECISIONS.md ADR-022.
+
+  const facts = JSON.parse(read("shared/facts.json")) as {
+    dataVersion: string;
+    sourceLaw: string;
+    lastVerified: string;
+    counts: { wilayas: number; dairas: number; communes: number };
+    postal: {
+      withCode: number;
+      missing: number;
+      missingNeverPublished: number;
+      missingWithdrawn: number;
+      distinctCodes: number;
+      sharedCodes: number;
+      communesSharingACode: number;
+      maxCommunesPerCode: number;
+    };
+    corrections: { total: number; withdrewCode: number; reassignedCode: number };
+  };
+
+  // facts.json is generated from the same model as generated/meta.ts. Pinning
+  // them against each other means a wrong number cannot enter through the
+  // generator either -- one of the two would have to be edited by hand.
+  it("facts.json agrees with the generated constants", () => {
+    expect(facts.counts.wilayas).toBe(WILAYA_COUNT);
+    expect(facts.counts.dairas).toBe(DAIRA_COUNT);
+    expect(facts.counts.communes).toBe(COMMUNE_COUNT);
+    expect(facts.postal.withCode).toBe(POSTAL_CODE_COUNT);
+    expect(facts.postal.missing).toBe(COMMUNES_MISSING_POSTAL_CODE.length);
+    expect(facts.dataVersion).toBe(DATA_VERSION);
+    expect(facts.sourceLaw).toBe(SOURCE_LAW);
+    expect(facts.lastVerified).toBe(LAST_VERIFIED);
+  });
+
+  // The two causes must still partition the gaps, in the data and not only in
+  // the prose that explains them.
+  it("the two causes of a missing code partition the 48", () => {
+    expect(facts.postal.missingNeverPublished + facts.postal.missingWithdrawn).toBe(
+      facts.postal.missing,
+    );
+    expect(facts.corrections.withdrewCode).toBe(facts.postal.missingWithdrawn);
+  });
+
+  it("coded and missing communes sum to the commune count", () => {
+    expect(facts.postal.withCode + facts.postal.missing).toBe(facts.counts.communes);
+  });
+
+  const { postal, counts, corrections } = facts;
+
+  /** [what the number means, how a document phrases it, the only right answer] */
+  const CLAIMS: readonly (readonly [string, RegExp, number])[] = [
+    // --- communes with no postal code ---
+    ["communes with no postal code", /(\d+) of the 1541 communes are published without/g, postal.missing],
+    ["communes with no postal code", /(\d+) of the 1541 communes have `postal_code = None`/g, postal.missing],
+    ["communes with no postal code", /carry a postal code; \*\*(\d+)\*\* do not/g, postal.missing],
+    ["communes with no postal code", /and (\d+) do not; the 1493 resolve/g, postal.missing],
+    ["communes with no postal code", /Communes with \*\*no\*\* postal code \| \*\*(\d+)\*\*/g, postal.missing],
+    ["communes with no postal code", /Communes with `code_postal: null` \| \*\*(\d+)\*\*/g, postal.missing],
+    ["communes with no postal code", /the other (\d+) are `None`/g, postal.missing],
+    ["communes with no postal code", /== len\(COMMUNES_MISSING_POSTAL_CODE\) == (\d+)/g, postal.missing],
+    ["communes with no postal code", /The (\d+) communes with no postal code/g, postal.missing],
+    ["communes with no postal code", /the (\d+) missing postal codes/g, postal.missing],
+    ["communes with no postal code", /the (\d+) documented gaps/g, postal.missing],
+
+    // --- codes shared by more than one commune ---
+    ["shared postal codes", /(\d+) of the 1476 distinct codes are shared/g, postal.sharedCodes],
+    ["shared postal codes", /(\d+) of which are shared by more than/g, postal.sharedCodes],
+    ["shared postal codes", /\*\*(\d+)\*\* codes are used by more than one commune/g, postal.sharedCodes],
+    ["shared postal codes", /Codes shared by more than one commune \| \*\*(\d+)\*\*/g, postal.sharedCodes],
+    ["shared postal codes", /Distinct codes \*\*shared\*\* by more than one commune \| \*\*(\d+)\*\*/g, postal.sharedCodes],
+    ["shared postal codes", /wrong on (\d+) codes/g, postal.sharedCodes],
+    ["shared postal codes", /\((\d+) codes are shared\)/g, postal.sharedCodes],
+    ["shared postal codes", /(\d+) codes are shared/g, postal.sharedCodes],
+
+    // --- communes that carry a code ---
+    ["communes carrying a postal code", /\*\*(\d+)\*\* of the 1541 communes carry a postal code/g, postal.withCode],
+    ["communes carrying a postal code", /Communes \*\*carrying\*\* a postal code \| \*\*(\d+)\*\*/g, postal.withCode],
+    ["communes carrying a postal code", /Communes with a postal code \| \*\*(\d+)\*\*/g, postal.withCode],
+    ["communes carrying a postal code", /(\d+) of 1541; the other/g, postal.withCode],
+
+    // --- distinct codes ---
+    ["distinct postal codes", /Distinct non-null postal codes \| \*\*(\d+)\*\*/g, postal.distinctCodes],
+    ["distinct postal codes", /\*\*Distinct\*\* non-null postal codes \| \*\*(\d+)\*\*/g, postal.distinctCodes],
+
+    // --- the two causes ---
+    ["gaps never published", /(\d+) of the 48 are never published/g, postal.missingNeverPublished],
+    ["gaps whose code was withdrawn", /\*\*(\d+) were withdrawn\*\*/g, postal.missingWithdrawn],
+
+    // --- the correction ledger ---
+    ["corrected communes", /of (\d+) daira corrections/g, corrections.total],
+
+    // The tier counts are deliberately NOT pinned by a bold-number pattern.
+    // "**58 wilayas**" and "**48 wilayas**" are the pre-reform maps, stated
+    // correctly as history in llms.txt and the migration guide, and a pattern
+    // that cannot tell a historical count from a current one would force that
+    // history out of the docs. WILAYA_COUNT, DAIRA_COUNT and COMMUNE_COUNT are
+    // already pinned against generated/meta.ts by `facts.json agrees with the
+    // generated constants` above, and against the crawlable descriptors by
+    // `the machine-readable dataset descriptors`.
+  ];
+
+  // Every file a reader or a crawler can reach, not just the four on the
+  // registries: docs/ is linked from all of them and llms.txt points at it.
+  const FACT_BEARING = [
+    ...PUBLISHED_DOCS,
+    "packages/mcp/README.md",
+    "packages/js/CHANGELOG.md",
+    "packages/python/CHANGELOG.md",
+    "docs/DATA_PROVENANCE.md",
+    "docs/DATA_POLICY.md",
+    "docs/MIGRATION.md",
+    "docs/DECISIONS.md",
+    "SUPPORT.md",
+    "CONTRIBUTING.md",
+  ];
+
+  for (const doc of FACT_BEARING) {
+    it(`${doc} states every count correctly`, () => {
+      const text = read(doc);
+      const wrong: string[] = [];
+
+      for (const [label, pattern, expected] of CLAIMS) {
+        // A fresh RegExp per document: a /g regex carries lastIndex between
+        // calls, so sharing one silently skips matches in the second file.
+        for (const match of text.matchAll(new RegExp(pattern.source, "g"))) {
+          const found = Number(match[1]);
+          if (found !== expected) {
+            wrong.push(`"${match[0]}" says ${found} for ${label}, but it is ${expected}`);
+          }
+        }
+      }
+
+      expect(wrong, `${doc} contradicts shared/facts.json:\n  ${wrong.join("\n  ")}`).toEqual([]);
+    });
+  }
+
+  // The sum sentence is its own check: it is the one claim that was wrong in a
+  // way no single-number pattern catches -- the Python README read
+  // "1493 + 30 = 1541", which is both arithmetically false and disagreed with
+  // the table three lines above it.
+  it("any published sum actually adds up", () => {
+    for (const doc of FACT_BEARING) {
+      for (const m of read(doc).matchAll(/(\d+) \+ (\d+) = (\d+) communes/g)) {
+        const [, a, b, total] = m;
+        expect(Number(a) + Number(b), `${doc}: "${m[0]}" does not add up`).toBe(Number(total));
+        expect(Number(total), `${doc}: "${m[0]}" totals the wrong thing`).toBe(counts.communes);
+      }
+    }
+  });
+});

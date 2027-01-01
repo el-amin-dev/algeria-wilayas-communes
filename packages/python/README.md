@@ -762,7 +762,7 @@ def test_dataset_is_the_one_we_reviewed():
     assert LAST_VERIFIED == "2026-07-20"
     assert (WILAYA_COUNT, DAIRA_COUNT, COMMUNE_COUNT) == (69, 566, 1541)
     assert POSTAL_CODE_COUNT == 1493
-    assert MISSING_POSTAL_CODE_COUNT == len(COMMUNES_MISSING_POSTAL_CODE) == 27
+    assert MISSING_POSTAL_CODE_COUNT == len(COMMUNES_MISSING_POSTAL_CODE) == 48
 ```
 
 ### The postal-code shape
@@ -772,11 +772,11 @@ Three numbers that are routinely confused with one another:
 | | |
 |---|---|
 | Communes **carrying** a postal code | **1493** (`POSTAL_CODE_COUNT`) |
-| Communes with **no** postal code | **27** (`MISSING_POSTAL_CODE_COUNT`) |
+| Communes with **no** postal code | **48** (`MISSING_POSTAL_CODE_COUNT`) |
 | **Distinct** non-null postal codes | **1476** |
-| Distinct codes **shared** by more than one commune | **38** |
+| Distinct codes **shared** by more than one commune | **17** |
 
-1493 + 30 = 1541 communes. 1476 is a count of *codes*, not of communes — never substitute one for the other. Because 17 codes are shared, `find_by_postal_code` returns a tuple, always.
+1493 + 48 = 1541 communes. 1476 is a count of *codes*, not of communes — never substitute one for the other. Because 17 codes are shared, `find_by_postal_code` returns a tuple, always.
 
 ### The 48 communes with no postal code
 
@@ -976,7 +976,7 @@ No scoring, no comparison table against packages whose current releases have not
 | Daïras | 566, as a first-class layer with its own records |
 | Communes | 1541 |
 | Names | Arabic, French and English, non-empty for all 2176 records |
-| Postal codes | 1493 of 1541; the other 27 are `None` and published as a list |
+| Postal codes | 1493 of 1541; the other 48 are `None` and published as a list |
 | Type hints | `py.typed` in the wheel; clean under `mypy --strict` |
 | Runtime dependencies | none |
 | Python | 3.9 – 3.13, tested on all five in CI |

@@ -45,9 +45,13 @@ package's own API and packaging changes.
   raise `ReformMappingUnavailableError`. The 58 → 69 parent mapping is not
   published by any source this project has transcribed, and it is not guessed.
   Branch on `REFORM.mapping_complete` rather than catching the error.
-- 27 of the 1541 communes have `postal_code = None`, meaning *published as
+- 48 of the 1541 communes have `postal_code = None`, meaning *published as
   absent*. They are listed in `COMMUNES_MISSING_POSTAL_CODE`.
-- A known defect is documented rather than silently patched: 36 communes in
-  wilayas 01–48 carry a postal code belonging to a same-named commune in
-  another wilaya. See `docs/DECISIONS.md` ADR-018 and run
+- A known defect is documented rather than silently patched. 26 communes shipped
+  a postal code and/or daïra belonging to a same-named commune in another wilaya
+  — a name-collision artifact in the upstream corpus — and all 26 were corrected
+  with citations before this release. For 21 of them the wrong code was
+  **withdrawn** rather than replaced, which is why 48 communes carry
+  `postal_code = None` while only 27 were never published by any source at all.
+  10 rows still match the artifact. See `docs/DECISIONS.md` ADR-018 and run
   `node scripts/audit-postal-attribution.mjs` for the current list.

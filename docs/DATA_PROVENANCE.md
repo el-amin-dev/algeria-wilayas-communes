@@ -122,9 +122,9 @@ commune, a wilaya prefix, or any other inference.
 |---|---|
 | Communes | **1541** |
 | Communes with a postal code | **1493** |
-| Communes with `code_postal: null` | **27** |
+| Communes with `code_postal: null` | **48** |
 | Distinct non-null postal codes | **1476** |
-| Codes shared by more than one commune | **38** |
+| Codes shared by more than one commune | **17** |
 | Malformed codes | **0** |
 
 Two consequences that are structural, not incidental:
