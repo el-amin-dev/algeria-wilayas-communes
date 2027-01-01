@@ -56,18 +56,28 @@ if (!existsSync(distIndex)) {
   process.exit(1);
 }
 
-// `npm pack --json` returns an ARRAY of tarball records on npm 11.15 and a
-// bare OBJECT on the npm the publish workflow installs (`npm install -g
-// npm@latest`, required for trusted publishing). Destructuring assumed the
-// array and threw "object is not iterable" in CI while passing locally -- the
-// worst shape of break, because the gate that is supposed to protect the
-// publish is the thing that failed it. Accept both.
+// `npm pack --json` has shipped THREE different shapes, and this gate has now
+// been broken by two of them on the same release:
+//
+//   npm 11.15 (local)   [ { name, version, files: [...] } ]        an array
+//   npm latest (CI)     { "<pkg-name>": { id, name, files: [...] } } keyed map
+//   (defensive)         { name, version, files: [...] }            a bare record
+//
+// Destructuring assumed the array and threw "object is not iterable" in CI
+// while passing on every local run. Normalising to "find the first object that
+// has a files array" covers all three and does not care which npm is installed
+// -- and the workflow deliberately installs `npm@latest`, which is exactly the
+// version most likely to change this again.
 const parsed = JSON.parse(raw);
-const meta = Array.isArray(parsed) ? parsed[0] : parsed;
-if (!meta || !Array.isArray(meta.files)) {
-  console.error(`npm pack --json returned an unrecognised shape: ${raw.slice(0, 200)}`);
+const candidates = Array.isArray(parsed) ? parsed : [parsed, ...Object.values(parsed)];
+const meta = candidates.find((c) => c && Array.isArray(c.files));
+if (!meta) {
+  console.error(
+    `npm pack --json returned an unrecognised shape (no record with a files[]):\n${raw.slice(0, 400)}`,
+  );
   process.exit(1);
 }
+
 const paths = meta.files.map((f) => f.path);
 
 /**
