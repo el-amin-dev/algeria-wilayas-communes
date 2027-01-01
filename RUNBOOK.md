@@ -133,6 +133,34 @@ This replaced a token that never worked: both `v1.0.0` and `v1.1.0` failed with
 about the token's type and the account's 2FA policy, not its age. The full
 timeline is in `docs/DECISIONS.md` ADR-017.
 
+**Done on 1 January 2027, before the v2.0.0 release.** The settings in place:
+
+| field | value |
+|---|---|
+| Publisher | GitHub Actions |
+| Organization or user | `el-amin-dev` |
+| Repository | `algeria-wilayas-communes` |
+| Workflow filename | `publish-npm.yml` |
+| Environment name | *(empty)* |
+| Allow `npm publish` | **checked** |
+| Allow `npm dist-tag` | checked |
+
+Three of those rows are easy to get wrong and each breaks the publish:
+
+- **Environment name must stay empty.** `publish-npm.yml` declares no
+  `environment:`, and npm matches the OIDC claim exactly. A value here — even a
+  plausible one like `release` — makes every publish fail to authenticate.
+- **`Allow npm publish` must stay checked**, even though npm labels it *"Not
+  recommended. For stronger security, leave this unchecked to require staged
+  publishing for new versions."* The workflow runs `npm publish` directly, not
+  `npm stage publish`. Unchecking it to follow npm's advice would fail every
+  release until someone rewrites the workflow around staging.
+- The fields are **fixed once created**. To change owner, repo or workflow
+  filename you delete the connection and make a new one.
+
+Creating the connection needs a **2FA security key touch** in the browser. It
+cannot be done unattended, and no token substitutes for it.
+
 To confirm it worked, see step 5: `dist.attestations` must be present.
 
 ### 1. Write a changeset
@@ -202,6 +230,29 @@ gh release view v<version>
 The attestation check and the npm/PyPI version match are what actually prove the
 release worked. A green workflow run is not the same evidence.
 
+**npm holds new versions in `Validating` first, and this looks exactly like a
+failed publish.** After a successful upload the version appears under *Version
+History* on the package page with a `Validating` badge and the note *"Automated
+review hasn't finished. The version will remain unavailable until review
+completes."* During that window:
+
+- `npm view algeria-wilayas-communes version` still reports the **previous**
+  version;
+- `npm install` cannot fetch the new one;
+- the version is **not** listed under *Staged Packages* in account settings,
+  so looking there to find it is a dead end.
+
+It clears on its own in a few minutes. **Do not re-run the workflow to "fix"
+it.** A retry fails with:
+
+```
+npm error code E409
+npm error 409 Conflict - Cannot publish over previously staged version "2.0.0".
+```
+
+which reads like a hard error and is not one — it means the upload already
+succeeded and is mid-review. Wait and re-check `npm view`.
+
 ### 6. Write the release body
 
 Order matters:
@@ -217,6 +268,80 @@ Order matters:
 
 After a tagged release, jsDelivr can pin it:
 `https://cdn.jsdelivr.net/gh/el-amin-dev/algeria-wilayas-communes@v<version>/data/wilayas.json`
+
+### 7. What the v2.0.0 release actually cost, and why
+
+The first release through this path took **four tagged attempts**. Nothing
+reached a registry on a bad attempt, and the registries never ended up
+disagreeing — but the reasons are worth keeping, because three of the four
+failures were in the *gates*, not in the packages.
+
+**Attempt 1 — both halves failed, which was the good outcome.**
+
+- npm died in `pack:check` with `TypeError: object is not iterable`.
+  `benchmarks/pack-check.mjs` destructured `npm pack --json` as an array. It
+  *is* an array on npm 11.15, which is what runs locally — but
+  `publish-npm.yml` installs `npm@latest` on purpose (trusted publishing needs
+  ≥ 11.5.1), and that npm returns something else. The gate that protects the
+  publish was the thing that failed it, and it passed every local run.
+- PyPI died in the wheel check with `expected 74 data files (73 published +
+  reform.json), got 75`. The strip step removed build inputs **by name**, and
+  `data/raw/postal-corrections.json` — the correction ledger from ADR-018 — had
+  been added long after that step was written.
+
+Both failed *before* uploading, so npm and PyPI both stayed where they were.
+That is the system working: a release that had skipped these gates would have
+shipped a wheel carrying an unsanitized build input.
+
+**Fixes.** `pack-check.mjs` now finds the first record carrying a `files[]`
+array, whatever wraps it. The PyPI strip now deletes everything in `data/raw/`
+**except** `reform.json` — by exclusion, which is what the wheel's own
+assertion two lines later already says, so a future build input cannot break a
+release by existing.
+
+**Attempt 2 — PyPI landed, npm did not. This is the dangerous state.**
+
+The `pack:check` fix was still wrong: newer npm returns a **map keyed by
+package name**, so `.files` was `undefined`. Meanwhile PyPI published 2.0.0
+successfully. For a few minutes PyPI was on 2.0.0 and npm on 1.0.0 — exactly
+the lockstep breakage ADR-015 exists to prevent, and the same shape as the
+v1.1.0 incident.
+
+It was closed by fixing the parser and re-tagging immediately, not by waiting.
+**If this happens again, treat it as the only thing that matters** until the
+lagging registry catches up.
+
+**Attempt 3 — the `E409` that was not a failure.** See step 5: the upload had
+succeeded and was in `Validating`. Retrying produced *"Cannot publish over
+previously staged version"*.
+
+**Attempt 4 — live.** npm and PyPI both on 2.0.0, provenance attested.
+
+#### Moving a tag
+
+Attempts 2–4 reused `v2.0.0` rather than burning versions:
+
+```bash
+git push origin :refs/tags/v2.0.0   # delete remote
+git tag -d v2.0.0 && git tag v2.0.0 # re-point at the fixed commit
+git push origin v2.0.0
+```
+
+**This is only safe while nothing has published from that tag.** Once either
+registry has accepted the version, the tag is a historical fact: neither npm
+nor PyPI lets you replace a version, so the next attempt needs a new number.
+Check `npm view <pkg> version` and the PyPI JSON API **before** deleting a tag,
+and remember that npm's `Validating` state counts as published-already.
+
+#### The lesson worth keeping
+
+Every one of these failures was environmental drift or our own new files —
+never the data, the tests or the packages. The 1 259 tests, the byte-identity
+gate and the cross-language conformance suite all passed throughout. What broke
+were the assumptions the release scripts made about *tools*: that `npm pack
+--json` has one shape, that `data/raw/` has a fixed file list, and that a
+successful upload is immediately visible. Write release tooling so that each of
+those is discovered loudly rather than assumed.
 
 ## Repo metadata (discoverability)
 

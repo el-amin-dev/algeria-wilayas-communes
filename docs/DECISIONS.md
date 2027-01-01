@@ -903,6 +903,58 @@ hole).
 exchange it does not ship 97 knowingly-misplaced polygons three days after fixing 26
 knowingly-misattributed postal codes.
 
+## ADR-021 — Release gates state invariants; they do not enumerate instances
+
+**Status.** Accepted, the hard way. Adopted after the v2.0.0 release took four
+tagged attempts, three of which failed inside the gates rather than in the packages.
+
+**Context.** Two pre-publish gates broke on the same tag, for the same underlying
+reason in two different disguises.
+
+`benchmarks/pack-check.mjs` read `npm pack --json` by destructuring it as an array.
+That is correct on npm 11.15, which is what runs locally. `publish-npm.yml`
+installs **`npm@latest`** deliberately, because trusted publishing requires
+≥ 11.5.1 — and the current npm returns a map keyed by package name. So the gate
+passed on every local run and failed in CI, twice, because the first fix guessed
+a second shape and the runner produced a third.
+
+The PyPI wheel check failed with *"expected 74 data files (73 published +
+reform.json), got 75"*. The strip step removed build inputs **by name** —
+`en-overrides.json`, then `reform.json` — and `data/raw/postal-corrections.json`
+(ADR-018) had been added long after that step was written. Nothing in it knew.
+
+**Decision.** A release gate must be written against the invariant it is
+defending, never against a list of the cases that happened to exist when it was
+written.
+
+- The wheel's contract is *"exactly one raw file, the sanitized reform table"* —
+  and two assertions already said so. The strip step now enforces it by
+  **exclusion** (delete everything in `data/raw/` except `reform.json`) instead
+  of by naming files. A future build input cannot fail a release by existing.
+- `pack-check.mjs` now **searches for the first record carrying a `files[]`
+  array**, whatever wraps it, rather than asserting a wrapper shape. It also
+  prints the payload and exits cleanly on an unrecognised shape, instead of
+  throwing a `TypeError` that names nothing.
+
+**Why this is a decision and not a bug fix.** This repo deliberately runs its
+release against a moving target: `npm@latest`, whatever GitHub's `ubuntu-latest`
+currently is (which already cost the Python 3.9 job when it rolled to 26.04),
+and a `data/raw/` whose contents grow as the correction ledger does. Gates
+written against today's shapes will keep breaking releases, and they break them
+at the worst moment — after the tag, with one registry possibly already
+published.
+
+**Cost, accepted.** An exclusion rule is slightly laxer than an allow-list: a
+genuinely unwanted file in `data/raw/` would now be silently stripped rather
+than loudly failing the build. That is the right trade here, because the wheel
+check still asserts positively that exactly one raw file survives and that it is
+the sanitized reform table — the strip step is not the only thing looking.
+
+**Not adopted.** Pinning npm to an exact version in the publish workflow. It
+would make this gate stable and would also freeze the half of the toolchain that
+trusted publishing depends on, which is the part most likely to need a security
+update. Tolerating drift beats pretending it will not happen.
+
 ## Recorded, deliberately not fixed
 
 - **`DairaFlat` has no `wilaya_ar`** (8 fields) while `CommuneFlat` does (12). Almost certainly an
