@@ -9,9 +9,12 @@ Source file: `data/raw/reform.json`, validated by
 - **Loi 26-06**, published **5 April 2026**, *Journal Officiel* **n°25**.
 - Powers transfer to the new wilayas by **31 December 2026**.
 - The 11 new wilayas are operational from **1 January 2027**.
-- Today is **mid-transition**: both the 58-wilaya map and the 69-wilaya map are
-  real and in simultaneous administrative use. That is the entire reason an
-  `asOf` view exists.
+- **The transition is over.** It ran to 31 December 2026; since 1 January 2027
+  the 69-wilaya map is the only operative one, and the 58-wilaya map is
+  **historical**. Through 2026 both were legally real and in simultaneous
+  administrative use, which is why an `asOf` view exists at all — and why it
+  still does: paperwork, archives and records created before 2027 are on the
+  58 map, and reading them still needs it.
 
 The 11 new wilayas are codes **59**–**69**: Aflou, El Abiodh Sidi Cheikh,
 El Aricha, El Kantara, Barika, Bou Saada, Bir El Ater, Ksar El Boukhari,
@@ -94,7 +97,7 @@ A miss is null/None, never an empty list.
 ## What `asOf: "58"` means when it is eventually available
 
 Only **wilaya attribution** is rewritten. Specifically: 58 wilaya records, with
-59–69 absent and their counts re-aggregated onto the parent; **591 daires and
+59–69 absent and their counts re-aggregated onto the parent; **566 daires and
 1541 communes unchanged, in the same order**; **ids never change**; postal codes
 never change; daires are never merged.
 

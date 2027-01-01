@@ -74,7 +74,7 @@ rules this project follows.
 | Release | What it may contain | Record count |
 |---|---|---|
 | **Patch** (`2.0.0` → `2.0.1`) | a correction to an existing record: a spelling, a diacritic, an Arabic or English name, a postal code that was wrong. Bug fixes with no API surface change. | unchanged |
-| **Minor** (`2.0.0` → `2.1.0`) | records **added**; a `null` **filled** (for example one of the [27 missing postal codes](DATA_PROVENANCE.md#the-27-communes-with-no-postal-code) is finally assigned, or a `parentCode` in the reform mapping is sourced); new functions, new subpaths, new optional fields. | may grow |
+| **Minor** (`2.0.0` → `2.1.0`) | records **added**; a `null` **filled** (for example one of the [48 missing postal codes](DATA_PROVENANCE.md#the-48-communes-with-no-postal-code) is finally assigned, or a `parentCode` in the reform mapping is sourced); new functions, new subpaths, new optional fields. | may grow |
 | **Major** (`2.x.y` → `3.0.0`) | a record **removed** or **renumbered**; a field removed or retyped; an API removed; a runtime floor raised. | may shrink or be renumbered |
 
 Read the boundaries the way a consumer feels them:
@@ -184,8 +184,14 @@ The facts, precisely (see [`DATA_PROVENANCE.md`](DATA_PROVENANCE.md#4-the-2026-r
 - The 11 new wilayas — 59 Aflou, 60 El Abiodh Sidi Cheikh, 61 El Aricha, 62 El Kantara,
   63 Barika, 64 Bou Saada, 65 Bir El Ater, 66 Ksar El Boukhari, 67 Ksar Chellala,
   68 Ain Oussara, 69 Messaad — are **fully operational from 1 January 2027**.
-- Through 2026, **both maps are legally real**: the 58-wilaya map and the 69-wilaya map are
+- Through 2026, **both maps were legally real**: the 58-wilaya map and the 69-wilaya map were
   in simultaneous administrative use. That is the entire reason an `asOf` view exists.
+
+> **Applied on 1 January 2027.** This rule has now been exercised, not merely scheduled. The
+> cutover was handled as a documentation pass (the wording describing `asOf: "58"` moved from
+> "still used for some paperwork" to "historical") with **no version bump, no API change and no
+> record change** — exactly as written below. Issue #2, opened automatically by
+> `.github/workflows/freshness.yml`, tracked it.
 
 ### The rule
 
@@ -291,8 +297,8 @@ accurate — and one of those, found once, ends the dataset's usefulness permane
 
 Concretely, this is why:
 
-- 27 communes ship with `code_postal: null` rather than a plausible neighbouring code
-  ([the full list](DATA_PROVENANCE.md#the-27-communes-with-no-postal-code));
+- 48 communes ship with `code_postal: null` rather than a plausible neighbouring code
+  ([the full list](DATA_PROVENANCE.md#the-48-communes-with-no-postal-code));
 - all 11 reform `parentCode` values ship `null` rather than the postal-prefix heuristic that
   would have filled them;
 - a data fix without a citable source is not merged ([`../CONTRIBUTING.md`](../CONTRIBUTING.md)).
