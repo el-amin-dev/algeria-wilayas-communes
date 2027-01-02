@@ -4,7 +4,7 @@
 //
 // An id is `<wilaya code>-<slug(daira nom_fr)>-<slug(commune nom_fr)>`, e.g.
 // "16-baraki-baraki". The wilaya prefix is not decoration: 38 commune names are
-// shared across wilayas (`Sidi Ameur` in 32 and 64, `Souk El Had` in 35 and 48).
+// shared across wilayas (`Sidi Ameur` in 32 and 68, `Souk El Had` in 35 and 48).
 //
 // ── Row tuples, not object literals ───────────────────────────────────────
 //

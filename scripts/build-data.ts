@@ -705,7 +705,7 @@ function reportDuplicateKeys(
 
 /**
  * Assertion 19 — mints one id at a time and fails on a collision, naming BOTH
- * offending records. All 566 daira ids and all 1541 commune ids must be unique.
+ * offending records. All 558 daira ids and all 1541 commune ids must be unique.
  */
 function claimId(
   owners: Map<string, string>,
@@ -1094,8 +1094,8 @@ interface Model {
  *   commune id = daira id    + "-" + slug(commune nom_fr)    e.g. "16-baraki-baraki"
  *
  * The wilaya prefix is NOT optional: 38 commune nom_fr values are duplicated
- * across wilayas (`Sidi Ameur` in 32 and 64, `Souk El Had` in 35 and 48), and
- * there are only 545 distinct daira names for 566 daïras.
+ * across wilayas (`Sidi Ameur` in 32 and 68, `Souk El Had` in 35 and 48), and
+ * there are only 545 distinct daira names for 558 daïras.
  *
  * English names are `override ?? nom_fr`. `nom_en` differs from `nom_fr` for
  * exactly ONE record in the whole dataset (wilaya 16, Alger → Algiers), so
@@ -1725,7 +1725,7 @@ function emitCommunes(model: Model): string {
     "//",
     "// An id is `<wilaya code>-<slug(daira nom_fr)>-<slug(commune nom_fr)>`, e.g.",
     '// "16-baraki-baraki". The wilaya prefix is not decoration: 38 commune names are',
-    "// shared across wilayas (`Sidi Ameur` in 32 and 64, `Souk El Had` in 35 and 48).",
+    "// shared across wilayas (`Sidi Ameur` in 32 and 68, `Souk El Had` in 35 and 48).",
     "//",
     "// ── Row tuples, not object literals ───────────────────────────────────────",
     "//",
@@ -2185,7 +2185,7 @@ function sha256Hex(value: string): string {
 /**
  * The ids fixture — the exhaustive byte-identity pin.
  *
- * 566 daira ids + 1541 commune ids, in document order. A port that gets the
+ * 558 daira ids + 1541 commune ids, in document order. A port that gets the
  * slug rule even slightly wrong diverges here, on a named record, rather than
  * silently producing a database column of ids that will not join.
  */

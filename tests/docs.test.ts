@@ -948,3 +948,80 @@ describe("every documented count comes from shared/facts.json", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// ADR-022 gates PROSE: `FACT_BEARING` lists `.md` files and the claim patterns
+// are sentence shapes. Three facts escaped it by not being prose.
+//
+// `pyproject.toml`'s `description` is the summary PyPI renders under the
+// package name, and it said "566 daïras" through the entire v3.0.0 release --
+// the release whose only purpose was correcting 566 to 558. PyPI metadata is
+// immutable per version, so that page stays wrong until the next tag.
+// `dataset.jsonld` contradicted itself, claiming 566 in two differently worded
+// sentences while its own `numberOfItems` said 558.
+//
+// Worse, `scripts/build-data.ts` EMITS a header into `generated/communes.ts`
+// naming `Sidi Ameur` as shared between wilayas 32 and 64. ADR-023 renumbered
+// old 64 to new 68 two releases ago. A wrong wilaya code shipped inside the
+// generated file itself -- the most authoritative place in the package for a
+// reader to find one -- because it is a string in a generator.
+// ---------------------------------------------------------------------------
+describe("the facts gate reaches past prose, into metadata and generated headers", () => {
+  const facts = JSON.parse(read("shared/facts.json")) as {
+    counts: { wilayas: number; dairas: number; communes: number };
+  };
+  const { wilayas, dairas, communes } = facts.counts;
+
+  it.each([
+    ["packages/python/pyproject.toml", /^description = "(.*)"$/m],
+    ["dataset.jsonld", /"name": "(Algeria administrative divisions[^"]*)"/],
+  ])("%s states the current counts, not a superseded one", (file, pattern) => {
+    const text = pattern.exec(read(file))?.[1] ?? "";
+    expect(text, `${file}: no description matched`).not.toBe("");
+    const found = [...text.matchAll(/(\d[\d ,]*) (wilayas|daïras|daïra entries|communes)/g)];
+    expect(found.length, `${file} should state all three counts`).toBeGreaterThanOrEqual(3);
+    for (const [, digits, unit] of found) {
+      const want = unit === "wilayas" ? wilayas : unit === "communes" ? communes : dairas;
+      expect(Number(digits.replace(/[ ,]/g, "")), `${file}: "${digits} ${unit}"`).toBe(want);
+    }
+  });
+
+  it("dataset.jsonld does not contradict its own numberOfItems", () => {
+    const doc = JSON.parse(read("dataset.jsonld")) as Record<string, unknown>;
+    const json = JSON.stringify(doc);
+    for (const n of [566, 591]) {
+      expect(json, `dataset.jsonld still carries the superseded count ${n}`).not.toMatch(
+        new RegExp(`\\b${n}\\b`),
+      );
+    }
+  });
+
+  it("the generated commune header's shared-name examples are true of the data", () => {
+    const header = read("packages/js/src/generated/communes.ts").split("const ROWS")[0] ?? "";
+
+    const byName = new Map<string, number[]>();
+    for (const c of getCommunes()) {
+      const seen = byName.get(c.name.fr) ?? [];
+      if (!seen.includes(c.wilaya)) seen.push(c.wilaya);
+      byName.set(c.name.fr, seen);
+    }
+    const shared = [...byName.values()].filter((w) => w.length > 1).length;
+
+    // The count the header claims, and every worked example in it.
+    const claimed = /(\d+) commune names are\s*\/\/?\s*shared across wilayas/.exec(
+      header.replace(/\n/g, " "),
+    );
+    expect(claimed, "the header no longer states a shared-name count").not.toBeNull();
+    expect(Number(claimed?.[1]), "shared-name count in the generated header").toBe(shared);
+
+    const examples = [...header.matchAll(/`([^`]+)` in (\d+) and (\d+)/g)];
+    expect(examples.length, "the header should work at least one example").toBeGreaterThan(0);
+    for (const [, name, a, b] of examples) {
+      expect(byName.get(name), `the header names "${name}", which is not a commune`).toBeDefined();
+      expect(
+        [...(byName.get(name) ?? [])].sort((x, y) => x - y),
+        `"${name}" in the header`,
+      ).toEqual([Number(a), Number(b)].sort((x, y) => x - y));
+    }
+  });
+});
