@@ -36,13 +36,17 @@ __all__ = [
     "coerce_wilaya_code",
     "commune_index",
     "commune_name_index",
+    "commune_pre_reform_index",
     "communes_missing_postal_code",
     "communes_of_wilaya",
+    "communes_pre_reform",
     "daira_index",
     "dairas_of_wilaya",
+    "dairas_pre_reform",
     "is_pre_reform_wilaya",
     "postal_index",
     "wilaya_index",
+    "wilaya_pre_reform_index",
     "wilayas_pre_reform",
 ]
 
@@ -63,6 +67,10 @@ _dairas_by_wilaya: dict[int, tuple[Daira, ...]] | None = None
 _communes_by_wilaya: dict[int, tuple[Commune, ...]] | None = None
 _commune_by_name: dict[str, tuple[Commune, ...]] | None = None
 _wilayas_58: tuple[Wilaya, ...] | None = None
+_dairas_58: tuple[Daira, ...] | None = None
+_communes_58: tuple[Commune, ...] | None = None
+_wilaya_58_by_code: dict[int, Wilaya] | None = None
+_commune_58_by_id: dict[str, Commune] | None = None
 _missing_postal: tuple[str, ...] | None = None
 
 
@@ -138,6 +146,27 @@ def all_wilayas() -> tuple[Wilaya, ...]:
     return _wilayas
 
 
+def _legacy_attribution() -> dict[int, int]:
+    """Every current wilaya code -> the code a record is attributed to on the 58 map.
+
+    The Python counterpart of ``legacyOf`` in ``packages/js/src/asof.ts``, and
+    the single place in this module that knows what a *wilaya mère* is: all four
+    pre-reform views below go through it, so a daira, a commune and a wilaya can
+    never disagree about where a record moved.
+
+    Codes 1..58 map to themselves. A code 59..69 maps to its ``parent_wilaya``,
+    read off the projected record rather than re-derived from ``reform.json`` -
+    :func:`all_wilayas` already attached it. A row whose parent is still
+    unpublished maps to itself, which is unreachable in practice: every caller
+    passes through ``_reform.wilayas_as_of``, which raises while the stub is
+    unfilled. The identity is simply the conservative answer if it ever were.
+    """
+    return {
+        wilaya.code: wilaya.code if wilaya.parent_wilaya is None else wilaya.parent_wilaya
+        for wilaya in all_wilayas()
+    }
+
+
 def wilayas_pre_reform() -> tuple[Wilaya, ...]:
     """The 58 pre-reform wilayas, with the new ones folded into their parents.
 
@@ -154,11 +183,12 @@ def wilayas_pre_reform() -> tuple[Wilaya, ...]:
     if _wilayas_58 is None:
         current = all_wilayas()
         by_code = {w.code: w for w in current}
+        parent_of = _legacy_attribution()
         daira_extra: dict[int, int] = {}
         commune_extra: dict[int, int] = {}
         for wilaya in current:
-            parent = wilaya.parent_wilaya
-            if parent is None:
+            parent = parent_of[wilaya.code]
+            if parent == wilaya.code:
                 continue
             daira_extra[parent] = daira_extra.get(parent, 0) + wilaya.daira_count
             commune_extra[parent] = commune_extra.get(parent, 0) + wilaya.commune_count
@@ -172,6 +202,85 @@ def wilayas_pre_reform() -> tuple[Wilaya, ...]:
             if code in by_code
         )
     return _wilayas_58
+
+
+def wilaya_pre_reform_index() -> dict[int, Wilaya]:
+    """``code -> Wilaya`` over the 58 map. 58 entries.
+
+    Built over :func:`wilayas_pre_reform`, so the record a lookup returns and the
+    record inside ``get_wilayas(as_of="58")`` are the **same object**. Codes
+    59..69 are simply absent, which is what makes ``get_wilaya(59, as_of="58")``
+    return ``None`` with no special case - the same property ``wilaya58Idx`` has
+    in ``packages/js/src/asof.ts``.
+    """
+    global _wilaya_58_by_code
+    if _wilaya_58_by_code is None:
+        _wilaya_58_by_code = {wilaya.code: wilaya for wilaya in wilayas_pre_reform()}
+    return _wilaya_58_by_code
+
+
+def dairas_pre_reform() -> tuple[Daira, ...]:
+    """All **558** daires in document order, re-attributed to the 58 map.
+
+    Still 558: a daira is never merged and never dropped, only its ``wilaya``
+    attribution is rewritten. There are 558 daires over 545 distinct names, so
+    two same-named daires landing under one mère is expected - merging them would
+    assert they are the same daira, which the dataset does not claim.
+
+    A daira whose wilaya is unchanged is handed back as the **same object** the
+    default view returns, so ``get_dairas()[i] is get_dairas(as_of="58")[i]``
+    holds for every row of wilayas 1..58. ``id`` never moves with ``as_of``.
+
+    Only reachable once the mapping is filled - every caller goes through
+    :func:`~._reform.wilayas_as_of`, which raises while the stub is unfilled.
+    """
+    global _dairas_58
+    if _dairas_58 is None:
+        parent_of = _legacy_attribution()
+        _dairas_58 = tuple(
+            daira
+            if parent_of.get(daira.wilaya, daira.wilaya) == daira.wilaya
+            else replace(daira, wilaya=parent_of[daira.wilaya])
+            for daira in all_dairas()
+        )
+    return _dairas_58
+
+
+def communes_pre_reform() -> tuple[Commune, ...]:
+    """All **1541** communes in document order, re-attributed to the 58 map.
+
+    This is the view that makes ``as_of`` worth having: a commune in wilaya 59
+    Aflou resolves to its mère, so a shipping label written against a pre-2027
+    record prints the wilaya the postal service routed on. ``id`` and
+    ``postal_code`` are untouched - a postal code is a postal code, and two id
+    namespaces would make every cached key in every consumer's database
+    ambiguous.
+
+    Only reachable once the mapping is filled.
+    """
+    global _communes_58
+    if _communes_58 is None:
+        parent_of = _legacy_attribution()
+        _communes_58 = tuple(
+            commune
+            if parent_of.get(commune.wilaya, commune.wilaya) == commune.wilaya
+            else replace(commune, wilaya=parent_of[commune.wilaya])
+            for commune in all_communes()
+        )
+    return _communes_58
+
+
+def commune_pre_reform_index() -> dict[str, Commune]:
+    """``id -> Commune`` over the 58 map. 1541 entries.
+
+    Keyed on the **same ids** as :func:`commune_index`: ids do not move with
+    ``as_of``. Built over :func:`communes_pre_reform` so a lookup and the bulk
+    view hand back the same object.
+    """
+    global _commune_58_by_id
+    if _commune_58_by_id is None:
+        _commune_58_by_id = {commune.id: commune for commune in communes_pre_reform()}
+    return _commune_58_by_id
 
 
 def is_pre_reform_wilaya(code: int) -> bool:
@@ -356,6 +465,10 @@ def __index_state__() -> dict[str, bool]:
     return {
         "wilayas": _wilayas is not None,
         "wilayas_58": _wilayas_58 is not None,
+        "dairas_58": _dairas_58 is not None,
+        "communes_58": _communes_58 is not None,
+        "wilaya_58_index": _wilaya_58_by_code is not None,
+        "commune_58_index": _commune_58_by_id is not None,
         "dairas": _dairas is not None,
         "communes": _communes is not None,
         "wilaya_index": _wilaya_by_code is not None,
@@ -373,10 +486,13 @@ def __reset_indexes__() -> None:
     global _wilayas, _dairas, _communes, _wilaya_by_code, _daira_by_id
     global _commune_by_id, _commune_by_postal, _dairas_by_wilaya
     global _communes_by_wilaya, _missing_postal, _commune_by_name, _wilayas_58
+    global _dairas_58, _communes_58, _wilaya_58_by_code, _commune_58_by_id
     _wilayas = _dairas = _communes = None
     _wilaya_by_code = _daira_by_id = _commune_by_id = None
     _commune_by_postal = _dairas_by_wilaya = _communes_by_wilaya = None
     _missing_postal = _commune_by_name = _wilayas_58 = None
+    _dairas_58 = _communes_58 = None
+    _wilaya_58_by_code = _commune_58_by_id = None
     # Reach through the module rather than calling the `load` imported above:
     # a test that swaps in a double binds the local name, and the real parse
     # cache would then survive a reset and leak between tests.

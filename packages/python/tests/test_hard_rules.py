@@ -37,6 +37,22 @@ PYPROJECT = PACKAGE_ROOT / "pyproject.toml"
 #: _search.py is hand-rolled precisely so none of these is ever needed.
 FORBIDDEN_DEPENDENCIES = ("rapidfuzz", "Levenshtein", "jellyfish", "unidecode")
 
+#: The only modules allowed to import a third party, and the only reason one can
+#: be: **nothing in the package imports them.**
+#:
+#: ``pydantic.py`` is the Python counterpart of ``packages/js/src/zod.ts`` - an
+#: opt-in leaf behind the ``[pydantic]`` extra. A user who wants validation
+#: models installs pydantic; a user who does not never hears about it, and
+#: ``pip install algeria-wilayas-communes`` still pulls in nothing. The exemption
+#: is safe *only* because of the isolation, so the isolation is asserted rather
+#: than assumed - by
+#: :func:`tests.test_pydantic_isolation.test_ordinary_use_never_imports_pydantic`
+#: (in a subprocess, on ``sys.modules``) and by
+#: :meth:`TestZeroRuntimeDependencies.test_nothing_in_the_package_reaches_an_extra`
+#: below (on the source). Adding a name here without both is how the
+#: zero-dependency promise would be lost.
+OPTIONAL_EXTRA_LEAVES = {"pydantic.py"}
+
 
 def _source_files() -> list[Path]:
     return sorted(SRC.glob("*.py"))
@@ -203,10 +219,33 @@ class TestZeroRuntimeDependencies:
             pytest.skip("sys.stdlib_module_names needs Python 3.10+")
         offenders = []
         for path in _source_files():
+            if path.name in OPTIONAL_EXTRA_LEAVES:
+                continue
             for number, line in _code_lines(path):
                 match = re.match(r"^(?:from|import) ([A-Za-z_][A-Za-z0-9_]*)", line)
                 if match and match.group(1) not in allowed:
                     offenders.append(f"{path.name}:{number} {match.group(1)}")
+        assert offenders == []
+
+    def test_nothing_in_the_package_reaches_an_extra(self) -> None:
+        """The other half of the :data:`OPTIONAL_EXTRA_LEAVES` exemption.
+
+        A leaf is only a leaf while nothing imports it. One
+        ``from .pydantic import CommuneModel`` in ``_api.py``, or one branch of
+        ``__init__.__getattr__`` returning it, and every user of
+        ``get_wilayas()`` would need pydantic installed. Comments and docstrings
+        are stripped first - this file and ``pydantic.py`` itself both discuss
+        the rule at length, and prose about a rule must not read as a breach of
+        it.
+        """
+        leaf_modules = {name.removesuffix(".py") for name in OPTIONAL_EXTRA_LEAVES}
+        offenders = [
+            f"{path.name}:{number} {line.strip()}"
+            for path in _source_files()
+            if path.name not in OPTIONAL_EXTRA_LEAVES
+            for number, line in _code_lines(path)
+            if any(module in line for module in leaf_modules)
+        ]
         assert offenders == []
 
 

@@ -48,6 +48,9 @@ const DOCS_WITH_IDS = [
   "shared/contract/ids.md",
   "shared/contract/slug.md",
   "shared/contract/reform.md",
+  // The CLI contract quotes the canonical commune id in its worked `diff`, and
+  // the `commune <id>` row is only meaningful with a real id beside it.
+  "shared/contract/cli.md",
   "SUPPORT.md",
   "CONTRIBUTING.md",
   "docs/RUNBOOK.md",
@@ -842,6 +845,7 @@ describe("every documented count comes from shared/facts.json", () => {
     "docs/MIGRATION.md",
     "docs/DECISIONS.md",
     "docs/RUNBOOK.md",
+    "shared/contract/cli.md",
     "shared/contract/ids.md",
     "shared/contract/normalize.md",
     "shared/contract/reform.md",
@@ -921,6 +925,14 @@ describe("every documented count comes from shared/facts.json", () => {
     "docs/MIGRATION.md": 1,
     "docs/DECISIONS.md": 9,
     "docs/RUNBOOK.md": 1,
+    // Entitled to zero, like reform.md, and for the same kind of reason: the
+    // CLI contract is about the SHAPE of the output, not about what the
+    // dataset contains. The only numbers in it are the wilaya code range
+    // (1-69, pinned against generated/meta.ts by "facts.json agrees with the
+    // generated constants") and the row counts of two fixture cases, which are
+    // pinned by the fixture's own digests. Restating the postal-code or
+    // search-key counts here would be a copy to keep in step for no reader.
+    "shared/contract/cli.md": 0,
     "shared/contract/ids.md": 10,
     "shared/contract/normalize.md": 1,
     "shared/contract/reform.md": 0,
