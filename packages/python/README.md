@@ -58,17 +58,28 @@ The wheel bundles the same `data/*.json` files this repository publishes — one
 
 **Importing reads no data files.** `REFORM` and `COMMUNES_MISSING_POSTAL_CODE` are PEP 562 lazy module attributes, so they behave like constants to every caller while still costing nothing at import time. Each of the six indexes is built on first use and cached for the process lifetime — asking only for wilayas never parses the commune data.
 
-Measured on CPython 3.9.25, on the maintainer's machine:
+Measured on CPython 3.14.4, on the maintainer's machine, by `make bench-python` — median of 15 fresh
+interpreters per cell, with interpreter startup excluded:
 
 | | |
 |---|---|
-| `import algeria_wilayas_communes` | 17.9 ms, **0 data files read** |
-| first `find_by_postal_code` (index build included) | 14.6 ms |
-| first `search()` (key index included) | 21.6 ms |
-| warm `find_by_postal_code` | **0.106 µs/call** |
+| `import algeria_wilayas_communes` | 26.2 ms, **0 data files read** |
+| first `find_by_postal_code` (index build included) | 10.6 ms |
+| first `search()` (key index included) | 24.2 ms |
+| warm `find_by_postal_code` | **0.183 µs/call** |
 | resident memory: wilayas only | 81 KiB |
 | resident memory: + communes | 1.86 MB |
 | resident memory: + search keys | 1.53 MB |
+
+Read the warm figure against the harness's own loop overhead, **0.057 µs**, which it is measured
+through and which the benchmark prints as a control. `python -c pass` costs 13.1 ms on the same
+machine, so roughly half of what a one-shot script spends is Python starting up, not this package.
+
+**These replace figures measured on CPython 3.9.25, and the interpreter changed along with them**, so
+the differences are not all attributable to this package — 3.14 imports more stdlib than 3.9 did. On
+a like-for-like 3.14 comparison, [ADR-027](https://github.com/el-amin-dev/algeria-wilayas-communes/blob/main/docs/DECISIONS.md)
+took import from 33.6 ms to 26.2 ms and the first `find_by_postal_code` from 14.7 ms to 10.6 ms. The
+resident-memory rows are carried over from the 3.9 run and were **not** measured again.
 
 Those are one machine's numbers, not a promise. The shape is what matters: the cost is a one-time index build, paid only for the layer you touch.
 
