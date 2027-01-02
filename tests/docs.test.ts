@@ -980,7 +980,9 @@ describe("the facts gate reaches past prose, into metadata and generated headers
     expect(text, `${file}: no description matched`).not.toBe("");
     const found = [...text.matchAll(/(\d[\d ,]*) (wilayas|daïras|daïra entries|communes)/g)];
     expect(found.length, `${file} should state all three counts`).toBeGreaterThanOrEqual(3);
-    for (const [, digits, unit] of found) {
+    for (const m of found) {
+      const digits = m[1] ?? "";
+      const unit = m[2] ?? "";
       const want = unit === "wilayas" ? wilayas : unit === "communes" ? communes : dairas;
       expect(Number(digits.replace(/[ ,]/g, "")), `${file}: "${digits} ${unit}"`).toBe(want);
     }
@@ -1016,12 +1018,85 @@ describe("the facts gate reaches past prose, into metadata and generated headers
 
     const examples = [...header.matchAll(/`([^`]+)` in (\d+) and (\d+)/g)];
     expect(examples.length, "the header should work at least one example").toBeGreaterThan(0);
-    for (const [, name, a, b] of examples) {
+    for (const m of examples) {
+      const name = m[1] ?? "";
       expect(byName.get(name), `the header names "${name}", which is not a commune`).toBeDefined();
       expect(
         [...(byName.get(name) ?? [])].sort((x, y) => x - y),
         `"${name}" in the header`,
-      ).toEqual([Number(a), Number(b)].sort((x, y) => x - y));
+      ).toEqual([Number(m[2]), Number(m[3])].sort((x, y) => x - y));
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The README's bundle-size table was never gated by anything. ADR-022 covers
+// counts; `.size-limit.js` enforces budgets against the BUILD, not against the
+// prose. So the table drifted for two releases and nobody noticed that the
+// `getWilayas`-only row read 64.73 kB against a real 3.06 kB -- a 21x
+// overstatement that told readers the root was a trap after it had been fixed.
+//
+// A published size can legitimately sit well under its budget, so the only
+// assertion available is the one that would have caught this: a figure the
+// build could not possibly produce, because it exceeds the budget CI enforces.
+// ---------------------------------------------------------------------------
+describe("the README's size table cannot exceed the budgets CI enforces", () => {
+  const sizeLimit = read(".size-limit.js");
+  const budgets = new Map<string, number>();
+  for (const m of sizeLimit.matchAll(/name:\s*"([^"]+)"[\s\S]*?limit:\s*"([\d.]+)\s*kB"/g)) {
+    budgets.set(m[1] as string, Number(m[2]));
+  }
+
+  it("parsed every budget from .size-limit.js", () => {
+    expect(budgets.size, "no budgets parsed — the config's shape changed").toBeGreaterThanOrEqual(
+      8,
+    );
+    expect(budgets.get("root, getWilayas only")).toBeDefined();
+  });
+
+  const ROWS: Record<string, string> = {
+    "`algeria-wilayas-communes/wilayas`": "/wilayas",
+    "`algeria-wilayas-communes/dairas`": "/dairas",
+    "`algeria-wilayas-communes/communes`": "/communes",
+    "`algeria-wilayas-communes/zod`": "/zod",
+    "`algeria-wilayas-communes/legacy`": "/legacy",
+    "`algeria-wilayas-communes` (root, full API)": "root, full API",
+    "`algeria-wilayas-communes` (root, `getWilayas` only)": "root, getWilayas only",
+  };
+
+  it("every row's published figure is within its budget", () => {
+    const readme = read("packages/js/README.md");
+    let checked = 0;
+    for (const [label, budgetName] of Object.entries(ROWS)) {
+      const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const row = new RegExp(`\\|\\s*${esc}\\s*\\|\\s*\\*{0,2}([\\d.]+)\\s*kB`).exec(readme);
+      expect(row, `README has no size row for ${label}`).not.toBeNull();
+      const budget = budgets.get(budgetName);
+      expect(budget, `.size-limit.js has no budget named "${budgetName}"`).toBeDefined();
+      expect(
+        Number(row?.[1]),
+        `README claims ${row?.[1]} kB for ${label}, over its ${String(budget)} kB budget`,
+      ).toBeLessThanOrEqual(budget as number);
+      checked++;
+    }
+    expect(checked, "not every row was checked").toBe(Object.keys(ROWS).length);
+  });
+
+  it("the gzip badge agrees with the wilayas and root rows", () => {
+    const readme = read("packages/js/README.md");
+    const badge = /gzip-([\d.]+)%20kB%20%C2%B7%20([\d.]+)%20kB/.exec(readme);
+    expect(badge, "the gzip badge changed shape").not.toBeNull();
+    const rowOf = (label: string) => {
+      const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return Number(
+        new RegExp(`\\|\\s*${esc}\\s*\\|\\s*\\*{0,2}([\\d.]+)\\s*kB`).exec(readme)?.[1],
+      );
+    };
+    expect(Number(badge?.[1]), "badge's small figure vs the /wilayas row").toBe(
+      rowOf("`algeria-wilayas-communes/wilayas`"),
+    );
+    expect(Number(badge?.[2]), "badge's large figure vs the root full-API row").toBe(
+      rowOf("`algeria-wilayas-communes` (root, full API)"),
+    );
   });
 });

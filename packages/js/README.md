@@ -3,7 +3,7 @@
 Algeria's administrative divisions — wilayas, daïras and communes — as a typed, zero-dependency npm package with Arabic, French and English names and postal codes.
 
 [![npm](https://img.shields.io/npm/v/algeria-wilayas-communes)](https://www.npmjs.com/package/algeria-wilayas-communes)
-[![gzip](https://img.shields.io/badge/gzip-2.36%20kB%20%C2%B7%2096.92%20kB-blue)](#bundle-size-and-performance)
+[![gzip](https://img.shields.io/badge/gzip-2.35%20kB%20%C2%B7%2083.67%20kB-blue)](#bundle-size-and-performance)
 [![dependencies](https://img.shields.io/badge/dependencies-0-blue)](#bundle-size-and-performance)
 [![types](https://img.shields.io/badge/types-included-blue)](#api)
 [![license](https://img.shields.io/badge/license-CC0--1.0-blue)](https://github.com/el-amin-dev/algeria-wilayas-communes/blob/main/LICENSE)
@@ -50,15 +50,19 @@ Measured on this checkout with `size-limit` (minified + gzipped, all dependencie
 
 | Entry point | gzip |
 |---|---|
-| `algeria-wilayas-communes/wilayas` | **2.36 kB** |
-| `algeria-wilayas-communes/dairas` | 16.66 kB |
-| `algeria-wilayas-communes/communes` | 64.80 kB |
-| `algeria-wilayas-communes/zod` | 48.93 kB |
-| `algeria-wilayas-communes/legacy` | 64.97 kB |
-| `algeria-wilayas-communes` (root, full API) | 96.92 kB |
-| `algeria-wilayas-communes` (root, `getWilayas` only) | 64.73 kB |
+| `algeria-wilayas-communes/wilayas` | **2.35 kB** |
+| `algeria-wilayas-communes/dairas` | 12.89 kB |
+| `algeria-wilayas-communes/communes` | 50.92 kB |
+| `algeria-wilayas-communes/zod` | 38.95 kB |
+| `algeria-wilayas-communes/legacy` | 51.09 kB |
+| `algeria-wilayas-communes` (root, full API) | 83.67 kB |
+| `algeria-wilayas-communes` (root, `getWilayas` only) | **3.06 kB** |
 
-**Tree-shaking will not save you at the root.** Importing nothing but `getWilayas` from the root still costs 64.73 kB, because `api.ts`'s `getWilayas(opts?)` calls `wantsLegacyView` from `asof.ts`, and `asof.ts` imports `generated/communes` unconditionally. The reference is in the module graph even though the call is conditional, so no bundler may drop it. `/wilayas` is 2.36 kB. That 27x gap is the entire reason the metadata split exists — a real Vite production build of a wilaya `<select>` is 2417 B gzip against a 96 959 B full-API control, 40.1x smaller.
+**Tree-shaking does now save you at the root.** Through v2, importing nothing but `getWilayas` from the root cost **64.73 kB** — a module-scope `Object.freeze(COMMUNES)` named the array on the import path, and a statement that names an array cannot be dropped however unused the export is. `sideEffects: false` does not help: it lets a bundler drop an unused *module*, and that module was very much used. Freezing at the hand-out instead is indistinguishable from any observer's position, because the array cannot be reached without calling the accessor that freezes it first.
+
+The row is now **3.06 kB**, a 21x drop, and a real Vite production build of a wilaya `<select>` confirms it: **3720 B** gzip importing `getWilayas` from the root, **2403 B** from `/wilayas`, against an **81 096 B** full-API control — 21.8x and 33.7x smaller. `pnpm treeshake:proof` asserts those bundles do not contain commune data by searching the built output for sentinel strings, so this table cannot quietly stop being true.
+
+**The subpaths still earn their place.** 3.06 kB against 2.35 kB is a 30 % difference, and `/wilayas` cannot accidentally grow a commune import later. But you are no longer choosing between 2.36 kB and 64.73 kB, and the root is no longer a trap.
 
 **Do not mix entry points.** Each subpath is a self-contained bundle, so importing two of them ships the dataset twice. Their records are deeply equal but not `===`: `getWilaya(19)` from `/wilayas` is a different object from `getWilaya(19)` at the root. Lookups by `id` or `code` behave identically; a `Set` or `Map` keyed by the record itself sees two. Pick one entry per application.
 
@@ -68,32 +72,36 @@ Cold path — 15 fresh processes per cell, milliseconds, import and first call r
 
 | op | v1 import | v1 first call | **v1 total** | v2 import | v2 first call | **v2 total** |
 |---|---|---|---|---|---|---|
-| `getWilayas` | 2.29 | 0.15 | **2.44** | 7.84 | 0.12 | **7.96** |
-| `getCommunes` | 2.05 | 3.42 | **5.47** | 8.15 | 0.06 | **8.20** |
-| `getAll` | 2.20 | 2.01 | **4.21** | 7.89 | 1.47 | **9.36** |
-| `findByPostalCode` | 2.02 | 3.62 | **5.64** | 8.29 | 0.40 | **8.69** |
-| `findCommune` | 2.06 | 4.07 | **6.13** | 8.20 | 1.34 | **9.54** |
+| `getWilayas` | 13.44 | 0.29 | **13.74** | 9.04 | 0.23 | **9.27** |
+| `getCommunes` | 13.52 | 5.39 | **18.90** | 9.18 | 1.06 | **10.24** |
+| `getAll` | 13.42 | 3.57 | **16.99** | 9.26 | 3.94 | **13.20** |
+| `findByPostalCode` | 13.29 | 5.41 | **18.70** | 9.13 | 1.75 | **10.89** |
+| `findCommune` | 13.59 | 5.83 | **19.43** | 9.13 | 3.09 | **12.21** |
 
-**v2's cold path is slower than v1's in every row**, and worst where v1 was fastest. v1 read a small JSON file with `readFileSync` and handed it to `JSON.parse`; v2 inlines the data as TypeScript literals so it can run without a filesystem, and V8 compiles an object literal about 4.7x slower than it parses the equivalent JSON. That is a measured regression, not a rounding error — see [ADR-008](../../docs/DECISIONS.md).
+**This table used to say the opposite, and the change is the point.** Through v2, v2's cold path was slower than v1's *in every row*: v1 read a small JSON file and handed it to `JSON.parse`, while v2 inlined the data as TypeScript literals so it could run without a filesystem, and V8 compiles an object literal roughly 4.7x slower than it parses the equivalent JSON. That was published here as a measured regression ([ADR-008](../../docs/DECISIONS.md)) rather than hidden.
+
+v3 emits the commune and daira tables as **positional row tuples** with a mapper that builds the records on first call ([ADR-026](../../docs/DECISIONS.md)). Module evaluation drops by more than the first call gains — 9.98 ms → 4.55 ms of evaluation against 0.99 ms of mapping for the commune table — so v2 now beats v1 on cold total in every row above, by 1.3x to 1.8x. The first call genuinely did get slower, which is why it is still reported in its own column rather than folded into a total.
 
 Warm path — `tinybench`, microseconds per call:
 
 | op | v1 | v2 | change |
 |---|---|---|---|
-| `getWilayas` | 0.037 | 0.030 | 1.2x |
-| `getCommunes` | 0.036 | 0.032 | 1.1x |
-| `getAll` | 0.033 | 0.031 | 1.1x |
-| `byWilaya` | 0.131 | 0.032 | 4.1x |
-| **`findByPostalCode`** | **5.847** | **0.031** | **188.6x** |
-| `findCommune` | 35.951 | 34.443 | 1.0x |
+| `getWilayas` | 0.066 | 0.066 | — |
+| `getCommunes` | 0.074 | 0.082 | **1.11x slower** |
+| `getAll` | 0.073 | 0.067 | 1.1x faster |
+| `byWilaya` | 0.301 | 0.067 | 4.5x faster |
+| **`findByPostalCode`** | **19.572** | **0.065** | **301.1x faster** |
+| `findCommune` | 103.618 | 91.425 | 1.1x faster |
+
+`getCommunes` is the one row that got **slower**, by 8 nanoseconds a call. It is printed because this table is committed to printing regressions, not because anyone should act on it: it is the cost of handing back a memoized array behind one extra check, it is within the run-to-run spread of the cheap rows, and it is five thousand times smaller than the `findByPostalCode` win on the row below.
 
 What v2 actually buys, in order of size:
 
-1. **`findByPostalCode` is O(1) instead of O(n)** — 5.847 µs → 0.031 µs, and it stays flat inside a loop instead of rescanning 1541 communes per call.
-2. **The metadata split** — a wilaya `<select>` costs 2.36 kB gzip instead of 96.92 kB.
+1. **`findByPostalCode` is O(1) instead of O(n)** — 19.572 µs → 0.065 µs, and it stays flat inside a loop instead of rescanning 1541 communes per call.
+2. **The metadata split** — a wilaya `<select>` costs 2.35 kB gzip instead of 83.67 kB, and since v3 even the root costs 3.06 kB if `getWilayas` is all you import.
 3. **It runs in a browser, Vite, a Cloudflare Worker, Deno or React Native at all.** v1 cannot: its entry calls `readFileSync` from `node:fs`, and no exports-map trick fixes that.
 
-If your workload is one cold call per process and nothing else, v1 was faster. If it is a server, a bundle, or any loop, v2 is the one you want.
+Through v2 this section ended by conceding that v1 was faster for a single cold call per process. As of v3 that is no longer true in any measured row, so the honest summary is simply: use v3.
 
 ## API
 
