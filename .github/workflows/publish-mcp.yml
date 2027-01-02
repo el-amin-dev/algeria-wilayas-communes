@@ -1,0 +1,393 @@
+name: Publish MCP server
+
+# THIS WORKFLOW IS DELIBERATELY NOT ON `v*`.
+#
+# publish-npm.yml and publish-pypi.yml both fire on `v*` and publish
+# algeria-wilayas-communes to npm and to PyPI from the same commit, carrying the
+# same data/. That is what makes "the npm package at 3.0.0 and the PyPI package
+# at ==3.0.0 hold the same 1541 records" true by construction rather than by
+# checking (ADR-015). A third artifact on that tag would either share the
+# version -- claiming a data version it does not contain -- or carry its own, in
+# which case the tag stops identifying one version. See ADR-019, which refused
+# the coupling, and ADR-029, which chose this tag instead.
+#
+# `mcp-v*` and `v*` cannot overlap: GitHub matches a tag filter against the ref
+# name from its first character, and `mcp-v0.1.0` does not begin with `v`.
+# DO NOT "tidy" this to `*-v*` or add `v*` here.
+
+on:
+  push:
+    tags:
+      - "mcp-v*"
+
+# NO `concurrency:` block, for the same reason publish-npm.yml and
+# publish-pypi.yml have none: cancelling a publish halfway through is how a
+# version reaches a registry with nobody able to tell whether it did. ci.yml
+# cancels superseded runs; a publish never does.
+
+jobs:
+  publish:
+    name: Publish algeria-wilayas-communes-mcp to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # REQUIRED for `npm publish --provenance`: it lets the runner mint the
+      # OIDC token npm signs the attestation with, and it is the same token npm
+      # trusted publishing exchanges for a short-lived credential. Without it
+      # the publish fails with "Provenance generation ... failed", which does
+      # not name the cause.
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+          cache: "pnpm"
+
+      # Same floor, same reason, as publish-npm.yml: trusted publishing needs
+      # npm >= 11.5.1 and no Node version bundles it yet. Asserting the floor is
+      # the difference between a clear failure here and an EOTP further down
+      # that names the wrong cause (ADR-017).
+      - name: Upgrade npm to a version that can do trusted publishing
+        run: |
+          npm install -g npm@latest
+          NPM_V=$(npm --version)
+          echo "npm $NPM_V"
+          node -e 'const v=process.argv[1].split(".").map(Number);
+                   const ok = v[0]>11 || (v[0]===11 && (v[1]>5 || (v[1]===5 && v[2]>=1)));
+                   if(!ok){console.error(`npm ${process.argv[1]} < 11.5.1 — trusted publishing unavailable`);process.exit(1);}
+                   console.log("npm is new enough for trusted publishing");' "$NPM_V"
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # BUILD packages/js FIRST, and it is load-bearing for the Gate rather than
+      # for the artifact this workflow ships.
+      #
+      # packages/mcp/src/index.ts imports `algeria-wilayas-communes`, and that
+      # workspace link exposes types only through packages/js `exports` ->
+      # ./dist/index.d.ts, which is gitignored. ci.yml's `node` job carries the
+      # measurement: with dist/ absent, `tsc -p tsconfig.json --noEmit` reports
+      # TS2307 plus three implicit-any errors and `eslint` reports 81
+      # no-unsafe-* errors against the resulting `any`. Nothing here has a
+      # prepare/postinstall that would build it first.
+      - name: Build the library
+        run: pnpm build
+
+      # tests/mcp.test.ts is `describe.skipIf(!HAS_SERVER)` against
+      # packages/mcp/dist/, so without this the whole MCP suite SKIPS and the
+      # Gate goes green having asserted nothing about the thing being published
+      # -- and the suite's own "is built" assertion cannot fire from inside a
+      # skipped describe.
+      #
+      # `pnpm pack` below rebuilds dist/ anyway via the package's `prepack`
+      # (which rm -rf's dist/ and re-runs tsup). This step is not redundant with
+      # that: prepack runs AFTER the tests, and prepack cannot install the
+      # toolchain it needs -- `pnpm install` above is what puts tsup on disk.
+      - name: Build the MCP server
+        run: pnpm -F algeria-wilayas-communes-mcp build
+
+      # packages/js/data/ is gitignored and absent from a fresh checkout, and
+      # `pnpm test` needs it: tests/compat/cjs.test.ts asserts
+      # exports["./data/*"] still resolves. Byte-for-byte the same two commands
+      # as publish-npm.yml and ci.yml -- a COPY, not the symlink `make dev`
+      # creates, because `pnpm pack` does not follow a symlinked directory.
+      #
+      # data/raw/ is hand-edited build INPUT. It is stripped here for the same
+      # reason publish-npm.yml strips it: reform.json's `todo` strings spell out
+      # the UNVERIFIED candidate mère for each of the 11 new wilayas, and
+      # ADR-005 refuses to ship that table. This workflow publishes no data at
+      # all, so nothing of it can leak into the MCP tarball -- the strip keeps
+      # the step identical to the one it mirrors rather than nearly identical.
+      - name: Copy data into the library package
+        run: |
+          rm -rf packages/js/data
+          cp -r data packages/js/data
+          rm -rf packages/js/data/raw
+
+      # Read the version ONCE, here, and let every step below use it. The tag is
+      # the only thing the trigger hands us, and the idempotence guard, the
+      # tarball assertions and the publish all have to be talking about the same
+      # number or the guard protects a different version than the one shipped.
+      #
+      # Patched FROM THE TAG, exactly as publish-npm.yml and publish-pypi.yml
+      # do, rather than read from the committed manifest (ADR-025). The
+      # committed `0.1.0` and the tag can therefore disagree; the next step says
+      # so out loud instead of leaving it to be discovered on the package page.
+      - name: Read the version from the tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#mcp-v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::tag '${GITHUB_REF_NAME}' does not carry a semver after 'mcp-v' (got '${VERSION}')"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Publishing version $VERSION from tag ${GITHUB_REF_NAME}"
+
+      # A WARNING, not a failure, and the asymmetry is deliberate.
+      #
+      # Failing here would forbid the pattern ADR-025 deliberately blessed for
+      # packages/python, whose committed version sits behind on purpose because
+      # the tag is what publishes. Saying nothing is worse: the committed
+      # manifest is what a contributor reads, and a silent divergence between it
+      # and the registry is the kind of thing nobody notices for two releases.
+      #
+      # Whichever number is wrong, the run log now names both.
+      - name: Warn if the committed version disagrees with the tag
+        run: |
+          COMMITTED=$(node -p "require('./packages/mcp/package.json').version")
+          if [[ "$COMMITTED" != "$VERSION" ]]; then
+            echo "::warning::packages/mcp/package.json says ${COMMITTED}, the tag says ${VERSION}; publishing ${VERSION}. Either the tag is on the wrong commit, or the manifest was never bumped."
+          else
+            echo "committed version and tag agree on ${VERSION}"
+          fi
+
+      - name: Sync package version to tag
+        run: npm version "$VERSION" --no-git-tag-version --allow-same-version
+        working-directory: packages/mcp
+
+      # Every gate this repo has that can fail BECAUSE OF WHAT THIS PUBLISH
+      # SHIPS, run before an irreversible operation. npm allows unpublish only
+      # within 72 hours and never for a version anyone has depended on.
+      #
+      # `pnpm size`, `pnpm lint:publish` and `pnpm pack:check` are deliberately
+      # NOT here. All three gate packages/js's published tarball -- size
+      # budgets, publint's view of its `exports`, the frozen 73-file data
+      # contract -- and this workflow publishes none of that. Running them would
+      # make a packages/js regression fail an MCP release, which is a coupling
+      # on the tag that ADR-019 spent its whole argument refusing.
+      #
+      # `pnpm test` IS here in full rather than filtered to tests/mcp.test.ts:
+      # the MCP server's answers are the library's answers, so a library
+      # regression is an MCP regression.
+      - name: Gate
+        run: |
+          pnpm typecheck
+          pnpm lint
+          pnpm format:check
+          pnpm test
+
+      # ---------------------------------------------------------------------
+      # THE TRAP THIS WHOLE WORKFLOW EXISTS AROUND.
+      #
+      # packages/mcp/package.json declares
+      #
+      #     "algeria-wilayas-communes": "workspace:^"
+      #
+      # `pnpm pack` rewrites that to a real range read from the LOCAL
+      # packages/js/package.json (verified: `^3.0.0` against a committed 3.0.0).
+      # `npm pack` does not -- verified on npm 11.15.0, which emits
+      # `"workspace:^"` verbatim into the tarball's package.json. A package
+      # published that way declares a dependency no registry can resolve, and
+      # npm does not let the version be replaced.
+      #
+      # So this packs with pnpm, and then PUBLISHES THE PACKED TARBALL rather
+      # than the directory. That is the structural half of the fix: `npm publish
+      # <tarball>` never re-reads packages/mcp/package.json, so no flag, tool
+      # upgrade or future edit can reintroduce the unrewritten spec between the
+      # assertion and the upload. Choosing the right command is the part that
+      # rots; packing once and shipping those exact bytes does not.
+      #
+      # This is the v3.0.0 rule applied on purpose -- replay the release step
+      # against a copy before trusting it -- because it is the same shape as the
+      # defect that broke that release: a publish step behaving differently from
+      # the way it had been exercised locally.
+      # ---------------------------------------------------------------------
+      - name: Pack with pnpm
+        run: |
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+          TARBALL="$RUNNER_TEMP/algeria-wilayas-communes-mcp-${VERSION}.tgz"
+          test -f "$TARBALL" || { echo "::error::expected $TARBALL, got: $(ls "$RUNNER_TEMP")"; exit 1; }
+          echo "TARBALL=$TARBALL" >> "$GITHUB_ENV"
+        working-directory: packages/mcp
+
+      # The step name is QUOTED because it contains `workspace:` — a bare
+      # `: ` inside a YAML scalar is a mapping separator, and this file did not
+      # parse until the quotes went on. Nothing in this repo lints workflow YAML
+      # (there is no actionlint step in ci.yml and `.prettierignore` excludes
+      # `.github/`), so it would have failed at the tag push.
+      - name: "The tarball must carry no workspace: specifier"
+        run: |
+          tar -xzOf "$TARBALL" package/package.json > "$RUNNER_TEMP/packed.json"
+          cat "$RUNNER_TEMP/packed.json"
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const bad = Object.entries({
+              ...pkg.dependencies,
+              ...pkg.peerDependencies,
+              ...pkg.optionalDependencies,
+            }).filter(([, range]) => String(range).startsWith("workspace:"));
+            if (bad.length) {
+              console.error("::error::the packed manifest still carries workspace: specifiers: " +
+                bad.map(([n, r]) => `${n}@${r}`).join(", ") +
+                " — this was packed by npm, not pnpm, and no registry can resolve it");
+              process.exit(1);
+            }
+            const lib = pkg.dependencies?.["algeria-wilayas-communes"];
+            // Asserting the SHAPE, not a version: the rewrite reads
+            // packages/js/package.json at pack time, so pinning the number here
+            // would go stale at the next library release and would have to be
+            // edited by whoever is mid-release.
+            if (!/^\^\d+\.\d+\.\d+/.test(String(lib))) {
+              console.error(`::error::dependency on the library is "${lib}", expected a caret range`);
+              process.exit(1);
+            }
+            if (pkg.version !== process.argv[2]) {
+              console.error(`::error::packed version is ${pkg.version}, tag says ${process.argv[2]}`);
+              process.exit(1);
+            }
+            console.log(`packed manifest ok: ${pkg.name}@${pkg.version} depends on algeria-wilayas-communes@${lib}`);
+          ' "$RUNNER_TEMP/packed.json" "$VERSION"
+          # The bin target has to be IN the tarball and has to be executable.
+          # `files` is ["dist","LICENSE"], so a build that emitted nothing still
+          # packs cleanly and ships a `bin` pointing at a missing file -- which
+          # npx reports as a confusing ENOENT on the consumer's machine.
+          #
+          # Listed to a FILE and grepped from there, never piped straight into
+          # `grep -q`. `grep -q` exits the moment it matches, which SIGPIPEs the
+          # tar feeding it; the default `run:` shell is `bash -e` with no
+          # pipefail, so that failure is masked today and would surface the day
+          # anyone adds `shell: bash` to this step. A success that depends on a
+          # masked error is not one.
+          tar -tzvf "$TARBALL"
+          tar -tzf "$TARBALL" > "$RUNNER_TEMP/tarball.list"
+          grep -qx 'package/dist/index.mjs' "$RUNNER_TEMP/tarball.list" \
+            || { echo "::error::dist/index.mjs is not in the tarball"; exit 1; }
+          tar -xzOf "$TARBALL" package/dist/index.mjs > "$RUNNER_TEMP/bin.mjs"
+          head -1 "$RUNNER_TEMP/bin.mjs" | grep -qx '#!/usr/bin/env node' \
+            || { echo "::error::dist/index.mjs has no node shebang; npx would not run it"; exit 1; }
+
+      # The assertions above read the manifest. This one proves the thing the
+      # manifest only claims: that a consumer can install these exact bytes and
+      # run them.
+      #
+      # OUTSIDE the repository on purpose. Installing inside the workspace lets
+      # pnpm resolve `algeria-wilayas-communes` to the local link, which is
+      # precisely the resolution a published consumer does not get -- the bug
+      # would resolve and the gate would pass. In $RUNNER_TEMP, npm has to
+      # fetch the rewritten range from the real registry.
+      #
+      # So this ALSO catches the second half of the trap, which no amount of
+      # reading the manifest can: `workspace:^` is rewritten from the COMMITTED
+      # packages/js version, not from anything this tag knows. Tagging
+      # `mcp-v0.2.0` at a commit whose packages/js/package.json has been bumped
+      # to a version not yet on npm produces a perfectly well-formed `^3.1.0`
+      # that nothing can install. That failure is permanent once published and
+      # free to catch here.
+      #
+      # If this step fails right after a `v*` release, read the packument lag
+      # before reading it as broken: npm's registry trailed a successful publish
+      # by roughly three minutes during v3.0.0. Re-run the job; do not move the
+      # tag.
+      - name: Install the tarball as a consumer would, and run it
+        run: |
+          SMOKE="$RUNNER_TEMP/mcp-smoke"
+          rm -rf "$SMOKE" && mkdir -p "$SMOKE"
+          cd "$SMOKE"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$TARBALL"
+          # readFileSync on a relative path, not require(): packages/js declares
+          # `exports`, so `require("algeria-wilayas-communes/package.json")`
+          # resolves only if that subpath is exported, and relying on it here
+          # would make this gate depend on the library's export map rather than
+          # on what npm installed.
+          node -e '
+            const fs = require("node:fs");
+            const p = "node_modules/algeria-wilayas-communes/package.json";
+            if (!fs.existsSync(p)) { console.error("::error::the library was not installed at all"); process.exit(1); }
+            const v = JSON.parse(fs.readFileSync(p, "utf8")).version;
+            console.log("resolved algeria-wilayas-communes@" + v + " from the registry");
+          '
+          # A real client handshake, not `--help`: the only thing worth proving
+          # about a server is that it answers. Framed by hand rather than
+          # through the SDK client for the reason ADR-019 gives -- using the SDK
+          # on both ends tests the SDK against itself. The canonical row
+          # (ADR-006) is wilaya 19 Setif.
+          {
+            printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"publish-gate","version":"0"}}}'
+            printf '%s\n' '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+            printf '%s\n' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_algeria_wilaya","arguments":{"code":19}}}'
+          } | timeout 60s ./node_modules/.bin/algeria-wilayas-communes-mcp > out.jsonl
+          cat out.jsonl
+          node -e '
+            const lines = require("node:fs").readFileSync("out.jsonl", "utf8").trim().split("\n");
+            const byId = new Map(lines.map((l) => JSON.parse(l)).map((m) => [m.id, m]));
+            const init = byId.get(1);
+            if (!init?.result?.protocolVersion) throw new Error("no initialize result");
+            const call = byId.get(2);
+            const text = call?.result?.content?.[0]?.text ?? "";
+            if (!text.includes("Setif")) throw new Error("get_algeria_wilaya(19) did not answer Setif: " + text.slice(0, 200));
+            console.log("the installed server initialized and answered a tool call");
+          '
+
+      # NO NODE_AUTH_TOKEN, deliberately -- npm TRUSTED PUBLISHING (OIDC), the
+      # same mechanism and the same reasoning as publish-npm.yml. ADR-017 has
+      # the history of the token path that never once worked (EOTP on both
+      # v1.0.0 and v1.1.0).
+      #
+      # SETUP REQUIRED ON npmjs.com, once, naming THIS workflow file:
+      # package -> Settings -> Trusted Publisher -> GitHub Actions, repository
+      # el-amin-dev/algeria-wilayas-communes, workflow file `publish-mcp.yml`,
+      # environment name EMPTY. A trusted publisher is configured per package
+      # and the package has to exist first, so the FIRST version is published by
+      # hand -- see docs/RUNBOOK.md, "Release the MCP server", and ADR-029.
+      # Until the publisher exists this step fails with an auth error and
+      # nothing is published, which is the correct behaviour here.
+      #
+      # `--provenance` ties this tarball to this commit and this workflow run,
+      # verifiably by anyone, and npm shows a "Built and signed on GitHub
+      # Actions" badge. For a server an assistant is about to be pointed at with
+      # `npx -y`, "I can see which commit produced these bytes" is the whole
+      # security story.
+      #
+      # `npm publish`, not `pnpm publish`: pnpm 11.21.0's `publish --help` lists
+      # no `--provenance`, and passing it produced no complaint -- a flag that
+      # is accepted and possibly ignored is the worst outcome for an
+      # attestation, because it fails silently and only the absence of a badge
+      # shows it. The npm CLI is the path this repo has already proved works for
+      # trusted publishing, and it is operating on a tarball pnpm produced, so
+      # the rewrite is already baked in.
+      #
+      # A prerelease MUST NOT become the default install: `npm publish` with no
+      # --tag always writes `latest`, so `mcp-v0.2.0-rc.1` would serve the RC to
+      # everyone running `npx algeria-wilayas-communes-mcp`. A hyphen in the
+      # version is semver's whole test for a prerelease.
+      #
+      # IDEMPOTENT ON PURPOSE, and for two reasons here rather than one.
+      # publish-npm.yml's reason applies: moving a tag has to stay a safe
+      # recovery move, and without this guard a tag move after a successful
+      # publish leaves a red run indistinguishable from a real failure. The
+      # second is specific to this package -- the first version is published by
+      # hand, because npm cannot be told to trust a workflow for a package that
+      # does not yet exist. Pushing `mcp-v0.1.0` afterwards is supposed to be a
+      # clean green run that publishes nothing, and this is what makes it one.
+      #
+      # This can only ever SKIP a publish, never cause a wrong one: it compares
+      # the registry's answer for this exact version and requires an exact match
+      # before standing down.
+      #
+      # And remember which artifact is the evidence. npm's packument lagged a
+      # successful publish by roughly three minutes during v3.0.0, so a `+ pkg@x`
+      # line in THIS LOG is what proves the publish happened. The registry
+      # answering is a later, separate fact.
+      - name: Publish
+        run: |
+          if [[ "$VERSION" == *-* ]]; then TAG=next; else TAG=latest; fi
+          PUBLISHED=$(npm view "algeria-wilayas-communes-mcp@${VERSION}" version 2>/dev/null || true)
+          if [[ "$PUBLISHED" == "$VERSION" ]]; then
+            echo "algeria-wilayas-communes-mcp@${VERSION} is already on the registry; nothing to do."
+            echo "Expected for the first version, which is published by hand (see docs/RUNBOOK.md)."
+            echo "Otherwise the tag was moved after a successful publish."
+            exit 0
+          fi
+          echo "Publishing $VERSION to dist-tag: $TAG"
+          npm publish "$TARBALL" --access public --provenance --tag "$TAG"

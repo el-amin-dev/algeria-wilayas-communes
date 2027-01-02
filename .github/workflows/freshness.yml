@@ -160,7 +160,9 @@ jobs:
 
           - the `REFORM` metadata and the `asOf` documentation in both packages;
           - the reform sections of `packages/js/README.md` and `packages/python/README.md`, which currently say "through 2026 both maps are legally real";
-          - `docs/DATA_POLICY.md`, `docs/DATA_PROVENANCE.md` and `llms.txt`.
+          - `docs/DATA_POLICY.md`, `docs/DATA_PROVENANCE.md`, `llms.txt`, `AGENTS.md` and `llms-full.txt`
+            (the last two are GENERATED from `shared/facts.json` — change the generator in
+            `scripts/build-data.ts`, not the files, or `pnpm build:data --check` will fail).
 
           **Per `docs/DATA_POLICY.md` this is a DOCUMENTATION change, not a major.** The default `asOf` is already `"69"` and does not change; what changes is that `asOf: "58"` becomes historical rather than "still used for some paperwork".
 

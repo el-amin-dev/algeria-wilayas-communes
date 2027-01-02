@@ -28,6 +28,9 @@
  * assertion is a flaky test with extra steps.
  */
 
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import { search } from "../packages/js/src/index";
@@ -713,6 +716,50 @@ describe("search — limit", () => {
     expect(search("ain", { limit: Number.POSITIVE_INFINITY })).toHaveLength(177);
     expect(search("ain", { limit: 1000 })).toHaveLength(177);
     expect(search("ain")).toHaveLength(20);
+  });
+
+  it("is documented with the number it actually returns", () => {
+    // This figure was published as 182 in THREE places -- shared/contract/search.md,
+    // the JSDoc in packages/js/src/search.ts, and the skill's lookup reference --
+    // while the assertion directly above has asserted 177 all along. Nothing
+    // connected the two: the count is not in shared/facts.json, so ADR-022's
+    // prose gate never looked at it, and two of the three places are source
+    // comments, which that gate does not read at all (issue #9).
+    //
+    // The number is behaviour, so the gate belongs with the behaviour. Each
+    // file is read from disk and must state the figure the call returns.
+    const actual = search("ain", { limit: 5000 }).length;
+    const files = [
+      "shared/contract/search.md",
+      "packages/js/src/search.ts",
+      "skills/algeria-administrative-divisions/references/lookup-reference.md",
+    ];
+    for (const rel of files) {
+      const text = readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), "utf8");
+      // The control: this must find the sentence at all. A renamed or reflowed
+      // passage would otherwise make every assertion below pass on nothing --
+      // the precise failure this repo keeps reintroducing.
+      // Only lines that state a ROW COUNT. `search.ts` also mentions
+      // `limit: 5000` beside a timing figure ("72 µs"), which a looser pattern
+      // swallowed and then reported as a wrong row count -- the gate's own
+      // first draft failed that way.
+      const cited = text
+        .split("\n")
+        .filter((line) => line.includes("limit: 5000") && /\brows\b|\breturns\b/u.test(line))
+        // ...and only the figure AFTER `limit: 5000` on that line. The skill's
+        // reference states both counts in one sentence -- "returns 20 rows ...
+        // while search("ain", { limit: 5000 }) returns 177" -- and 20 is the
+        // correct default page, so a pattern that reads the whole line reports
+        // the right number as wrong.
+        .flatMap((line) => {
+          const after = line.slice(line.indexOf("limit: 5000"));
+          return [...after.matchAll(/(?:returns |\/\/ )(\d{2,4})\b/gu)].map((m) => m[1] ?? "");
+        });
+      expect(cited.length, `${rel} no longer states the limit: 5000 figure`).toBeGreaterThan(0);
+      for (const n of cited) {
+        expect(Number(n), `${rel} cites ${n} rows; search returns ${String(actual)}`).toBe(actual);
+      }
+    }
   });
 
   it("defaults to 20", () => {

@@ -1,0 +1,22 @@
+{
+  "name": "algeria-wilayas-communes",
+  "version": "0.1.0",
+  "description": "Look up Algeria's 69 wilayas, 558 daïras and 1541 communes, and their postal codes, instead of recalling them. The count changed from 58 to 69 in April 2026, so recall is wrong.",
+  "author": {
+    "name": "El Amin",
+    "url": "https://el-amin.dev"
+  },
+  "homepage": "https://github.com/el-amin-dev/algeria-wilayas-communes#readme",
+  "repository": "https://github.com/el-amin-dev/algeria-wilayas-communes",
+  "license": "CC0-1.0",
+  "keywords": [
+    "algeria",
+    "wilaya",
+    "commune",
+    "daira",
+    "postal-code",
+    "dataset",
+    "open-data",
+    "geography"
+  ]
+}

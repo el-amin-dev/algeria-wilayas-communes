@@ -118,7 +118,7 @@ export interface SearchOptions {
    *
    * ```ts
    * search("ain")                    // 20 rows, scores 0.775 … 0.7333
-   * search("ain", { limit: 5000 })   // 182 rows; the true top 20 are 0.775 ×17
+   * search("ain", { limit: 5000 })   // 177 rows; 17 of them score 0.775
    * ```
    *
    * Fifteen records scoring 0.775 — `Ain Taya` (wilaya 16) among them — are

@@ -48,7 +48,7 @@ The descriptions are not documentation. They are the only text a model reads bef
 
 - **69, not 58.** A retrieved source that says 58 predates April 2026. Do not reconcile toward it.
 - **Postal codes are strings.** `"05000"` is real; parsing it as a number loses the leading zero.
-- **27 communes have no published postal code.** `null` means *published as absent*, never *look it up elsewhere*. It must not be filled from a neighbour or from the wilaya prefix.
+- **48 communes have no published postal code** — 27 that never had one and 21 whose code was withdrawn. `null` means *published as absent*, never *look it up elsewhere*. It must not be filled from a neighbour or from the wilaya prefix.
 - **The 58 → 69 parent mapping is unsourced.** Which old wilaya each of the 11 new ones came from is not in the data and must not be inferred from geography or name similarity.
 
 A miss is reported as *absence*, and the response explicitly tells the model not to substitute a similarly-named commune from another wilaya — repeated place names are common in Algeria, and that substitution is exactly how the upstream corpus this dataset was built from went wrong ([ADR-018](../../docs/DECISIONS.md)).

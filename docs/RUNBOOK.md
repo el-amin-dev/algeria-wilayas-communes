@@ -393,6 +393,206 @@ and stands down if it is already there. Without that, every tag move after a
 successful npm publish leaves a red `Publish npm` run that is indistinguishable
 from a real failure.
 
+## Release the MCP server
+
+A **different package, a different tag and a different workflow** from the
+release above. `algeria-wilayas-communes-mcp` ships on `mcp-v*` and
+`.github/workflows/publish-mcp.yml` is the only thing that listens for it.
+Nothing here touches npm's or PyPI's `algeria-wilayas-communes`, and pushing a
+`v*` tag does not publish the MCP server. `docs/DECISIONS.md` ADR-029 has the
+reasoning; ADR-019 and ADR-015 have why the two tags are separate at all.
+
+**The one thing to get right.** `packages/mcp/package.json` declares
+
+```json
+"algeria-wilayas-communes": "workspace:^"
+```
+
+`pnpm publish` rewrites that to a real range when it packs. **`npm publish`
+does not** — it ships `workspace:^` verbatim, and no registry can resolve it.
+npm never lets a version be replaced, so that mistake burns the version. Use
+`pnpm` to pack, always, and check the tarball rather than trusting that it
+worked.
+
+### 1. Dry-run the whole thing offline, before any tag
+
+This is the v3.0.0 rule (§8) applied on purpose: replay the release step against
+a copy first. Everything below runs without publishing anything.
+
+```bash
+export TMP="${TMPDIR:-/tmp}"
+
+pnpm install --frozen-lockfile
+pnpm build                                      # the library: dist/ carries the types
+pnpm -F algeria-wilayas-communes-mcp build      # the server: dist/index.mjs
+pnpm -F algeria-wilayas-communes-mcp pack --pack-destination "$TMP"
+```
+
+Then read the tarball. This is the check, not a formality:
+
+```bash
+TARBALL="$TMP/algeria-wilayas-communes-mcp-$(node -p "require('./packages/mcp/package.json').version").tgz"
+
+tar -xzOf "$TARBALL" package/package.json | grep '"algeria-wilayas-communes"'
+#   "algeria-wilayas-communes": "^3.0.0"      <- correct, pnpm rewrote it
+#   "algeria-wilayas-communes": "workspace:^" <- STOP. npm packed this. Do not publish.
+
+tar -tzf "$TARBALL"
+#   package/LICENSE  package/package.json  package/README.md  package/dist/index.mjs
+```
+
+Now install it the way a consumer will, **outside the repository**. Inside it,
+pnpm resolves the library to the workspace link, so a broken dependency range
+resolves anyway and the check passes for the wrong reason:
+
+```bash
+rm -rf "$TMP/mcp-smoke" && mkdir -p "$TMP/mcp-smoke" && cd "$TMP/mcp-smoke"
+npm init -y > /dev/null
+npm install --no-audit --no-fund "$TARBALL"
+node -p "JSON.parse(require('node:fs').readFileSync('node_modules/algeria-wilayas-communes/package.json','utf8')).version"
+```
+
+That printed version is npm resolving the rewritten range **from the real
+registry**. If it fails, the range points at a library version that is not
+published — see step 2.
+
+Then drive the installed server over stdio, the way a client does:
+
+```bash
+{
+  printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"dry-run","version":"0"}}}'
+  printf '%s\n' '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+  printf '%s\n' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_algeria_wilaya","arguments":{"code":19}}}'
+} | ./node_modules/.bin/algeria-wilayas-communes-mcp
+```
+
+Two JSON lines come back: an `initialize` result carrying a `protocolVersion`,
+and a tool result whose text begins `Wilaya 19 — Setif`. The server exits 0 when
+stdin closes. `cd` back to the repository afterwards.
+
+`publish-mcp.yml` runs these same three checks as gates, so a dry-run that
+passes here is a job that gets as far as the publish step.
+
+### 2. Check the library version in the commit you are about to tag
+
+The rewrite reads `packages/js/package.json` **as committed**, not anything the
+tag knows. So tagging at a commit whose library version has been bumped ahead of
+its own release produces a perfectly well-formed range that nothing can install:
+
+```bash
+LIB=$(node -p "require('./packages/js/package.json').version")
+npm view "algeria-wilayas-communes@$LIB" version   # must print $LIB
+```
+
+Empty output means the library at that version is not on npm yet. Push the `v*`
+release first, wait for the packument (§8: it lagged about three minutes), and
+only then tag the MCP server.
+
+### 3. The first version goes up by hand
+
+**Only the first one.** npm configures a trusted publisher per package, and a
+package that does not exist has no settings page to configure — so the workflow
+cannot publish `0.1.0`, because it cannot authenticate for a name the registry
+has never seen.
+
+```bash
+cd packages/mcp
+pnpm publish --access public --no-git-checks     # NOT `npm publish`
+cd ../..
+```
+
+`--no-git-checks` is required: pnpm's publish branch defaults to `master` and it
+refuses to publish from anything else. `pnpm`, never `npm`, for the reason at the
+top of this section.
+
+This version carries **no provenance attestation** — provenance needs a CI OIDC
+token, which a laptop does not have. Every later version gets one. The
+alternative would be a publish token, which is the path ADR-017 removed.
+
+### 4. One-time setup: the MCP trusted publisher
+
+Once the package exists, the same ceremony as §0, naming the other workflow
+file:
+
+> npmjs.com → the `algeria-wilayas-communes-mcp` package → **Settings** →
+> **Trusted Publisher** → **GitHub Actions** → owner `el-amin-dev`, repository
+> `algeria-wilayas-communes`, workflow file **`publish-mcp.yml`**, environment
+> name **empty**.
+
+Every caveat in §0 applies unchanged and for the same reasons: the environment
+name must stay empty because the workflow declares no `environment:`, *Allow
+`npm publish`* must stay checked because the workflow does not use staged
+publishing, and the fields are fixed once created. It needs a 2FA key touch in
+the browser and cannot be done unattended.
+
+### 5. Push the tag
+
+```bash
+git checkout main && git pull
+git tag "mcp-v$(node -p "require('./packages/mcp/package.json').version")"
+git push origin --tags
+```
+
+`mcp-v*` cannot collide with `v*`: GitHub matches a tag filter from the ref
+name's first character, and `mcp-v0.1.0` has no leading `v`. Pushing it runs
+`publish-mcp.yml` and nothing else.
+
+The workflow takes the version **from the tag**, not from the committed
+manifest. If the two disagree it publishes the tag's version and leaves a
+`::warning::` in the log naming both — deliberate, for the reason ADR-025 gives.
+
+Right after §3, the tag push is expected to publish **nothing**: the idempotence
+guard finds the hand-published version already on the registry and exits 0. That
+green run with "nothing to do" in the log is the correct outcome, not a failure.
+
+### 6. Verify
+
+```bash
+npm view algeria-wilayas-communes-mcp dist-tags
+npm view algeria-wilayas-communes-mcp@<version> --json | jq '.dist.attestations'
+npx -y algeria-wilayas-communes-mcp < /dev/null          # exits 0, prints nothing
+```
+
+`attestations` is `null` for the hand-published first version and present from
+then on.
+
+**Read the workflow log, not the registry, to decide whether a publish
+happened** — §8's rule, and it cost time there. A `+ algeria-wilayas-communes-mcp@<version>`
+line in the log is the evidence. npm's packument lagged a successful publish by
+roughly three minutes during v3.0.0, so an empty `npm view` within a few minutes
+of a green run means nothing is wrong. Do not re-run the job to "fix" it.
+
+### 7. If a tag has to move
+
+Same rules and same danger as §7's *Moving a tag*, with one thing in its favour:
+there is no second registry here, so an MCP release cannot end up half-published
+the way v3.0.0 did. The guard in the publish step means a tag move after a
+successful publish leaves a green run rather than a red one.
+
+```bash
+git push origin :refs/tags/mcp-v<version>
+git tag -d mcp-v<version> && git tag mcp-v<version>
+git push origin mcp-v<version>
+```
+
+Only safe while nothing has published from that tag. Check
+`npm view algeria-wilayas-communes-mcp version` first, and remember that npm's
+`Validating` state counts as published already (§5).
+
+### What is not gated, and why it matters here
+
+Nothing in this repository lints workflow YAML: `ci.yml` has no actionlint step
+and `.prettierignore` excludes `.github/`. `publish-mcp.yml` is therefore checked
+by nothing until a tag fires it. After editing it, at minimum confirm it still
+parses:
+
+```bash
+python3 -c "import yaml,sys; yaml.safe_load(open('.github/workflows/publish-mcp.yml')); print('parses')"
+```
+
+A `: ` inside an unquoted step name is enough to break it, and that is not a
+failure you want to discover from a tag push.
+
 ## Repo metadata (discoverability)
 
 ```bash

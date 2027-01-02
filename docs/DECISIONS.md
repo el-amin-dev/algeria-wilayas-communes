@@ -1865,6 +1865,149 @@ The 3.9 floor was checked against a **real 3.9.25 interpreter** (`uv run --pytho
 
 ---
 
+## ADR-029 — The MCP server releases on `mcp-v*`, and the tarball is packed once and shipped verbatim
+
+**Status:** accepted (unreleased) — takes the decision ADR-019 named and deliberately deferred.
+
+ADR-019 accepted that `packages/mcp` is its own package with no automated publish, said `mcp-v*`
+was "the obvious shape", and left the choice to its own decision. This is it.
+
+### The tag is `mcp-v*`, and inheriting it is not the reason
+
+The trigger is `push.tags: ["mcp-v*"]` in `.github/workflows/publish-mcp.yml`. What makes it right
+rather than merely suggested is that it is the only shape that cannot collide with `v*` **by the
+matcher's own rules** rather than by anyone remembering. GitHub matches a tag filter against the ref
+name from its first character, so `v*` requires a leading `v` and `mcp-v0.1.0` does not have one.
+No filter has to be edited in `publish-npm.yml` or `publish-pypi.yml` for that to hold — and
+ADR-015 records that editing the `on.push.tags` filter in those two files is exactly the silent
+breakage it exists to prevent. A prefix that is disjoint by construction keeps this workflow out of
+their blast radius permanently.
+
+Why the server stays off `v*` at all is settled, not reopened: ADR-019 rejected the coupling and
+ADR-015 says what it would cost. Nothing here weakens either. One thing worth making explicit,
+because it is the strongest form of the argument and neither ADR states it in these terms: the
+two `v*` workflows publish the same `data/` from the same commit, so the lockstep guarantee needs
+**no checking** — that is its whole value. The MCP server carries no `data/` at all. It depends on
+the library and reads whatever version resolves, so a shared version number would assert something
+about it that is not even well-formed.
+
+**Rejected shapes, each for a reason rather than taste:**
+
+- **`mcp/v*`** — a slash makes `refs/tags/mcp/v0.1.0`, which blocks a tag ever named `mcp` (git
+  refuses a ref that is a prefix directory of another), and reads like a branch everywhere a tag is
+  printed. No benefit against `mcp-v*`.
+- **`algeria-wilayas-communes-mcp-v*`** — unambiguous and unusable. The repository holds one MCP
+  server; the prefix buys nothing and a 35-character tag is mistyped.
+- **`changeset tag`'s shape, `algeria-wilayas-communes-mcp@0.1.0`.** `.changeset/config.json` has
+  an empty `ignore`, so changesets **does** see `packages/mcp` and `pnpm release:tag` would emit a
+  tag of that shape. No workflow listens for it, so running that script publishes nothing and looks
+  like it should have. Recorded here rather than fixed: the runbook has always tagged by hand
+  (`git tag "v$(...)"`), and `release:tag` is unused for the library too.
+
+### The `workspace:^` trap, and the evidence
+
+`packages/mcp/package.json` declares `"algeria-wilayas-communes": "workspace:^"`. That is not a
+version any registry can resolve. Measured, not assumed, against this tree:
+
+| command | what lands in the tarball's `package.json` |
+|---|---|
+| `pnpm pack` (pnpm 11.21.0) | `"algeria-wilayas-communes": "^3.0.0"` |
+| `npm pack` (npm 11.15.0) | `"algeria-wilayas-communes": "workspace:^"`, verbatim |
+
+pnpm reads the range from the **local `packages/js/package.json`**, whose committed version is
+`3.0.0`. npm rewrites nothing and would ship an uninstallable package, at a version npm never lets
+you replace.
+
+Both halves were verified by packing and reading the tarball, and the pnpm-packed tarball was then
+installed into a clean project outside the workspace, where npm resolved `^3.0.0` from the real
+registry and the installed `bin` answered a JSON-RPC `initialize` and a `get_algeria_wilaya` call
+for wilaya 19. Only an install from **outside** the repository proves anything: inside it, pnpm
+resolves the library to the workspace link, so the defect resolves too and the check passes for the
+wrong reason.
+
+**The fix is structural, not a choice of command.** The workflow packs with `pnpm pack`, asserts the
+tarball, and then runs `npm publish "$TARBALL"` — publishing the packed bytes rather than the
+directory. `npm publish <tarball>` never re-reads `packages/mcp/package.json`, so no flag, tool
+upgrade or later edit can reintroduce the unrewritten spec between the assertion and the upload.
+Picking the right command is the part that rots; packing once and shipping those exact bytes does
+not. This is the v3.0.0 rule — replay a release step against a copy before trusting it — applied
+deliberately, because this is the same shape as the defect that broke that release: a publish step
+behaving differently from the way it had been exercised locally.
+
+The assertion was checked in **both** directions. It passes the pnpm tarball and fails the npm one
+with a named cause rather than a stack trace. A gate verified only on the input it accepts is the
+`pack:check` defect of the v2.0.0 release over again.
+
+### Versioning, idempotence, provenance
+
+**Patched from the tag**, `${GITHUB_REF_NAME#mcp-v}`, exactly as `publish-npm.yml` and
+`publish-pypi.yml` do, and for a reason beyond consistency: the trigger hands the job nothing else,
+and the idempotence guard, the tarball assertions and the publish all have to be naming the same
+version or the guard protects a different version than the one shipped. `packages/mcp/package.json`
+commits `0.1.0`, so the two **can** disagree. When they do, the tag wins and the run log carries a
+`::warning::` naming both numbers. Not a failure: failing would forbid the pattern ADR-025
+deliberately blessed for `packages/python`, whose committed version sits behind on purpose because
+the tag is what publishes. Silence was the other option and it is worse — the committed manifest is
+what a contributor reads.
+
+**Idempotent**, for `publish-npm.yml`'s reason and one of its own. The inherited reason: moving a
+tag must stay a safe recovery move, and without the guard a tag move after a successful publish
+leaves a red run indistinguishable from a real failure. The new one: **the first version cannot be
+published by this workflow at all.** npm configures a trusted publisher per package, and a package
+that does not exist has no settings page, so `algeria-wilayas-communes-mcp@0.1.0` goes up by hand.
+Pushing `mcp-v0.1.0` afterwards then has to be a clean green run that publishes nothing, and the
+guard is what makes it one. (That ordering constraint is read from how npm's trusted publishing is
+documented to work, not from having configured it — confirm it on npmjs.com before the first tag.)
+
+**Provenance** is `--provenance` plus `id-token: write`, with no `NODE_AUTH_TOKEN`, identical to
+`publish-npm.yml` and resting on the same history (ADR-017). It is `npm publish` and not
+`pnpm publish` for a measured reason: pnpm 11.21.0's `publish --help` lists no `--provenance`, and
+passing it drew no complaint. A flag that is accepted and possibly ignored is the worst outcome for
+an attestation — it fails silently, and only a missing badge shows it. **The cost, stated: the
+hand-published first version carries no attestation**, because provenance needs a CI OIDC token.
+Every version from `mcp-v0.2.0` on does. Buying the attestation for `0.1.0` would mean a publish
+token, which is the path ADR-017 removed.
+
+### What the job builds, and what it deliberately does not gate
+
+`pnpm -F algeria-wilayas-communes-mcp build` emits one file, `packages/mcp/dist/index.mjs`, an
+executable ESM bundle with a `#!/usr/bin/env node` shebang; the SDK, zod and the library stay
+external. `pnpm pack` would rebuild it anyway through the package's own `prepack`, so the explicit
+build step is not there for the artifact — it is there because `tests/mcp.test.ts` is
+`describe.skipIf(!HAS_SERVER)` against `dist/`, and without it the whole MCP suite skips while the
+gate goes green having asserted nothing about the thing being published. `pnpm build` (the library)
+comes first for a third reason again: `packages/mcp/src/index.ts` imports the library, whose types
+reach it only through `packages/js` `exports` → `./dist/index.d.ts`, which is gitignored.
+
+The gate runs `typecheck`, `lint`, `format:check` and the full `test`. It does **not** run
+`pnpm size`, `pnpm lint:publish` or `pnpm pack:check`: all three gate `packages/js`'s published
+tarball, which this workflow does not publish, and wiring them in would let a `packages/js`
+regression fail an MCP release — a coupling on the tag that ADR-019 spent its argument refusing.
+`pnpm test` runs in full rather than filtered to the MCP suite, because the server's answers are the
+library's answers.
+
+### What a maintainer must do by hand
+
+Four things, and the first two cannot be automated at all. Publish `0.1.0` by hand with
+**`pnpm publish`** — `npm publish` from the package directory is the trap. Configure the trusted
+publisher on npmjs.com naming `publish-mcp.yml`, which needs a 2FA key touch in a browser. Push the
+`mcp-v*` tag. And check, before tagging, that the `packages/js` version in that commit is actually
+on npm: the rewrite reads the committed library version, so tagging at a commit whose
+`packages/js/package.json` has been bumped ahead of its release produces a well-formed range that
+nothing can install. The workflow's install-and-run step catches that last one — the full sequence
+is in `docs/RUNBOOK.md`, "Release the MCP server".
+
+### Costs, named
+
+A fourth release ceremony with its own tag, and a second trusted-publisher connection to create and
+remember. One version on the registry without provenance. And nothing in this repository lints
+workflow YAML — there is no actionlint step in `ci.yml` and `.prettierignore` excludes `.github/` —
+so the only pre-tag check on this file is that it parses and that its shell steps were replayed
+offline. That replay is what `docs/RUNBOOK.md` now documents, because the alternative is finding out
+at a tag push.
+
+---
+
 ## Recorded, deliberately not fixed
 
 - **The postal-prefix divergence figure is stale in two places, and its breakdown has to be

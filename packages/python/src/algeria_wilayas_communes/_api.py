@@ -163,10 +163,14 @@ def get_wilaya(code: WilayaLike, *, as_of: str = "69") -> Wilaya | None:
 
     Args:
         code: ``19`` or ``"19"``. Both work; a padded ``"019"`` does not.
-        as_of: ``"69"`` (default) or ``"58"``. On the 58 map
-            ``get_wilaya(59, as_of="58")`` is ``None`` - wilaya 59 did not exist
-            - and a mère comes back with its aggregated daira and commune
-            counts.
+        as_of: ``"69"`` (default) or ``"58"``. **``as_of="58"`` currently
+            raises** :class:`ReformMappingUnavailableError`: per ADR-005 the
+            58 -> 69 parent mapping ships unfilled, so the 58 map cannot be
+            built and the call refuses rather than guessing. Once the mapping
+            is sourced, ``get_wilaya(59, as_of="58")`` will be ``None`` - wilaya
+            59 did not exist - and a mère will come back with its aggregated
+            daira and commune counts. Until then that is the shape of the
+            answer, not the answer.
 
     Returns:
         The wilaya, or ``None`` if the code is out of range or not a number.

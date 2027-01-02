@@ -40,7 +40,7 @@ Every record carries `nom_ar`, `nom_fr`, `nom_en`. Since Algerian place names us
 
 The CSV and SQL mirrors are deliberately **not** in the npm package — they serve jq users, analysts and anyone seeding a database, over the repo and jsDelivr. The SQL schema types every code column as `TEXT`, because `05000` is a real postal code and loses its leading zero as an integer.
 
-Machine-readable summary of the dataset, the API surface and the reform facts: **[llms.txt](llms.txt)**. Standard dataset descriptors for tooling and crawlers: **[datapackage.json](datapackage.json)** (Frictionless Data) · **[dataset.jsonld](dataset.jsonld)** (schema.org/Dataset).
+Machine-readable summary of the dataset, the API surface and the reform facts: **[llms.txt](llms.txt)**, with the complete exported surface of both packages in **[llms-full.txt](llms-full.txt)** and the rules an assistant or coding agent needs in **[AGENTS.md](AGENTS.md)**. Standard dataset descriptors for tooling and crawlers: **[datapackage.json](datapackage.json)** (Frictionless Data) · **[dataset.jsonld](dataset.jsonld)** (schema.org/Dataset).
 
 ---
 

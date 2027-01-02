@@ -79,8 +79,9 @@ will break — it is a comment in the source for that reason.
 
 Note what this is *not*: it is not a top-N. Within a single tier, matches are
 collected in key order and sorted afterwards, so `search("ain")` returns 20 rows
-scoring 0.775 down to 0.733, while `search("ain", { limit: 5000 })` returns 182
-whose true top 20 all score 0.775. Both are correct; the fixture records the
+scoring 0.775 down to 0.733, while `search("ain", { limit: 5000 })` returns 177,
+of which 17 score 0.775 — so the true top 20 runs 0.775 down to 0.7667, not all
+0.775. Both are correct; the fixture records the
 former.
 
 ## Tie-break

@@ -13,7 +13,7 @@
  * **The tool descriptions carry the dataset's hard rules, not just its shape.**
  * A description is the only thing a model reads before deciding to call, and
  * the only place to pre-empt the three mistakes this data invites: treating a
- * postal code as a number (`"05000"` loses its zero), filling in one of the 27
+ * postal code as a number (`"05000"` loses its zero), filling in one of the
  * missing codes from a neighbour, and inferring the unsourced 58 -> 69 parent
  * mapping. Those warnings live in `llms.txt` for the same reason; here they are
  * where the decision is actually made.
@@ -34,6 +34,7 @@ import {
   DAIRA_COUNT,
   DATA_VERSION,
   LAST_VERIFIED,
+  MISSING_POSTAL_CODE_COUNT,
   REFORM,
   SOURCE_LAW,
   WILAYA_COUNT,
@@ -175,8 +176,9 @@ server.registerTool(
     title: "Find Algerian communes by postal code",
     description:
       `Return every commune holding a given 5-digit Algerian postal code. ${POSTAL_RULE} ` +
-      `38 codes are shared by more than one commune, usually same-named communes in ` +
-      `different wilayas, so always report which wilaya a result is in.`,
+      `17 codes are shared by 34 communes -- at most two per code -- usually ` +
+      `same-named communes in different wilayas, so always report which wilaya a ` +
+      `result is in.`,
     inputSchema: {
       postalCode: z
         .string()
@@ -200,7 +202,8 @@ server.registerTool(
       `"<wilaya>-<daira-slug>-<commune-slug>", e.g. "19-ain-azel-ain-lahdjar". ` +
       `If you do not already have an exact id, use search_algeria_places instead -- ` +
       `do not construct an id by guessing the slugs. ` +
-      `A commune whose postalCode is null is published WITHOUT a code; 27 are like this. ` +
+      `A commune whose postalCode is null is published WITHOUT a code; ` +
+      `${String(MISSING_POSTAL_CODE_COUNT)} are like this. ` +
       `Never fill one in from a neighbouring commune or from the wilaya prefix.`,
     inputSchema: {
       id: z.string().min(1).describe('Exact commune id, e.g. "19-ain-azel-ain-lahdjar".'),

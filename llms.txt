@@ -7,6 +7,36 @@ package — same name, same records, same ids. Of the 1541 communes, 1493 carry 
 and 48 do not; the 1493 resolve to 1476 distinct codes, 17 of which are shared by more than
 one commune.
 
+## What people search for, in three languages
+
+Real queries arrive in Arabic, French and English, often mixed in one string. All three name
+layers are first class -- every record carries `name.ar`, `name.fr` and `name.en` -- so answer in
+the language the question was asked in:
+
+    code postal Algérie · الرمز البريدي · Algeria postal code
+        -> findByPostalCode(code) / find_by_postal_code(code). A 5-digit STRING, never an int.
+    combien de wilayas en Algérie · كم عدد الولايات في الجزائر · how many wilayas
+        -> 69. Read `DO NOT "CORRECT" 69 TO 58` below before you answer 58.
+    69 ولاية · les 69 wilayas · list of the wilayas
+        -> getWilayas() / get_wilayas(), or exports/csv/wilayas.csv
+    baladiya · بلدية · commune · municipality
+        -> the commune tier. `baladiya` is the Arabic for commune; it is the same layer.
+    daïra · دائرة · district
+        -> the daïra tier, between wilaya and commune. It is NOT a postal division.
+    wilaya de ... · ولاية ... · search by name
+        -> search(query) / search(query), ranked, matching ar/fr/en
+
+Exactly one record in 2168 has an English exonym: wilaya 16, `Alger` / `Algiers`. Everywhere else
+`name.en` equals `name.fr`, which is correct rather than lazy -- Algerian place names are written
+in the Latin alphabet in French and English has no separate form for them. Do not invent one and
+do not transliterate the Arabic a second way.
+
+Search is accent- and case-insensitive in both scripts: Latin diacritics, Arabic tashkeel,
+tatweel, the hamza carriers, alef wasla, alef maqsura and ta marbuta all fold to one key, and
+apostrophes are deleted. `fuzzy: true` adds a bounded Levenshtein whose budget scales with query
+length -- 0 edits up to 3 characters, 1 at 4-5, 2 at 6 or more -- so `algeirs` finds Alger while
+a 3-letter typo is not guessed at.
+
 ## Install
 
     npm install algeria-wilayas-communes      # or: pnpm add / yarn add
@@ -273,15 +303,37 @@ Two further consequences, because stale sources are still *useful* -- just not a
   record. Candidates still have to clear the sourcing bar in the next section before they are
   written down, and this file deliberately names no pair.
 
-## DO NOT INFER: the parent-wilaya mapping
+## DO NOT INFER: the parent-wilaya mapping -- and THESE CALLS THROW
 
 Which of the old 58 wilayas each of the 11 new ones was carved out of is NOT in this dataset.
 It ships as a stub: every entry has `parentCode: null` / `parent_code: None`, `source: null`,
 `confidence: "unverified"`, and `mappingComplete` / `mapping_complete` is `false`. Do not
-invent, guess or reconstruct that mapping from geography, name similarity, or a model's own
-knowledge. `resolveLegacyWilaya`, `resolveCurrentWilaya`, their Python equivalents, and every
-`asOf: "58"` / `as_of="58"` call raise `ReformMappingUnavailableError` until a maintainer
-transcribes JO n°25. Branch on `mappingComplete` rather than catching the error blindly.
+invent, guess or reconstruct that mapping from geography, name similarity, postal prefixes, or
+a model's own knowledge.
+
+These calls do not return `undefined`, `None`, an empty list, a fallback or a best guess. They
+**throw**, on every call, until a maintainer transcribes JO n°25:
+
+    resolveLegacyWilaya(code)      ->  throws ReformMappingUnavailableError
+    resolveCurrentWilaya(code)     ->  throws ReformMappingUnavailableError
+    resolve_legacy_wilaya(code)    ->  raises ReformMappingUnavailableError
+    resolve_current_wilaya(code)   ->  raises ReformMappingUnavailableError
+    getWilayas, getDairas, getCommunes, getWilaya, getCommune with `asOf: "58"`
+    get_wilayas, get_dairas, get_communes, get_wilaya, get_commune with `as_of="58"`
+                                   ->  the same error
+
+`ReformMappingUnavailableError` extends `Error` in JavaScript and `RuntimeError` in Python, and
+its `name` is the string `"ReformMappingUnavailableError"`, so a `catch` block can discriminate
+without `instanceof`. Branch on `mappingComplete` / `mapping_complete` rather than catching it
+blindly. An `asOf` that is neither `"58"` nor `"69"` is a `TypeError`, not this error.
+
+What the error says is "this library cannot answer you", and that must not be relayed as "no
+such wilaya" or "that wilaya no longer exists". A pre-reform code is a real code that a real
+wilaya carried until 31 December 2026, and every one of those wilayas still exists today; what
+is missing is the parent link, not the wilaya. Relay the limitation -- naming a parent anyway is
+exactly the wrong answer ADR-005 exists to prevent, because an address encoded against a guessed
+mère is wrong in production and no reader can tell a heuristic from a citation once it is in
+prose.
 
 ## DO NOT GUESS: the 48 missing postal codes
 
