@@ -99,6 +99,31 @@ class TestFormatName:
         assert create_dataset(lang=None).format_name(w) == "Setif"  # type: ignore[arg-type]
         assert create_dataset(lang="ar", fallback=None).format_name(w) == "سطيف"  # type: ignore[arg-type]
 
+    def test_an_unusable_lang_misses_rather_than_resolving_to_french(self) -> None:
+        # The assertion above -- `format_name(w, lang=5) == "Setif"` -- passes
+        # for two different reasons, and only one of them matches JavaScript:
+        # a miss that the default `fallback="fr"` then catches, or a `lang`
+        # coerced straight to "fr". This side did the second, so the divergence
+        # was invisible until `fallback` was something other than French.
+        #
+        # JavaScript writes `name[opts?.lang ?? "fr"]`: nullish becomes French,
+        # `5` indexes with 5 and misses. Pin the distinguishing case.
+        w = get_wilaya(SETIF)
+        assert format_name(w, lang=5, fallback="ar") == "سطيف"  # type: ignore[arg-type]
+        assert format_name(w, lang=None, fallback="ar") == "Setif"  # type: ignore[arg-type]
+        # And the control, so this cannot pass by `fallback` being ignored too.
+        assert format_name(w, lang="en", fallback="ar") == "Setif"
+
+    def test_a_callable_name_raises_as_it_does_in_javascript(self) -> None:
+        # `typeof name !== "object"` is true of a function, so `formatName`
+        # raises on one. Returning "" here was the silent blank label the raise
+        # exists to prevent, reached by the one shape the guard did not name.
+        class HasCallableName:
+            name = staticmethod(lambda: 1)
+
+        with pytest.raises(TypeError, match="expected a record carrying a `name`"):
+            format_name(HasCallableName())
+
     def test_a_mapping_name_is_read_by_key(self) -> None:
         # The shape a row out of a consumer's own database arrives in, and the
         # population the two-step fallback is documented for. JavaScript reads
@@ -207,6 +232,24 @@ class TestTheViewIsTheModuleApi:
         second = create_dataset(lang="fr", threshold=0.9)
         assert first.get_communes() is second.get_communes()
         assert first.get_communes() is get_communes()
+
+    def test_it_snapshots_the_mapping_it_was_handed(self) -> None:
+        # The half this test used to be missing. Its JS twin mutates BOTH
+        # `include` and `searchWeights`; this side mutated only `include`, and
+        # the old name -- "sequences" -- was exactly the blind spot, because a
+        # mapping is not a sequence. `search_weights` was stored by reference
+        # while `include` was copied, so a frozen view could be re-ranked after
+        # the fact by writing to the caller's own dict.
+        weights = {"wilaya": 0.5}
+        dz = create_dataset(search_weights=weights)
+        before = dz.search("setif")[0].kind
+
+        weights["wilaya"] = 1.0
+
+        assert dz.search("setif")[0].kind == before
+        assert before == "daira"
+        # The control: a view built from the mutated mapping does see the change.
+        assert create_dataset(search_weights=weights).search("setif")[0].kind == "wilaya"
 
     def test_it_snapshots_the_sequences_it_was_handed(self) -> None:
         # The twin of `copies the option objects it was handed` in

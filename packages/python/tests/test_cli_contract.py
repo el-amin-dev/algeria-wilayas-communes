@@ -115,6 +115,57 @@ def test_help_exits_zero_and_no_command_exits_two_from_the_same_text() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Human-readable output, byte for byte
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("case", CLI["text"], ids=_ids(CLI["text"]))
+def test_human_readable_output_is_byte_identical(case: dict[str, Any]) -> None:
+    """The half of ``cli.md``'s promise that nothing used to check.
+
+    ``json`` covers ``--json`` and ``errors`` covers stderr, so the rendering
+    path itself -- the column widths over all 69 rows, the em dash, the
+    null-postal placeholder, the ``no match`` line -- had no cross-language pin
+    at all. It was verified by hand and then left to drift.
+    """
+    exit_code, stdout, _ = _invoke(case["argv"])
+    assert exit_code == case["exitCode"]
+    pinned = case["stdout"]
+    assert len(stdout.encode("utf-8")) == pinned["bytes"]
+    assert _sha256(stdout) == pinned["sha256"]
+    if "text" in pinned:
+        assert stdout == pinned["text"]
+
+
+def test_text_cases_straddle_the_inline_limit_and_hold_no_json() -> None:
+    """The control for the loop above.
+
+    A ``--json`` case in this block would satisfy every assertion there while
+    proving nothing about human rendering, and a fixture that inlined none of
+    the cases would leave them pinned by digest alone -- still green, no longer
+    readable when one breaks.
+    """
+    assert any("text" not in case["stdout"] for case in CLI["text"])
+    assert any("text" in case["stdout"] for case in CLI["text"])
+    for case in CLI["text"]:
+        assert "--json" not in case["argv"]
+
+
+def test_the_null_postal_row_renders_no_language_placeholder() -> None:
+    """``None`` is the Python tell, ``undefined`` the JavaScript one.
+
+    A commune with no postal code is the one record shape where each language's
+    own empty value can leak into a rendered table and look deliberate.
+    """
+    holes = [case for case in CLI["text"] if case["argv"][0] == "commune"]
+    assert len(holes) == 1
+    rendered = holes[0]["stdout"].get("text")
+    assert rendered is not None
+    assert "None" not in rendered
+    assert "undefined" not in rendered
+
+
+# ---------------------------------------------------------------------------
 # --json, byte for byte
 # ---------------------------------------------------------------------------
 

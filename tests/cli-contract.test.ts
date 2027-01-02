@@ -46,6 +46,7 @@ type CliFixture = {
   inlineTextLimitBytes: number;
   usage: { argv: string[]; exitCode: number }[];
   json: { argv: string[]; exitCode: number; stdout: StdoutPin }[];
+  text: { argv: string[]; exitCode: number; stdout: StdoutPin }[];
   errors: { argv: string[]; exitCode: number; stderr: string }[];
 };
 
@@ -124,6 +125,44 @@ describe("shared/fixtures/cli.json: the usage text", () => {
   });
 });
 
+describe("shared/fixtures/cli.json: human-readable output is byte-identical", () => {
+  // `shared/contract/cli.md` promised this and nothing checked it. The `json`
+  // block below covers `--json` and `errors` covers stderr, so the entire
+  // rendering path -- column sizing over 69 rows, the null-postal placeholder,
+  // the `no match` line -- could drift in either language silently.
+  it.each(FIXTURE.text)("$argv", ({ argv, exitCode, stdout }) => {
+    const actual = invoke(argv);
+    expect(actual.exitCode).toBe(exitCode);
+    expect(Buffer.byteLength(actual.stdout, "utf8")).toBe(stdout.bytes);
+    expect(sha256(actual.stdout)).toBe(stdout.sha256);
+    if (stdout.text !== undefined) expect(actual.stdout).toBe(stdout.text);
+  });
+
+  it("covers a case too large to inline and one small enough", () => {
+    // The same threshold guard the `--json` block carries. `wilayas` is the
+    // over-limit one; without a case on each side of the line this block could
+    // stop exercising the digest path, or the readable path, and still pass.
+    expect(FIXTURE.text.some((one) => one.stdout.text === undefined)).toBe(true);
+    expect(FIXTURE.text.some((one) => one.stdout.text !== undefined)).toBe(true);
+    // And that none of it is JSON: a `--json` case slipped in here would pass
+    // every assertion above while testing nothing about human rendering.
+    for (const one of FIXTURE.text) {
+      expect(one.argv).not.toContain("--json");
+    }
+  });
+
+  it("renders the null-postal placeholder rather than omitting the row", () => {
+    // The one record shape where a human rendering can silently lose data: a
+    // commune with no postal code. Pinned by name so the case cannot be dropped
+    // from the fixture without this failing.
+    const holes = FIXTURE.text.filter((one) => one.argv[0] === "commune");
+    expect(holes).toHaveLength(1);
+    expect(holes[0]?.stdout.text).toBeDefined();
+    expect(holes[0]?.stdout.text).not.toContain("undefined");
+    expect(holes[0]?.stdout.text).not.toContain("None");
+  });
+});
+
 describe("shared/fixtures/cli.json: --json is byte-identical", () => {
   it.each(FIXTURE.json)("$argv", ({ argv, exitCode, stdout }) => {
     const actual = invoke(argv);
@@ -184,9 +223,25 @@ describe("shared/fixtures/cli.json: --json is byte-identical", () => {
     // The distinction a Python dataclass cannot express on its own, so it is
     // the single likeliest place for the two serializations to diverge while
     // both still look correct.
-    const textOf = (code: string) =>
-      FIXTURE.json.find((one) => one.argv.join(" ") === `wilaya ${code} --json`)?.stdout.text ?? "";
+    // `?? ""` would make the negative assertion below pass vacuously: on a
+    // missing case, or on one whose output ever crosses `inlineTextLimitBytes`
+    // and so carries no `text`, `""` contains nothing and the test still goes
+    // green while pinning nothing at all. Throw instead of defaulting.
+    const textOf = (code: string) => {
+      const one = FIXTURE.json.find((c) => c.argv.join(" ") === `wilaya ${code} --json`);
+      if (one?.stdout.text === undefined) {
+        throw new Error(
+          `shared/fixtures/cli.json has no inline text for \`wilaya ${code} --json\`, so this ` +
+            "test would assert nothing. Regenerate the fixture, or raise " +
+            "`inlineTextLimitBytes` if the output outgrew it.",
+        );
+      }
+      return one.stdout.text;
+    };
+    // The positive half of each, so neither can pass on a wrong-wilaya payload.
+    expect(textOf("1")).toContain('"code": 1');
     expect(textOf("1")).not.toContain("parentWilaya");
+    expect(textOf("69")).toContain('"code": 69');
     expect(textOf("69")).toContain('"parentWilaya": null');
   });
 });

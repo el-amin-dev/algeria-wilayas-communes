@@ -223,7 +223,7 @@ const sources = sourceFiles();
  */
 const datasetSource = sources.find(([path]) => path === DATASET_MODULE)?.[1] ?? "";
 const exportedFunctions = datasetSource
-  .split(/^export function /mu)
+  .split(/^export (?:async )?(?:function|const|let|var|class) /mu)
   .slice(1)
   .map((body) => [/^(\w+)/u.exec(body)?.[1] ?? "?", body]);
 
@@ -231,6 +231,32 @@ if (exportedFunctions.length === 0) {
   throw new Error(
     `packages/js/src/${DATASET_MODULE} exports no functions, so there is nothing for the ` +
       "tree-shaking proof to look for. Did the module move?",
+  );
+}
+
+/*
+ * The splitter above understands a fixed set of export forms. An export written
+ * in any other form -- `export default function`, `export { x } from "./y"`, or
+ * anything later versions of the language allow -- would produce no match and so
+ * would never be asked for a sentinel, leaving the loop below reporting
+ * "2 sentinels OK" while the new export shipped unproven. That is the same
+ * failure as an emptied sentinel list, one level up: a check that silently
+ * narrows its own scope.
+ *
+ * So count the value exports independently and require the two to agree. A form
+ * the splitter cannot parse fails here, naming itself, instead of passing.
+ * `export type` and `export interface` are excluded because they ship no bytes.
+ */
+const valueExportLines = datasetSource
+  .split("\n")
+  .filter((line) => /^export /u.test(line) && !/^export (?:type|interface)[ {]/u.test(line));
+
+if (valueExportLines.length !== exportedFunctions.length) {
+  throw new Error(
+    `packages/js/src/${DATASET_MODULE} has ${valueExportLines.length} value exports but the ` +
+      `sentinel check could only parse ${exportedFunctions.length} of them, so at least one ` +
+      "would never be required to carry a sentinel. Teach the splitter this export form " +
+      `before shipping it. The lines are:\n  ${valueExportLines.join("\n  ")}`,
   );
 }
 

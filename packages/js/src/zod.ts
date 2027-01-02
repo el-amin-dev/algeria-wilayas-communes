@@ -95,7 +95,7 @@ export const wilayaCodeSchema = z.union(
  * - **It does not check the code exists in the dataset.** Shape validation and
  *   membership are different questions; use `findByPostalCode` for the second.
  * - **It does not accept `null`.** Nullability is applied at the record level
- *   ({@link communeSchema}), because that is where the 30 holes live — a *form*
+ *   ({@link communeSchema}), because that is where the 48 holes live — a *form*
  *   asking a user for their postal code should require one.
  *
  * @example
@@ -126,10 +126,10 @@ const nameSchema = z.object({ ar: z.string(), fr: z.string(), en: z.string() });
 /**
  * A {@link Commune} record, field for field.
  *
- * **`.nullable()` on `postalCode` is load-bearing.** 27 of the 1541 communes
+ * **`.nullable()` on `postalCode` is load-bearing.** 48 of the 1541 communes
  * have no postal code in the reference data; without it,
  * `getCommunes().every((c) => communeSchema.safeParse(c).success)` fails on
- * exactly those 27. `tests/zod.test.ts` parses all 1541 to pin it.
+ * exactly those 48. `tests/zod.test.ts` parses all 1541 to pin it.
  *
  * @example
  * ```ts

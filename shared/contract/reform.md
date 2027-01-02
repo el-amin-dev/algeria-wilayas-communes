@@ -82,7 +82,11 @@ exactly as the three rows above.
 `ReformMappingUnavailableError`; it does **not** return `undefined` because 70 is not a wilaya. A
 port that validates the code first and the option second turns "this library cannot answer you"
 into "no such wilaya", which is the one wrong answer this ADR exists to prevent. Python raises in
-the same order, and `python -m algeria_wilayas_communes` inherits it.
+the same order.
+
+Neither CLI takes an `--as-of` flag, so neither exhibits this ordering: `reform` only *reports*
+that the resolvers raise. A port that adds one inherits the rule above, not a precedent from
+the CLI, and `shared/fixtures/cli.json` pins nothing about it.
 
 Throwing rather than returning a silent empty answer is the point: a `null` the
 caller cannot explain is worse than the missing data itself. The error message

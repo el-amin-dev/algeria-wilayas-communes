@@ -1717,6 +1717,96 @@ reason — it fails at the line that built the view and names the option, instea
 The message now says that. A validation that argues for itself with the wrong failure mode is how a
 check survives past the point where it is still the right check.
 
+### The review gate found a fourth divergence, and it was the same mistake again
+
+The three divergences above were found by a review run against the working diff. A second review,
+run as the gate before the PR, found a **fourth** — and it is worth recording that it was the same
+shape as the first three, in the same option pair the first review had already flagged:
+
+> `create_dataset(search_weights=…)` stored the caller's mapping **by reference**, while `include`
+> beside it was copied with `tuple(include)`, and the JavaScript twin copied both.
+
+```python
+w = {"wilaya": 0.5}
+dz = create_dataset(search_weights=w)
+dz.search("setif")[0].kind   # 'daira'
+w["wilaya"] = 1.0
+dz.search("setif")[0].kind   # 'wilaya'  <- a frozen view, reconfigured
+```
+
+That made `packages/python/README.md`'s published sentence — *"`Dataset` is a frozen dataclass, so
+a view cannot be reconfigured after the fact"* — false. `.size-limit.js` attributes 0.07 kB of this
+wave's root growth to *"copying `include` and `searchWeights` on the way into a view instead of
+aliasing the caller's objects"*. **Only half of that fix crossed the language boundary**, and the
+half that did not was the one the byte note was written about.
+
+**Why the paired test did not catch it.** The JS twin mutates both `include` and `searchWeights`;
+the Python test mutated only `include`. Its name said why:
+`test_it_snapshots_the_sequences_it_was_handed` — *a mapping is not a sequence*. The test was
+asymmetric, and its name documented the asymmetry as though it were the scope.
+
+The lesson is narrower and more useful than "write paired tests": **a paired test whose two halves
+assert different things is worse than no pair**, because the pair is what is inspected, not the
+bodies. Two further divergences found by the same gate support it — `format_name` coerced *any*
+non-string `lang` to `"fr"` before the primary lookup, where JavaScript substitutes French for a
+nullish `lang` only and otherwise misses into `fallback`:
+
+```
+format_name(w, lang=5, fallback="ar")        ->  'Setif'   (was)   'سطيف'  (now)
+formatName(w, { lang: 5, fallback: "ar" })   ->  'سطيف'
+```
+
+This hid behind the default `fallback="fr"`, under which both languages return `'Setif'` for two
+different reasons. The existing assertion `format_name(w, lang=5) == "Setif"` passed throughout.
+And `format_name` returned `""` for a **callable** `name`, where `typeof name !== "object"` makes
+JavaScript raise — the silent blank label that raise exists to prevent, reached by the one shape
+the guard did not enumerate. A `fields` mapping was the fourth: iterable in Python, not in
+JavaScript, so `fields={"ar": 1}` silently searched the Arabic layer where the twin threw.
+
+Each is now pinned by a test on **both** sides, with the distinguishing case — a non-French
+`fallback` — rather than the case that passes either way.
+
+### Two claims the contract made that nothing checked
+
+The same gate found two documented promises with no gate behind them. Both were **true** when
+checked by hand, which is exactly what makes them worth recording: a published claim that holds
+for no enforced reason is a claim that stops holding at the next change.
+
+1. **`shared/contract/cli.md` said `wilaya 0x13` was in the fixture.** It was not
+   (`grep -c 0x13 shared/fixtures/cli.json` → 0). That is the one sentence in the document whose
+   audience is a port author deciding whether `int()` will do, and it pointed at a fixture that
+   would not catch them. The Python suite proved the behaviour Python-to-Python, so nothing pinned
+   the JavaScript side either. The case is now generated.
+2. **`cli.md` promised the two CLIs' *human-readable* output is identical** — "the column widths,
+   the em dash … and the `no match` line" — and the fixture held **zero** non-`--json` cases.
+   `json` is all `--json`, `errors` is all stderr, so the whole rendering path could drift in
+   either language without a test noticing. `shared/fixtures/cli.json` now carries a `text` block:
+   eight cases chosen for what they render (69-row column sizing, the null-postal placeholder, the
+   `no match` line, Arabic rendered to a width), asserted byte-for-byte by both suites, with a
+   control that one case exceeds the inline limit and one does not, and that no `--json` case can
+   slip in. Verified by perturbing the Python renderer (`daïras` → `daieras`) and watching
+   `wilaya 69` fail on both byte length and digest.
+
+A third, smaller one: `shared/contract/reform.md` claimed
+`python -m algeria_wilayas_communes` "inherits" the check-precedes-lookup ordering. Neither CLI
+takes an `--as-of` flag, so neither can exhibit it; `reform` only reports that the resolvers raise.
+The sentence asserted nothing and now says so.
+
+### The sentinel derivation narrowed its own scope
+
+`sentinels.mjs` derives one required sentinel per export in `dataset.ts`, so a new export with no
+marker fails instead of shipping unproven. It split on `/^export function /`, which meant
+`export const foo = () => {}`, `export async function`, `export class` and `export default`
+produced **no match and so were never asked for a sentinel** — the check would keep reporting
+"2 sentinels OK" while the new export leaked into the root bundle.
+
+This is the emptied-list defect one level up: not a check that asserts nothing, but a check that
+silently narrows what it covers. The fix is two-part, because widening the pattern alone only moves
+the boundary: the splitter now understands more forms, **and** the value exports are counted
+independently, with the two required to agree. An export form the splitter cannot parse now fails
+naming itself. Both halves were proven by adding an unmarked `export const` (caught by the widened
+splitter) and an `export default function` (caught by the count), and watching each throw.
+
 ### Left for later, deliberately
 
 Three things a review raised that are **not** fixed here, each with its reason:
@@ -1736,7 +1826,19 @@ Three things a review raised that are **not** fixed here, each with its reason:
   `_resolve_limit` guards `NaN` and negatives but not the type, which is finding 2 of this section's
   three, in a function this ADR did not touch. `Dataset.search` re-exposes it, which is how it
   surfaced. It belongs in its own change, with the same container-and-values treatment, not smuggled
-  in here — noted so it is not found a third time.
+  in here — noted so it is not found a third time. **Filed as issue #8**, where the three candidate
+  semantics (reject, coerce with `Number()` rules, or ignore — symmetrically, whichever is chosen)
+  are written out, because the fix is a decision about meaning rather than a patch to one side.
+
+One more, found by the gate and out of this ADR's scope: `packages/js/src/zod.ts` documented
+*"27 of the 1541 communes have no postal code"* and *"where the 30 holes live"*. The figure is
+**48**, and `_api.py` said 48 correctly, so the two packages contradicted each other in print. The
+numbers are corrected here because they are wrong and the fix is a comment, but the reason they
+survived is **filed as issue #9**: ADR-022 asserts documented counts against `shared/facts.json`
+over a list of `.md` files, and these live in source JSDoc, which ships in the `.d.ts` and renders
+in every IDE hover. Extending the gate there is not a one-line change — the `CLAIMS` patterns are
+single-line and a JSDoc count usually wraps across a ` * ` continuation — so it gets its own issue
+rather than a hurried pattern here.
 
 ### Verified
 

@@ -682,6 +682,20 @@ def _fields_lang_bit(fields: Sequence[str]) -> int:
     English-only key set. ``_LANG_NONE`` means the set named no layer at all,
     which is an empty result rather than a fallback to everything.
     """
+    if isinstance(fields, Mapping):
+        # A Mapping is iterable in Python and is not in JavaScript, which is the
+        # whole divergence: `fields={"ar": 1}` iterated the KEYS here and
+        # searched the Arabic layer, while `fields: {ar: 1}` throws
+        # "fields is not iterable" there. `boost` took the same container guard
+        # earlier in this wave; `fields` was left without one. A mapping is
+        # never a plausible field set -- the values would mean nothing -- so
+        # raising is the honest reading rather than guessing at the keys.
+        raise TypeError(
+            "search: `fields` must be a sequence of layer names such as "
+            '["ar", "fr"], not a mapping. A mapping iterates as its keys here '
+            "and is not iterable at all in the JavaScript twin, so accepting "
+            "one would make the two disagree."
+        )
     has_ar = False
     has_fr = False
     for field in fields:

@@ -2222,6 +2222,33 @@ const NORMALIZE_FIXTURE_CASES: readonly string[] = [
  * tempted to print prose: `[]` from `postal 00000`, `[]` from a search with no
  * hits, and the bare `null` from a commune id that does not exist.
  */
+/*
+ * The HUMAN-READABLE cases. `shared/contract/cli.md` promises that everything
+ * outside the documented `reform` carve-out is identical between the two CLIs,
+ * "human-readable output included: the column widths, the em dash ... and the
+ * `no match` line". Until these existed that sentence was checked by nobody:
+ * `json` is all `--json` and `errors` is all stderr, so the whole rendering
+ * path -- column sizing, the null-postal placeholder, the empty-result line --
+ * could drift in either language without a single test noticing.
+ *
+ * Chosen for what each one renders, not for coverage's sake:
+ *   - `wilayas` exercises the widest column sizing, over all 69 rows.
+ *   - `communes 15` holds the 14 ids longer than the old 38-char column.
+ *   - `commune <no-postal>` renders the null-postal placeholder.
+ *   - `search setif` is the ranked table; `search zzzz` is the `no match` line.
+ *   - `dairas 19` is the mid-size table, and `wilaya 69` a single record with a
+ *     null `parentWilaya` rendered for a human rather than as JSON.
+ */
+const CLI_TEXT_FIXTURE_CASES: ReadonlyArray<readonly string[]> = [
+  ["wilayas"],
+  ["wilaya", "69"],
+  ["dairas", "19"],
+  ["communes", "15"],
+  ["search", "setif"],
+  ["search", "zzzz"], // the `no match` line, exit 1
+  ["search", "سطيف"], // Arabic rendered to a width, not just serialized
+];
+
 const CLI_JSON_FIXTURE_CASES: ReadonlyArray<readonly string[]> = [
   ["version", "--json"],
   ["reform", "--json"],
@@ -2230,6 +2257,15 @@ const CLI_JSON_FIXTURE_CASES: ReadonlyArray<readonly string[]> = [
   ["wilaya", "19", "--json"],
   ["wilaya", "1", "--json"], // `parentWilaya` ABSENT
   ["wilaya", "69", "--json"], // `parentWilaya` present and null
+  // `shared/contract/cli.md` tells a port author these two are in the fixture,
+  // which is the one claim whose audience is someone deciding whether `int()`
+  // will do. They were not, so nothing pinned the JavaScript side's acceptance
+  // of them -- the Python suite proved it Python-to-Python. Now both sides read
+  // the same bytes.
+  // `wilaya 1.5` is the other half of that doc sentence and is already pinned,
+  // in `errors` -- it exits 2, so its stdout is not JSON and it cannot live in
+  // this list, whose contract is that every case parses.
+  ["wilaya", "0x13", "--json"], // JS `Number("0x13")` is 19, not a usage error
   ["commune", "19-ain-azel-ain-lahdjar", "--json"],
   ["commune", "no-such-commune", "--json"], // bare `null`, exit 1
   ["communes", "19", "--json"],
@@ -2793,6 +2829,10 @@ async function cliFixtureOutput(): Promise<Output> {
       json: [
         ...CLI_JSON_FIXTURE_CASES.map((argv) => stdoutOf(argv)),
         stdoutOf(["commune", hole, "--json"]),
+      ],
+      text: [
+        ...CLI_TEXT_FIXTURE_CASES.map((argv) => stdoutOf(argv)),
+        stdoutOf(["commune", hole]), // the null-postal placeholder, rendered
       ],
       errors: CLI_ERROR_FIXTURE_CASES.map((argv) => {
         const { exitCode, stderr } = invoke(argv);

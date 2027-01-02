@@ -82,6 +82,31 @@ describe("formatName", () => {
     }
   });
 
+  it("misses on an unusable lang rather than resolving it to French", () => {
+    // The assertion above -- `formatName(w, { lang: 5 })` is "Setif" -- passes
+    // for two different reasons, and the twin suites disagreed about which:
+    // a miss that the default `fallback: "fr"` catches, or a lang coerced
+    // straight to "fr". Python did the second, so the divergence was invisible
+    // until `fallback` was something other than French. `name[opts?.lang ?? "fr"]`
+    // substitutes French for nullish only. Pin the distinguishing case on both
+    // sides, so neither language can drift back to coercion.
+    const w = getWilaya(SETIF)!;
+    const loose = (o: unknown) => o as FormatNameOptions;
+    expect(formatName(w, loose({ lang: 5, fallback: "ar" }))).toBe("سطيف");
+    expect(formatName(w, loose({ lang: undefined, fallback: "ar" }))).toBe("Setif");
+    // The control, so this cannot pass by `fallback` being ignored too.
+    expect(formatName(w, { lang: "en", fallback: "ar" })).toBe("Setif");
+  });
+
+  it("throws on a callable name, as the Python twin does", () => {
+    // `typeof name !== "object"` is true of a function. The Python guard named
+    // None and the primitives but not a callable, and returned "" for one --
+    // the silent blank label this throw exists to prevent.
+    expect(() => formatName({ name: () => 1 } as never)).toThrow(
+      /expected a record carrying a `name`/u,
+    );
+  });
+
   it("never fires its fallback on the shipped data", () => {
     // 2168 records x 3 names, all non-empty, so the primary always wins. The
     // fallback exists for records that came back out of a consumer's database,

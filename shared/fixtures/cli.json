@@ -122,6 +122,19 @@
     },
     {
       "argv": [
+        "wilaya",
+        "0x13",
+        "--json"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 155,
+        "sha256": "adc9e7631d749407fabbc33ebe3c71e7bb4448e6a439d381a65b1107ae2694a6",
+        "text": "{\n  \"code\": 19,\n  \"name\": {\n    \"ar\": \"سطيف\",\n    \"fr\": \"Setif\",\n    \"en\": \"Setif\"\n  },\n  \"dairaCount\": 20,\n  \"communeCount\": 60,\n  \"codeText\": \"19\"\n}\n"
+      }
+    },
+    {
+      "argv": [
         "commune",
         "19-ain-azel-ain-lahdjar",
         "--json"
@@ -316,6 +329,101 @@
         "bytes": 234,
         "sha256": "ac697a764131abe4760ab6adac1d1a94a21d22a0a2b4264a239782db302d2349",
         "text": "[\n  {\n    \"id\": \"04-souk-naamane-ouled-zouai\",\n    \"wilaya\": 4,\n    \"daira\": \"04-souk-naamane\",\n    \"name\": {\n      \"ar\": \"أولاد زواي\",\n      \"fr\": \"Ouled Zouai\",\n      \"en\": \"Ouled Zouai\"\n    },\n    \"postalCode\": null\n  }\n]\n"
+      }
+    }
+  ],
+  "text": [
+    {
+      "argv": [
+        "wilayas"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 5695,
+        "sha256": "1b91d01d433fa8a909d954f31fdf1351251955bd761bcb777c3795b4969a93c4"
+      }
+    },
+    {
+      "argv": [
+        "wilaya",
+        "69"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 107,
+        "sha256": "70a7b3f20466fd3175561a5374e75dd7146526b7fc4afd2feaafb70d8b1fa1fc",
+        "text": "69  El Abiodh Sidi Cheikh / الأبيض سيدي الشيخ / El Abiodh Sidi Cheikh\n3 daïras, 7 communes\n"
+      }
+    },
+    {
+      "argv": [
+        "dairas",
+        "19"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 1178,
+        "sha256": "91165c115a3449c6ab8160a47d5bdfbe68e51d0a2a8ee6d4b80a868faca5c356",
+        "text": "19-salah-bey        Salah Bey        صالح باي     5\n19-amoucha          Amoucha          عموشة        3\n19-ain-arnat        Ain Arnat        عين أرنات    4\n19-ain-oulmene      Ain Oulmene      عين ولمان    4\n19-bouandas         Bouandas         بوعنداس      4\n19-hammam-sokhna    Hammam Sokhna    حمام السخنة  3\n19-ain-azel         Ain Azel         عين أزال     4\n19-guenzet          Guenzet          قنزات        2\n19-bougaa           Bougaa           بوقاعة       3\n19-hammam-guergour  Hammam Guergour  حمام قرقور   2\n19-setif            Setif            سطيف         1\n19-ain-el-kebira    Ain El Kebira    عين الكبيرة  3\n19-beni-aziz        Beni Aziz        بني عزيز     3\n19-bir-el-arch      Bir El Arch      بئر العرش    4\n19-maoklane         Maoklane         ماوكلان      2\n19-babor            Babor            بابور        2\n19-guidjel          Guidjel          قجال         2\n19-el-eulma         El Eulma         العلمة       3\n19-djemila          Djemila          جميلة        2\n19-beni-ourtilane   Beni Ourtilane   بني ورتيلان  4\n"
+      }
+    },
+    {
+      "argv": [
+        "communes",
+        "15"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 6761,
+        "sha256": "55a67123b8e4e9ffda1e0e63f316c8ccf5a0960f7f45e122352782c3c8c36b65"
+      }
+    },
+    {
+      "argv": [
+        "search",
+        "setif"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 282,
+        "sha256": "6207a6416086e4a1623c5caffa1e012fc4168abe93b0f509567fd18afc4b42ec",
+        "text": "wilaya   Setif                      سطيف                   Setif                     1.00\ndaira    Setif                      سطيف                   Setif                     1.00\ncommune  Setif                      سطيف                   Setif              19000  1.00\n"
+      }
+    },
+    {
+      "argv": [
+        "search",
+        "zzzz"
+      ],
+      "exitCode": 1,
+      "stdout": {
+        "bytes": 9,
+        "sha256": "a3010e49f491e79357181823002f73df0158eff1921ac1e64726a5e9ecabcbb1",
+        "text": "no match\n"
+      }
+    },
+    {
+      "argv": [
+        "search",
+        "سطيف"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 282,
+        "sha256": "6207a6416086e4a1623c5caffa1e012fc4168abe93b0f509567fd18afc4b42ec",
+        "text": "wilaya   Setif                      سطيف                   Setif                     1.00\ndaira    Setif                      سطيف                   Setif                     1.00\ncommune  Setif                      سطيف                   Setif              19000  1.00\n"
+      }
+    },
+    {
+      "argv": [
+        "commune",
+        "04-souk-naamane-ouled-zouai"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 67,
+        "sha256": "72861e71718bc693878a3284d7df13f2e13777a91d69d2807004dafdd653d6d2",
+        "text": "04-souk-naamane-ouled-zouai  Ouled Zouai  أولاد زواي  —\n"
       }
     }
   ],

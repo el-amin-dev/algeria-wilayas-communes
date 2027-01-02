@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Protocol
 
 from . import _api, _search
@@ -112,7 +113,15 @@ def format_name(
     # disagree on `record.name == "Setif"` -- a name column read back as a plain
     # string -- where JavaScript raises and this would have returned "", which is
     # precisely the silent blank label the raise exists to prevent.
-    if name is None or isinstance(name, (str, bytes, bytearray, int, float, complex)):
+    # `callable(name)` is part of the primitive half, not an extra: JavaScript's
+    # `typeof name !== "object"` is true of a function too, so `formatName`
+    # raises on one. Without this arm Python returned "" for it -- the silent
+    # blank label this raise exists to prevent.
+    if (
+        name is None
+        or callable(name)
+        or isinstance(name, (str, bytes, bytearray, int, float, complex))
+    ):
         raise TypeError(
             "format_name: expected a record carrying a `name`: a wilaya, daira, commune "
             "or subtree. Did you pass `record.name` instead of `record`?"
@@ -133,7 +142,7 @@ def _layer(name: object, lang: object) -> object:
     Two deliberate accommodations, both there to keep this function's behaviour
     identical to the TypeScript `formatName`:
 
-    * **A non-`str` ``lang`` resolves to French** rather than raising. Bare
+    * **A ``None`` ``lang`` resolves to French** rather than raising. Bare
       ``getattr(name, None)`` raises ``TypeError: attribute name must be
       string``, which names neither this function nor the option -- and
       ``create_dataset(lang=request.args.get("lang"))`` passes ``None`` the
@@ -147,7 +156,21 @@ def _layer(name: object, lang: object) -> object:
       reads its records and its plain objects with the same ``name[lang]``.
       Without this the Python side would hand back a blank label for them.
     """
-    key = lang if isinstance(lang, str) else "fr"
+    if lang is None:
+        key = "fr"
+    elif isinstance(lang, str):
+        key = lang
+    else:
+        # Not "fr". JavaScript writes `name[opts?.lang ?? "fr"]`, so it
+        # substitutes French for a NULLISH lang only; a `lang` of `5` indexes
+        # with 5, misses, and falls through to `fallback`. Coercing every
+        # non-string to "fr" here returned the French name and so short-circuited
+        # the fallback chain, which diverged the two languages the moment
+        # `fallback` was not itself "fr":
+        #     format_name(w, lang=5, fallback="ar")  ->  'Setif'   (was)
+        #     formatName(w, { lang: 5, fallback: "ar" })  ->  'سطيف'
+        # A miss is what JavaScript produces, so a miss is what this returns.
+        return None
     if isinstance(name, Mapping):
         return name.get(key)
     return getattr(name, key, None)
@@ -340,7 +363,12 @@ def create_dataset(
         lang=lang,
         fallback=fallback,
         normalizer=normalizer,
-        search_weights=search_weights,
+        # Snapshotted, not aliased: `include` is copied with `tuple(...)` for the
+        # same reason. A `Dataset` is frozen so that a view cannot be reconfigured
+        # after the fact, and a stored reference to the caller's own mutable
+        # mapping would make that promise false -- `w["wilaya"] = 1.0` after the
+        # fact would silently re-rank a view that is documented as fixed.
+        search_weights=(None if search_weights is None else MappingProxyType(dict(search_weights))),
         threshold=threshold,
         include=None if include is None else tuple(include),
     )
