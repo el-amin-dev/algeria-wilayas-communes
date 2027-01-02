@@ -161,10 +161,31 @@ jobs:
       # would serve the RC to everyone running `npm i algeria-wilayas-communes`
       # until someone noticed and re-tagged by hand. Semver says a version with a
       # hyphen is a prerelease; that is the whole test.
+      # Idempotent on purpose, so that MOVING a tag is a safe recovery move.
+      #
+      # v3.0.0 published here and then died in publish-pypi.yml's sanitizer, so
+      # npm held 3.0.0 and PyPI held 2.0.0 -- the lockstep break ADR-015 exists
+      # to prevent. The fix for that state is to repoint the tag at a commit
+      # with the sanitizer fixed, which re-runs BOTH workflows. Without this
+      # guard the npm leg then fails with E403 "cannot publish over the
+      # previously published versions", leaving a red run against a tag whose
+      # npm artifact is perfectly fine -- and the next person reading the
+      # history cannot tell that from a real failure.
+      #
+      # This can only ever SKIP a publish, never cause a wrong one: it compares
+      # the registry's answer for this exact version and requires an exact
+      # match before standing down. A skip is loud and recoverable; publishing
+      # the wrong bytes is neither.
       - name: Publish
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if [[ "$VERSION" == *-* ]]; then TAG=next; else TAG=latest; fi
+          PUBLISHED=$(npm view "algeria-wilayas-communes@${VERSION}" version 2>/dev/null || true)
+          if [[ "$PUBLISHED" == "$VERSION" ]]; then
+            echo "algeria-wilayas-communes@${VERSION} is already on the registry; nothing to do."
+            echo "If this is unexpected, the tag was moved after a successful publish."
+            exit 0
+          fi
           echo "Publishing $VERSION to dist-tag: $TAG"
           npm publish --access public --provenance --tag "$TAG"
         working-directory: packages/js

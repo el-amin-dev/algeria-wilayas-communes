@@ -62,7 +62,7 @@ jobs:
       - name: Strip unverified build input from the packaged data
         run: |
           python - <<'PY'
-          import json, pathlib
+          import json, pathlib, shutil
 
           root = pathlib.Path("packages/python/src/algeria_wilayas_communes/data/raw")
 
@@ -74,9 +74,27 @@ jobs:
           # files, got 75". The wheel's contract is "exactly one raw file, the
           # sanitized reform.json" -- so express that, and a future raw input
           # cannot break a release again.
+          #
+          # "Cannot break a release again" was too strong: this loop used
+          # Path.unlink(), which raises IsADirectoryError on a directory, and
+          # v3.0.0 added data/raw/jo/ -- the verbatim Journal Officiel extracts
+          # that ADR-023 rests on. The v3.0.0 PyPI publish died here while npm
+          # had already published, which is precisely the lockstep break
+          # ADR-015 exists to prevent. Exclusion only works if it can remove
+          # whatever it finds, so handle both kinds of entry.
           for leftover in sorted(root.glob("*")):
               if leftover.name != "reform.json":
-                  leftover.unlink()
+                  if leftover.is_dir():
+                      shutil.rmtree(leftover)
+                  else:
+                      leftover.unlink()
+
+          # State the post-condition instead of trusting the loop. The wheel
+          # check asserts this too, but it runs after `Build`, so without this
+          # the failure arrives several minutes later and names a file count
+          # rather than the thing that is actually wrong.
+          remaining = sorted(p.name for p in root.rglob("*"))
+          assert remaining == ["reform.json"], f"raw/ still holds {remaining}"
 
           path = root / "reform.json"
           reform = json.loads(path.read_text(encoding="utf-8"))
