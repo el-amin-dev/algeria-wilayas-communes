@@ -344,6 +344,55 @@ were the assumptions the release scripts made about *tools*: that `npm pack
 successful upload is immediately visible. Write release tooling so that each of
 those is discovered loudly rather than assumed.
 
+### 8. What v3.0.0 cost: the same assumption, one layer deeper
+
+One failure, and it is the *same* entry in the lesson above — "that `data/raw/`
+has a fixed file list" — found again at the next level down. The sanitizer had
+already been rewritten to work by exclusion rather than by naming files, and its
+comment claimed that meant "a future raw input cannot break a release again". It
+removed what it found with `Path.unlink()`, which raises on a directory, and
+v3.0.0 added `data/raw/jo/`: the verbatim *Journal Officiel* extracts the whole
+release rests on.
+
+```
+IsADirectoryError: [Errno 21] Is a directory:
+  packages/python/src/algeria_wilayas_communes/data/raw/jo
+```
+
+**npm had already published when PyPI died.** That is the lockstep break ADR-015
+exists to prevent, and it is the worst shape of it: the registry with the wrong
+data was the one still serving users. The two workflows are independent jobs on
+the same tag, so nothing stops one from landing without the other.
+
+Three things made the recovery cheap, and all three are worth keeping:
+
+1. **PyPI failed *before* uploading**, so `3.0.0` was not burned. PyPI never
+   lets a filename be reused; had it failed mid-upload, the only way out would
+   have been a new version number.
+2. **The fix was provable offline.** The whole sanitizer step was replayed
+   against a copy of `data/`, and the result checked against the two counts the
+   wheel check asserts — 74 data files, 69 by-wilaya — before the tag moved.
+   A release path you can dry-run is worth more than one you can retry.
+3. **Moving the tag was still legal for PyPI.** npm 3.0.0 was immutable, but
+   repointing `v3.0.0` at the fixed commit let PyPI publish the same number
+   with byte-identical `data/`, which is what ADR-015 actually guarantees.
+
+**Two traps, recorded because both cost time here.**
+
+The registry packument lagged roughly three minutes behind a successful publish:
+`npm view` reported `2.0.0`, and the HTTP API had no `3.0.0` entry at all, while
+the workflow log already showed `+ algeria-wilayas-communes@3.0.0`. §5 above
+describes this as `Validating`; the practical rule is that **the workflow log is
+the evidence a publish happened, not the registry**. The same lag then hit PyPI
+twice over — its JSON API answered `3.0.0` several minutes before `pip install`
+could resolve it, because the JSON API and the simple index propagate
+separately.
+
+And `npm publish` is now idempotent: it asks the registry for the exact version
+and stands down if it is already there. Without that, every tag move after a
+successful npm publish leaves a red `Publish npm` run that is indistinguishable
+from a real failure.
+
 ## Repo metadata (discoverability)
 
 ```bash
