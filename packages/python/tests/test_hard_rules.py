@@ -335,3 +335,30 @@ class TestPackagingIntegration:
         text = PYPROJECT.read_text(encoding="utf-8")
         assert 'license = "CC0-1.0"' in text
         assert "CC0 1.0 Universal" in text
+
+    def test_there_is_exactly_one_conftest(self) -> None:
+        # Two conftest.py files in one package are fine until pytest is invoked
+        # from the REPOSITORY ROOT, which is how CI runs it:
+        #
+        #     python -m pytest packages/python -q
+        #
+        # Under the default "prepend" import mode pytest imports both as the
+        # top-level module `conftest` and aborts the whole run on the basename
+        # collision, before a single test executes. Run by hand from inside this
+        # directory it never fires -- which is exactly how a green local suite
+        # and six red Python jobs happened at once.
+        #
+        # `--import-mode=importlib` resolves the collision and breaks
+        # `from conftest import load_fixture` in three modules here, so one
+        # conftest is the fix. This pins it, because the failure mode is
+        # invisible from the directory the suite is usually run in.
+        found = sorted(
+            path.relative_to(PACKAGE_ROOT).as_posix()
+            for path in PACKAGE_ROOT.rglob("conftest.py")
+            if "__pycache__" not in path.parts
+        )
+        assert found == ["conftest.py"], (
+            f"expected exactly one conftest.py, at the package root; found {found}. "
+            "Merge the new one into it -- the collect_ignore guard has to sit above "
+            "src/ to cover the doctest targets, so it is the one that cannot move."
+        )
