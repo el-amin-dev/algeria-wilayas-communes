@@ -14,18 +14,50 @@ slow to byte-compile on first import and heavy in memory for zero benefit.
 Nothing here runs at import time. The first call to a public accessor is what
 reads a file, and only the file it needs: a caller who only wants
 :func:`~._api.get_wilayas` never parses the 592 KB ``communes.json``.
+
+── Why ``importlib.resources`` is no longer imported at module scope ────────
+
+It was, and `benchmarks/python/` is what found the cost. ``from
+importlib.resources import files`` pulls in ``importlib.resources._common``,
+which imports ``tempfile`` for :func:`~importlib.resources.as_file`, which
+imports ``shutil``, which on 3.14 imports the compression modules —
+``compression.zstd`` included, to resolve one directory path.
+
+``python -X importtime`` attributed 9.9 ms to that chain, but instrumentation
+inflates per-module costs, so the number that matters is the one the harness
+measured without it: the import column went from **33.6 ms to 26.5 ms**, a
+7.1 ms saving and a fifth of what importing this package cost. Every first call
+got ~3 ms cheaper too, which was not the aim but follows from the same change —
+``files()`` resolved the package spec on first use rather than at import, so
+that work was sitting in the first-call column as well.
+
+So the filesystem case is now handled with ``os.path`` and :func:`open`, which
+cost nothing because the interpreter has already imported ``os`` before any
+user code runs, and ``importlib.resources`` is imported **inside**
+:func:`_load_via_resources` — reached only when the package is not a real
+directory on disk. That is the zipimport / ``pex`` / frozen-executable case the
+``Traversable`` API exists for, which is why the fallback is kept rather than
+deleted: a wheel installed normally is a directory, but the API must not start
+failing for people who ship the package inside a zip. They pay the 9.9 ms; for
+everybody else it is gone. See ADR-027.
 """
 
 from __future__ import annotations
 
 import json
+import os
 from functools import cache
-from importlib.resources import files
 from typing import Any
 
 __all__ = ["load"]
 
 _PACKAGE = "algeria_wilayas_communes"
+
+#: Resolved once, at import, from ``__file__`` alone — no I/O, no ``stat``, no
+#: ``importlib.resources``. ``__file__`` is absolute for imported modules on
+#: every version this package supports (3.9+), but ``abspath`` is kept because
+#: it is free and the failure it prevents is silent.
+_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 #: How to fix the one failure every contributor hits on a fresh checkout.
 _MISSING_DATA_HINT = (
@@ -35,6 +67,37 @@ _MISSING_DATA_HINT = (
     "`ln -sfn ../../../../data packages/python/src/algeria_wilayas_communes/data`) "
     "and try again."
 )
+
+
+def _load_via_resources(filename: str) -> Any:
+    """Read one data file through ``importlib.resources``.
+
+    The slow path, for a package that is not a directory on a real filesystem:
+    zipimport, ``pex``, a frozen executable. ``importlib.resources`` is imported
+    here rather than at module scope because it costs 7.1 ms of import time that
+    no ordinary wheel install has any use for.
+
+    It is also the path that raises the not-found error for everyone, because
+    the fast path cannot tell "this file is missing" from "this package is not a
+    directory" — both arrive as an :class:`OSError` — and guessing wrong would
+    mean reporting "no dataset" to someone whose dataset is simply in a zip.
+    """
+    from importlib.resources import files
+
+    target = files(_PACKAGE) / "data"
+    # Split rather than passing "by-wilaya/19.json" through as one segment:
+    # Traversable joins one path component at a time, and a bare "/" inside a
+    # name is not guaranteed to work outside a plain filesystem loader.
+    for part in filename.split("/"):
+        target = target / part
+    try:
+        with target.open("r", encoding="utf-8") as handle:
+            parsed: Any = json.load(handle)
+            return parsed
+    except (FileNotFoundError, NotADirectoryError) as exc:
+        raise FileNotFoundError(
+            f"{filename} not found in the package data directory. {_MISSING_DATA_HINT}"
+        ) from exc
 
 
 @cache
@@ -58,17 +121,18 @@ def load(filename: str) -> Any:
             a fresh checkout fails on the first call with no indication that a
             one-line symlink is all that is missing.
     """
-    target = files(_PACKAGE) / "data"
-    # Split rather than passing "by-wilaya/19.json" through as one segment:
-    # Traversable joins one path component at a time, and a bare "/" inside a
-    # name is not guaranteed to work outside a plain filesystem loader.
-    for part in filename.split("/"):
-        target = target / part
+    path = os.path.join(_DATA_DIR, *filename.split("/"))
     try:
-        with target.open("r", encoding="utf-8") as handle:
+        with open(path, encoding="utf-8") as handle:
             parsed: Any = json.load(handle)
             return parsed
-    except FileNotFoundError as exc:
-        raise FileNotFoundError(
-            f"{filename} not found in the package data directory. {_MISSING_DATA_HINT}"
-        ) from exc
+    except (FileNotFoundError, NotADirectoryError):
+        # FileNotFoundError: no data directory, or no such file in it.
+        # NotADirectoryError: `_DATA_DIR`'s parent is a file, which is what a
+        # zipimported package looks like from os.path's point of view.
+        #
+        # Deliberately NOT a bare `except OSError`: a PermissionError or an
+        # EISDIR means the file is there and something is wrong with it, and
+        # retrying through another API would turn a precise diagnosis into
+        # "dataset not found". Those propagate unchanged.
+        return _load_via_resources(filename)

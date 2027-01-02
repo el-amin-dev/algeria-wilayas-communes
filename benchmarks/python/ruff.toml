@@ -1,0 +1,17 @@
+# Ruff settings for the Python benchmark harness.
+#
+# This directory sits outside packages/python, so without a config here ruff
+# falls back to its defaults and infers the target version from the interpreter
+# it is running on - 3.14 on this machine. It then "fixes" the harness into
+# syntax the project's own floor cannot run: `datetime.UTC` is 3.11+, and
+# ADR-014 pins the floor at 3.9 with CI running 3.9 through 3.14.
+#
+# The harness measures the shipped package, so it has to be runnable on the
+# oldest interpreter that package supports. Same target, same line length and
+# same rule selection as packages/python/pyproject.toml, deliberately: a second
+# style for three files would be its own small tax.
+target-version = "py39"
+line-length = 100
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]

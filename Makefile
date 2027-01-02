@@ -13,7 +13,7 @@
 PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)
 PKG    := packages/python
 
-.PHONY: help dev test typecheck lint format check clean
+.PHONY: help dev test typecheck lint format check bench-python clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -62,6 +62,17 @@ format: ## Reformat the Python package in place
 # The same set CI runs, in the same order, so a green `make check` means a green
 # `python` job rather than "probably fine".
 check: test typecheck lint ## Run every Python gate
+
+# Deliberately NOT part of `check`, and never a CI gate -- same rule as the
+# JavaScript `pnpm bench`. Timings on a shared runner are too noisy to fail a
+# build on, and this suite spawns ~150 interpreters, so it takes about a minute.
+#
+# It DOES exit non-zero on a wrong answer or a failed control, which is a
+# different category: those mean the numbers beside them describe the wrong
+# question. Needs `make dev` first, and reports loudly if the machine was too
+# busy for the warm column to mean anything.
+bench-python: ## Measure the Python import, cold and warm paths (reporting only)
+	$(PYTHON) benchmarks/python/run.py
 
 clean: ## Remove Python build and tool caches
 	rm -rf $(PKG)/dist $(PKG)/build $(PKG)/src/*.egg-info

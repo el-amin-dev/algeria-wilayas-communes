@@ -66,6 +66,9 @@ coverage/
 # `stats.html` / `stats.json` -- filenames vite.config.ts never produces -- and
 # 342 kB of generated HTML got committed past them.
 benchmarks/results.json
+# Same rule, same reason, for the Python harness: `make bench-python` writes
+# wall-clock timings and must not dirty the tree. Its durable record is ADR-027.
+benchmarks/python/results.json
 benchmarks/treeshake-fixture/dist/
 benchmarks/treeshake-fixture/stats-*.html
 benchmarks/treeshake-fixture/stats-*.json
