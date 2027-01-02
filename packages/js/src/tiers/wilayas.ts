@@ -170,7 +170,7 @@ export function getWilayas(): readonly Wilaya[] {
  * getWilaya(19)?.dairaCount;   // → 20
  * getWilaya(19)?.communeCount; // → 60
  * getWilaya(6)?.codeText;      // → "06"
- * getWilaya(69)?.parentWilaya; // → null   — Messaad; mère not yet sourced
+ * getWilaya(69)?.parentWilaya; // → null   — El Abiodh Sidi Cheikh; mère not yet sourced
  * ```
  *
  * @since 2.0.0

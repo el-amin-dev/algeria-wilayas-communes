@@ -208,14 +208,19 @@ If you have an official source for any row below, please open a
 | Wilaya | Wilaya name | Daïra | Commune | Record id |
 |---|---|---|---|---|
 | `04` | Oum El Bouaghi | Souk Naamane | Ouled Zouai | `04-souk-naamane-ouled-zouai` |
-| `05` | Batna | Ras El Aioun | Talkhamt | `05-ras-el-aioun-talkhamt` |
 | `05` | Batna | Ouled Si Slimane | Lemcene | `05-ouled-si-slimane-lemcene` |
+| `05` | Batna | Ras El Aioun | Talkhamt | `05-ras-el-aioun-talkhamt` |
 | `10` | Bouira | Bechloul | Ouled Rached | `10-bechloul-ouled-rached` |
 | `13` | Tlemcen | Beni Boussaid | Beni Boussaid | `13-beni-boussaid-beni-boussaid` |
 | `15` | Tizi Ouzou | Ain El Hammam | Abi-Youcef | `15-ain-el-hammam-abi-youcef` |
 | `15` | Tizi Ouzou | Tizi Rached | Ait-Oumalou | `15-tizi-rached-ait-oumalou` |
+| `16` | Alger | Cheraga | Hammamet | `16-cheraga-hammamet` |
 | `19` | Setif | El Eulma | Guelta Zerka | `19-el-eulma-guelta-zerka` |
+| `20` | Saida | Ain El Hadjar | Ain El Hadjar | `20-ain-el-hadjar-ain-el-hadjar` |
+| `20` | Saida | El Hassasna | Maamora | `20-el-hassasna-maamora` |
 | `21` | Skikda | Ain Kechra | Ouldja Boulbalout | `21-ain-kechra-ouldja-boulbalout` |
+| `21` | Skikda | Ben Azzouz | El Marsa | `21-ben-azzouz-el-marsa` |
+| `23` | Annaba | Ain El Berda | El Eulma | `23-ain-el-berda-el-eulma` |
 | `23` | Annaba | Berrahal | Treat | `23-berrahal-treat` |
 | `24` | Guelma | Guelaat Bousbaa | Beni Mezline | `24-guelaat-bousbaa-beni-mezline` |
 | `24` | Guelma | Hammam Debagh | Bou Hamdane | `24-hammam-debagh-bou-hamdane` |
@@ -223,21 +228,41 @@ If you have an official source for any row below, please open a
 | `26` | Medea | Souaghi | Sidi Ziane | `26-souaghi-sidi-ziane` |
 | `26` | Medea | Tablat | Mezerana | `26-tablat-mezerana` |
 | `27` | Mostaganem | Bouguirat | Safsaf | `27-bouguirat-safsaf` |
-| `28` | M'Sila | Khoubana | El Houamed | `28-khoubana-el-houamed` |
+| `27` | Mostaganem | Mesra | Mansourah | `27-mesra-mansourah` |
+| `29` | Mascara | Ain Fares | Ain Fares | `29-ain-fares-ain-fares` |
+| `29` | Mascara | Mohammadia | Mohammadia | `29-mohammadia-mohammadia` |
 | `29` | Mascara | Tizi | Tizi | `29-tizi-tizi` |
+| `30` | Ouargla | Sidi Khouiled | Ain Beida | `30-sidi-khouiled-ain-beida` |
+| `31` | Oran | Ain Turk | Ain Turk | `31-ain-turk-ain-turk` |
 | `32` | El Bayadh | Sidi Ameur | Sidi Ameur | `32-sidi-ameur-sidi-ameur` |
 | `34` | Bordj Bou Arreridj | El Hamadia | Elhammadia | `34-el-hamadia-elhammadia` |
+| `34` | Bordj Bou Arreridj | Mansourah | Ouled Sidi-Brahim | `34-mansourah-ouled-sidi-brahim` |
 | `35` | Boumerdes | Boudouaou | El Kharrouba | `35-boudouaou-el-kharrouba` |
+| `35` | Boumerdes | Isser | Timezrit | `35-isser-timezrit` |
 | `35` | Boumerdes | Thenia | Souk El Had | `35-thenia-souk-el-had` |
+| `36` | El Tarf | El Tarf | Zitouna | `36-el-tarf-zitouna` |
+| `38` | Tissemsilt | Bordj Bounaama | Sidi Slimane | `38-bordj-bounaama-sidi-slimane` |
+| `38` | Tissemsilt | Lazharia | Larbaa | `38-lazharia-larbaa` |
+| `39` | El Oued | Robbah | El Ogla | `39-robbah-el-ogla` |
 | `41` | Souk Ahras | Merahna | Sidi Fredj | `41-merahna-sidi-fredj` |
+| `44` | Ain Defla | Ain Lechiakh | Ain-Soltane | `44-ain-lechiakh-ain-soltane` |
+| `46` | Ain Temouchent | Beni Saf | Emir Abdelkader | `46-beni-saf-emir-abdelkader` |
 | `46` | Ain Temouchent | Hammam Bou Hadjar | Chentouf | `46-hammam-bou-hadjar-chentouf` |
+| `47` | Ghardaia | Mansourah | Mansoura | `47-mansourah-mansoura` |
+| `48` | Relizane | Ammi Moussa | El Hassi | `48-ammi-moussa-el-hassi` |
+| `48` | Relizane | Ammi Moussa | El Ouldja | `48-ammi-moussa-el-ouldja` |
 | `48` | Relizane | Thenia | Souk El Had | `48-thenia-souk-el-had` |
-| `64` | Bou Saada | Sidi Ameur | Sidi Ameur | `64-sidi-ameur-sidi-ameur` |
-| `66` | Ksar El Boukhari | Chahbounia | Bouaiche | `66-chahbounia-bouaiche` |
+| `67` | Ksar El Boukhari | Chahbounia | Bouaiche | `67-chahbounia-bouaiche` |
+| `68` | Bou Saada | Khoubana | El Houamed | `68-khoubana-el-houamed` |
+| `68` | Bou Saada | Sidi Ameur | Sidi Ameur | `68-sidi-ameur-sidi-ameur` |
 
-Twenty-seven rows, 1.75 % of the 1541 communes. Note that two of them
-(`64-sidi-ameur-sidi-ameur`, `66-chahbounia-bouaiche`) sit in wilayas created by the 2026
-reform, and that `Sidi Ameur` and `Souk El Had` each appear twice under different wilayas —
+48 rows, 3.1 % of the 1541 communes — every commune in `COMMUNES_MISSING_POSTAL_CODE`, and
+`tests/docs.test.ts` asserts the table against that constant so it cannot drift again. It did
+drift: this table shipped 27 rows through v2, the count ADR-018's corrections made stale, with
+the shortfall hidden behind a spelled-out numeral that no digit pattern in the facts gate could
+match. Three of the rows sit in wilayas created by the 2026 reform
+(`67-chahbounia-bouaiche`, `68-khoubana-el-houamed`, `68-sidi-ameur-sidi-ameur`), and
+`Sidi Ameur` and `Souk El Had` each appear twice under different wilayas —
 those are genuinely different communes sharing a name, which is why the wilaya prefix is part
 of the record id and not decoration.
 
@@ -431,7 +456,7 @@ directory). A disclaimer attached to a guess is still a guess once it is inside 
 ## 5. Names, and what has *not* been normalized
 
 - Every wilaya, daïra and commune carries `nom_ar`, `nom_fr` and `nom_en`.
-- **`nom_en` equals `nom_fr` for all but one record in 2176.** Algerian place names are
+- **`nom_en` equals `nom_fr` for all but one record in 2168.** Algerian place names are
   written in the Latin alphabet in French, and genuine English exonyms are almost
   non-existent. The one is **Algiers** (wilaya 16, `nom_fr` `Alger`). No other English name
   has been invented to make the field look useful.
@@ -465,7 +490,7 @@ library-assigned, not official. What that does and does not promise is set out i
 | Distinct postal codes | 1476 | `ground-truth.json` |
 | Codes shared by >1 commune | 38 | `ground-truth.json` |
 | Malformed postal codes | 0 | build assertion |
-| Synthesized ids | 2107, all unique, none malformed | build assertions; `shared/fixtures/ids.json` |
+| Synthesized ids | 2099, all unique, none malformed | build assertions; `shared/fixtures/ids.json` |
 | Reform `parentCode` values supplied | **0 of 11** | `REFORM.mappingComplete === false` |
 | Data edition | `DATA_VERSION` `"2.0.0"` | `meta.ts`, `_constants.py` |
 | Source law | `"Loi 26-06 du 4 avril 2026, JO n°25"` | `SOURCE_LAW` |

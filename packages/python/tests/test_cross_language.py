@@ -84,7 +84,7 @@ def js_search() -> Any:
 
 
 class TestRecordIdentity:
-    """All 2107 synthesized ids, byte-identical and in the same order."""
+    """All 2099 synthesized ids, byte-identical and in the same order."""
 
     def test_daira_ids(self, js_ids: Any) -> None:
         python_ids = [daira.id for daira in get_dairas()]

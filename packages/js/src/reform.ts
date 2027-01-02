@@ -427,7 +427,7 @@ export function resolveLegacyWilaya(code: WilayaCode): WilayaCode | undefined {
  * ```ts
  * // ⚠ ILLUSTRATION ONLY — the 17 → [17, 68, 69] split is NOT yet sourced.
  * if (REFORM.mappingComplete) {
- *   resolveCurrentWilaya(17); // → [17, 68, 69]  Djelfa, Ain Oussara, Messaad
+ *   resolveCurrentWilaya(17); // → [17, 65, 66]  Djelfa, Ain Oussara, Messaad
  *   resolveCurrentWilaya(19); // → [19]          Setif lost no territory
  *   resolveCurrentWilaya(68); // → undefined     68 is not a LEGACY code
  *   resolveCurrentWilaya(17) === resolveCurrentWilaya(17); // → true (cached, frozen)

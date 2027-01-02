@@ -461,7 +461,7 @@ app.post("/addresses", async (c) => {
 export default app;
 ```
 
-Match on `id`, never on name: `Sidi Ameur` is a commune in wilaya 32 **and** in wilaya 64, and `Souk El Had` is one in 35 **and** in 48. A name is not a key.
+Match on `id`, never on name: `Sidi Ameur` is a commune in wilaya 32 **and** in wilaya 68, and `Souk El Had` is one in 35 **and** in 48. A name is not a key.
 
 ### 6. Shipping cost by wilaya (Yalidine / ZR Express / Noest style zones)
 
@@ -588,8 +588,8 @@ No source available to this project publishes them. They ship as `postalCode: nu
 | 48 Relizane | El Hassi | Ammi Moussa |
 | 48 Relizane | El Ouldja | Ammi Moussa |
 | 48 Relizane | Souk El Had | Thenia |
-| 64 Bou Saada | Sidi Ameur | Sidi Ameur |
-| 66 Ksar El Boukhari | Bouaiche | Chahbounia |
+| 68 Bou Saada | Sidi Ameur | Sidi Ameur |
+| 67 Ksar El Boukhari | Bouaiche | Chahbounia |
 
 If you have a sourced code for any of these — an official document, not an inference — please open an issue.
 
@@ -730,7 +730,7 @@ artifacts rather than claims, and it is the reason it counts artifacts.
 
 The [PyPI package of the same name](https://pypi.org/project/algeria-wilayas-communes/) ships the **same data under the same name**, published from the **same `v*` git tag** — so a version number means the same 1541 records on both registries.
 
-They are not merely similar: they return the same record ids, the same search scores and the same answers, enforced by shared conformance fixtures that both test suites run against, plus a test that diffs all 2107 ids across the two implementations. The rules both sides implement are written down once, in [`shared/contract/`](../../shared/contract/). Pick whichever language you are already in.
+They are not merely similar: they return the same record ids, the same search scores and the same answers, enforced by shared conformance fixtures that both test suites run against, plus a test that diffs all 2099 ids across the two implementations. The rules both sides implement are written down once, in [`shared/contract/`](../../shared/contract/). Pick whichever language you are already in.
 
 ## Source and issues
 

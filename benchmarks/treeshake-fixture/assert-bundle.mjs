@@ -36,7 +36,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-import { COMMUNE_ONLY_SENTINELS, WILAYA_PRESENT_SENTINELS } from "./sentinels.mjs";
+import { COMMUNE_ONLY_SENTINELS, DAIRA_ONLY_SENTINELS, WILAYA_PRESENT_SENTINELS } from "./sentinels.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const REPO_ROOT = join(HERE, "..", "..");
@@ -160,6 +160,14 @@ console.log(
 );
 for (const s of leaked) failures.push(`commune data leaked into wilayas-only: found "${s}"`);
 
+const dairaLeaked = DAIRA_ONLY_SENTINELS.filter((s) => only.js.includes(s));
+console.log(
+  dairaLeaked.length === 0
+    ? `  sentinels absent from wilayas-only: ${DAIRA_ONLY_SENTINELS.join(", ")}  OK`
+    : `  DAIRA DATA LEAKED into wilayas-only: ${dairaLeaked.join(", ")}`,
+);
+for (const s of dairaLeaked) failures.push(`daira data leaked into wilayas-only: found "${s}"`);
+
 // --- Entry C: the same function, imported from the root ---------------------
 //
 // Identical assertions to entry A, and deliberately not folded into a loop with
@@ -212,10 +220,22 @@ console.log(
 );
 for (const s of rootLeaked) failures.push(`commune data leaked into the root getWilayas bundle: found "${s}"`);
 
+const rootDairaLeaked = DAIRA_ONLY_SENTINELS.filter((s) => root.js.includes(s));
+console.log(
+  rootDairaLeaked.length === 0
+    ? `  sentinels absent from root bundle: ${DAIRA_ONLY_SENTINELS.join(", ")}  OK`
+    : `  DAIRA DATA LEAKED into root bundle: ${rootDairaLeaked.join(", ")}`,
+);
+for (const s of rootDairaLeaked) {
+  // The daira array is a fifth the size of the commune one, so the byte ceiling
+  // alone can miss it. This is the check that names it.
+  failures.push(`daira data leaked into the root getWilayas bundle: found "${s}"`);
+}
+
 // --- Entry B: the control ---------------------------------------------------
 
 const full = build("full");
-const missing = COMMUNE_ONLY_SENTINELS.filter((s) => !full.js.includes(s));
+const missing = [...COMMUNE_ONLY_SENTINELS, ...DAIRA_ONLY_SENTINELS].filter((s) => !full.js.includes(s));
 console.log(
   missing.length === 0
     ? `  sentinels present in full control (${String(full.gzip)} B gzip)  OK`

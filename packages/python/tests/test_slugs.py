@@ -51,7 +51,7 @@ def test_punctuation_is_dropped_not_turned_into_a_separator() -> None:
     turn separators into hyphens, collapse, trim" — which omits the step that
     deletes everything outside ``[a-z0-9-]`` *after* the whitespace pass. That
     omission produces ``b.-b.-arreridj`` and ``zbarbar-(el-isseri-)`` for these
-    two real records: 2 wrong ids out of 2107, nothing crashes, no test in
+    two real records: 2 wrong ids out of 2099, nothing crashes, no test in
     either package fails on its own, and a consumer joining the two datasets on
     id gets two silent mismatches.
     """
@@ -129,7 +129,7 @@ def test_commune_ids_are_unique() -> None:
 
 
 def test_no_id_is_empty_or_malformed() -> None:
-    """Every one of the 2107 ids, not a sample.
+    """Every one of the 2099 ids, not a sample.
 
     A malformed id ships silently: it looks like a string, serializes fine, and
     only fails when someone tries to route on it or join against it.

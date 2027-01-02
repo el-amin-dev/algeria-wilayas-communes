@@ -180,7 +180,7 @@ export function getDairas(opts?: AsOfOptions): readonly Daira[] {
  *   to the wilaya a 2026 shipping label must print. `id` and `postalCode` never
  *   change across `asOf`: a postal code is a postal code, and two id namespaces
  *   would make every cached key in every consumer's database ambiguous.
- * @returns All 1541 communes. Frozen, never copied. 27 of them have
+ * @returns All 1541 communes. Frozen, never copied. 48 of them have
  *   `postalCode === null`; their ids are listed in
  *   `COMMUNES_MISSING_POSTAL_CODE`.
  * @throws {ReformMappingUnavailableError} for `asOf: "58"` only, while
@@ -228,7 +228,7 @@ export function getCommunes(opts?: AsOfOptions): readonly Commune[] {
  * getWilaya(31)?.name.fr;      // → "Oran"
  * getWilaya(16)?.name.en;      // → "Algiers"  — the one exonym in the dataset
  *
- * getWilaya(69)?.parentWilaya; // → null       — Messaad; mère not yet sourced
+ * getWilaya(69)?.parentWilaya; // → null       — El Abiodh Sidi Cheikh; mère not yet sourced
  * "parentWilaya" in getWilaya(19)!;  // → false — Setif predates the reform
  * ```
  *
@@ -284,7 +284,7 @@ export function getDaira(id: string): Daira | undefined {
  * getCommune("19-ain-azel-ain-lahdjar")?.name.fr;     // → "Ain Lahdjar"
  * getCommune("19-ain-azel-ain-lahdjar")?.postalCode;  // → "19018"
  * getCommune("19-ain-azel-ain-lahdjar")?.daira;       // → "19-ain-azel"
- * getCommune("32-sidi-ameur-sidi-ameur")?.postalCode; // → null (one of the 30)
+ * getCommune("32-sidi-ameur-sidi-ameur")?.postalCode; // → null (one of the 48)
  * getCommune("nope");                                 // → undefined
  * ```
  *
@@ -339,7 +339,7 @@ export function byWilaya(code: WilayaCode): WilayaTree | undefined {
 /**
  * All communes sharing a 5-digit postal code.
  *
- * Postal codes are not unique: 38 of the 1476 distinct codes in the dataset are
+ * Postal codes are not unique: 17 of the 1476 distinct codes in the dataset are
  * shared by more than one commune, so this always returns an array.
  *
  * @param code - A 5-digit postal code, e.g. `"19018"`. A plain `string`, not a
@@ -353,9 +353,9 @@ export function byWilaya(code: WilayaCode): WilayaTree | undefined {
  * findByPostalCode("19018").map((c) => c.name.fr);
  * // → ["Ain Lahdjar"]                 — 19018 belongs to exactly one commune
  *
- * findByPostalCode("10031").map((c) => c.wilaya);
- * // → [10, 20]                        — one of the 17 shared codes: `Ain El Hadjar`
- * //                                      exists in both Bouira and Saida
+ * findByPostalCode("19046").map((c) => c.wilaya);
+ * // → [19, 40]                        — one of the 17 shared codes: Setif's
+ * //                                      `El-Ouldja` and Khenchela's `El Oueldja`
  *
  * findByPostalCode("00000");     // → []  — well-formed, matches nothing
  * findByPostalCode("not a code"); // → []
@@ -390,7 +390,7 @@ export function findByPostalCode(code: string): readonly Commune[] {
  * findCommunesByName("Ain Lahdjar").map((c) => c.id);
  * // → ["19-ain-azel-ain-lahdjar"]
  *
- * findCommunesByName("Sidi Ameur").map((c) => c.wilaya);   // → [32, 64]
+ * findCommunesByName("Sidi Ameur").map((c) => c.wilaya);   // → [32, 68]
  * findCommunesByName("Souk El Had").map((c) => c.wilaya);  // → [35, 48]
  *
  * // The Arabic name عين الحجر is shared by three communes with two different
@@ -419,7 +419,7 @@ export function findCommunesByName(name: string): readonly Commune[] {
  * ```ts
  * getCommunesOfWilaya(19).length;                        // → 60  (Setif)
  * getCommunesOfWilaya(19).every((c) => c.wilaya === 19); // → true
- * getCommunesOfWilaya(69).length;                        // → 8   (Messaad)
+ * getCommunesOfWilaya(69).length;                        // → 7   (El Abiodh Sidi Cheikh)
  * ```
  *
  * @since 2.0.0
@@ -439,7 +439,7 @@ export function getCommunesOfWilaya(code: WilayaCode): readonly Commune[] {
  * ```ts
  * getDairasOfWilaya(19).length;                    // → 20  (Setif)
  * getDairasOfWilaya(19).map((d) => d.id).includes("19-ain-azel"); // → true
- * getDairasOfWilaya(69).length;                    // → 2   (Messaad)
+ * getDairasOfWilaya(69).length;                    // → 3   (El Abiodh Sidi Cheikh)
  * ```
  *
  * @since 2.0.0

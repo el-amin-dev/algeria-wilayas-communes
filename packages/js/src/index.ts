@@ -17,9 +17,14 @@
  *
  * Nothing in the import path of this module builds an index. The only top-level
  * statements with an effect in the whole library are `Object.freeze` calls: the
- * three on the bulk arrays in `api.ts`, and the ones that seal `REFORM` in
- * `reform.ts`. All are constant-time and allocate nothing; the invariant forbids
- * index construction on the import path, not a freeze.
+ * one on `WILAYAS` in `api.ts`, the ones in the tier entry points, and the ones
+ * that seal `REFORM` in `reform.ts`. All are constant-time and allocate nothing;
+ * the invariant forbids index construction on the import path, not a freeze.
+ *
+ * `DAIRAS` and `COMMUNES` are frozen in `getDairas`/`getCommunes` instead, not at
+ * module scope. A module-scope freeze NAMES the array, so it pins it in the
+ * bundle of anyone who imports anything from `api.ts` -- which is how
+ * `import { getWilayas }` came to cost 64 kB. See `.size-limit.js`.
  */
 
 // --- Accessors and lookups -------------------------------------------------

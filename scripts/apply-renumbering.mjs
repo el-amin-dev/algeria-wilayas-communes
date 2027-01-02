@@ -104,9 +104,20 @@ if (problems.length > 0) {
   console.error(`apply-renumbering --check: ${planned.length} row(s) outstanding`);
   process.exitCode = 1;
 } else {
-  // Two passes. Assigning in place would transiently collide -- Barika 63 -> 60
-  // while El Abiodh Sidi Cheikh still holds 60 -- and any check that ran between
-  // the two writes would see a duplicate code.
+  // One pass, and it is safe for a reason worth stating rather than assuming.
+  //
+  // The codes genuinely collide mid-flight: Barika takes 60 while El Abiodh Sidi
+  // Cheikh still holds it, so between two writes the document carries a
+  // duplicate. That is fine here ONLY because `planned` already holds a direct
+  // object reference per row, resolved during planning, and those rows were
+  // matched on `nom_fr` -- never on `wilaya_num`, the field being overwritten.
+  // So no lookup happens after the first write, nothing reads the document
+  // between writes, and the file is written once at the end.
+  //
+  // An earlier comment here claimed two passes. There was only ever one. If you
+  // add a read inside this loop -- a lookup, an assertion, a log that resolves a
+  // wilaya by code -- it will see the transient duplicate, and you will need the
+  // two passes this note used to promise.
   for (const { wilaya, row } of planned) {
     wilaya.wilaya_num = row.to;
     wilaya.code = String(row.to).padStart(2, "0");

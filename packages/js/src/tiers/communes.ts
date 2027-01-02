@@ -199,7 +199,7 @@ export function findByPostalCode(code: string): readonly Commune[] {
  *
  * getCommunesOfWilaya(19).length;                        // → 60  (Setif)
  * getCommunesOfWilaya(19).every((c) => c.wilaya === 19); // → true
- * getCommunesOfWilaya(69).length;                        // → 8   (Messaad)
+ * getCommunesOfWilaya(69).length;                        // → 7   (El Abiodh Sidi Cheikh)
  * ```
  *
  * @since 2.0.0

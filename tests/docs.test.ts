@@ -15,12 +15,14 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { getCommunes, getDairas } from "../packages/js/src/api";
 import { COMMUNES_MISSING_POSTAL_CODE } from "../packages/js/src/generated/communes";
 import {
   COMMUNE_COUNT,
   DAIRA_COUNT,
   DATA_VERSION,
   LAST_VERIFIED,
+  MISSING_POSTAL_CODE_COUNT,
   POSTAL_CODE_COUNT,
   SOURCE_LAW,
   WILAYA_COUNT,
@@ -35,6 +37,130 @@ const ROOT_README = "README.md";
 const LLMS = "llms.txt";
 
 const PUBLISHED_DOCS = [JS_README, PY_README, ROOT_README, LLMS];
+
+/** Every committed document that prints record ids, and so can print a dead one. */
+const DOCS_WITH_IDS = [
+  ...PUBLISHED_DOCS,
+  "docs/DATA_PROVENANCE.md",
+  "docs/DATA_POLICY.md",
+  "docs/DECISIONS.md",
+  "docs/MIGRATION.md",
+  "shared/contract/ids.md",
+  "shared/contract/slug.md",
+  "shared/contract/reform.md",
+  "SUPPORT.md",
+  "CONTRIBUTING.md",
+  "RUNBOOK.md",
+];
+
+describe("every record id printed in a document exists", () => {
+  // The defect this closes, concretely. The v3 renumbering moved ten wilaya
+  // codes, and every daira and commune id carries its wilaya code as a prefix,
+  // so `64-sidi-ameur-sidi-ameur` stopped existing. It stayed in
+  // docs/DATA_PROVENANCE.md, in packages/python/README.md -- which renders on
+  // PyPI -- and in shared/contract/ids.md. One of those was a worked validation
+  // example whose premise had inverted: it asserted `Sidi Ameur is in wilaya 64
+  // (Bou Saada), not 32 (El Bayadh)` while wilaya 32 does hold a `Sidi Ameur`.
+  //
+  // Nothing could catch it. The facts gate (ADR-022) matches sentence shapes
+  // carrying COUNTS; an id is not a count. So a reader could copy an id out of
+  // the documentation and get `undefined` from the library, which is the most
+  // expensive kind of wrong a reference dataset can be.
+  //
+  // An id is machine-checkable against the dataset, so it is checked rather
+  // than reviewed.
+  const ids = new Set<string>([...getCommunes().map((c) => c.id), ...getDairas().map((d) => d.id)]);
+
+  /**
+   * Ids that are SUPPOSED to be dead, each scoped to the documents that may cite
+   * it and each with a stated reason.
+   *
+   * SCOPED BY DOCUMENT, not global. A global exemption is too wide: the first
+   * version of this list exempted `64-sidi-ameur-sidi-ameur` everywhere, so it
+   * would have let that dead id back into DATA_PROVENANCE.md and the PyPI
+   * README -- the exact two files it had to be removed from. Caught by
+   * reintroducing it, which is the only way to find out what an allowlist
+   * actually permits.
+   *
+   * Every entry is an escape hatch, so adding one has to be a decision. The
+   * alternative -- skipping ids that "look like examples" -- would have skipped
+   * all three real defects.
+   */
+  const DELIBERATELY_DEAD: ReadonlyMap<string, { readonly docs: readonly string[]; readonly why: string }> =
+    new Map([
+      [
+        "64-sidi-ameur-sidi-ameur",
+        {
+          docs: ["docs/MIGRATION.md"],
+          why: "The migration note cites the v2 id to say what it became. Naming the dead id IS the note.",
+        },
+      ],
+      [
+        "09--x",
+        {
+          docs: ["shared/contract/ids.md", "shared/contract/slug.md"],
+          why: "Used to show what a malformed id looks like. It never existed and never will.",
+        },
+      ],
+    ]);
+
+  // Only ids inside backticks or a table cell: a bare token can be a filename
+  // (`jo25-loi-26-06-art3-...`) or a heading anchor, and neither is a claim
+  // about a record.
+  const ID_PATTERN = /`(\d{2}-[a-z0-9-]+)`|\| ?(\d{2}-[a-z0-9-]+) ?\|/g;
+
+  for (const doc of DOCS_WITH_IDS) {
+    it(`${doc} cites no id that the dataset does not hold`, () => {
+      const dead: string[] = [];
+      for (const [i, line] of read(doc).split("\n").entries()) {
+        for (const match of line.matchAll(ID_PATTERN)) {
+          const id = match[1] ?? match[2];
+          if (id === undefined || ids.has(id)) continue;
+          if (DELIBERATELY_DEAD.get(id)?.docs.includes(doc) === true) continue;
+          dead.push(`${doc}:${String(i + 1)} cites "${id}", which is not a record in this dataset`);
+        }
+      }
+      expect(dead).toStrictEqual([]);
+    });
+  }
+
+  it("every deliberately-dead id is still absent, and still carries its reason", () => {
+    // If one of these comes back into the dataset the exemption is a lie, and
+    // worse, it stops covering whatever it was written for.
+    for (const [id, { docs, why }] of DELIBERATELY_DEAD) {
+      expect(ids.has(id), `${id} is exempted as dead but the dataset now holds it`).toBe(false);
+      expect(why.length, `${id} needs a reason`).toBeGreaterThan(20);
+      expect(docs.length, `${id} needs at least one document`).toBeGreaterThan(0);
+      // An exemption for a document that no longer cites the id is dead weight,
+      // and dead weight in an allowlist is how an allowlist widens unnoticed.
+      for (const doc of docs) {
+        expect(read(doc), `${doc} no longer cites ${id}; drop the exemption`).toContain(id);
+      }
+    }
+  });
+});
+
+describe("the gap table lists every commune with no postal code", () => {
+  // docs/DATA_PROVENANCE.md carried 27 of the 48 rows through the whole of v2 --
+  // the count that ADR-018's corrections made stale -- and closed with
+  // "Twenty-seven rows", spelled as a word, so no digit pattern in the facts
+  // gate could ever have matched it. The table is the public invitation to send
+  // a citation for a missing code, so a short table asks for less than it should.
+  it("docs/DATA_PROVENANCE.md names all 48", () => {
+    const doc = read("docs/DATA_PROVENANCE.md");
+    const absent = COMMUNES_MISSING_POSTAL_CODE.filter((id) => !doc.includes(`\`${id}\``));
+    expect(absent, "missing from the gap table in docs/DATA_PROVENANCE.md").toStrictEqual([]);
+    expect(COMMUNES_MISSING_POSTAL_CODE).toHaveLength(MISSING_POSTAL_CODE_COUNT);
+  });
+
+  it("states that count in digits, so the facts gate can see it", () => {
+    // The spelled-out numeral is what let the wrong figure survive. Any document
+    // that states this count must state it in digits.
+    const doc = read("docs/DATA_PROVENANCE.md");
+    const spelled = /\b(?:twenty|thirty|forty|fifty)[- ](?:one|two|three|four|five|six|seven|eight|nine)? ?rows\b/i;
+    expect(spelled.test(doc), "write the row count in digits, not words").toBe(false);
+  });
+});
 
 describe("the LAST_VERIFIED badge", () => {
   // A verification date is the one thing none of the competing datasets
@@ -451,6 +577,8 @@ describe("every documented count comes from shared/facts.json", () => {
       communesSharingACode: number;
       maxCommunesPerCode: number;
     };
+    records: { total: number; ids: number };
+    searchKeys: { total: number; distinct: number; duplicates: number; distinctDairaNames: number };
     corrections: { total: number; withdrewCode: number; reassignedCode: number };
   };
 
@@ -468,20 +596,39 @@ describe("every documented count comes from shared/facts.json", () => {
     expect(facts.lastVerified).toBe(LAST_VERIFIED);
   });
 
-  // The two causes must still partition the gaps, in the data and not only in
-  // the prose that explains them.
-  it("the two causes of a missing code partition the 48", () => {
-    expect(facts.postal.missingNeverPublished + facts.postal.missingWithdrawn).toBe(
-      facts.postal.missing,
+  // These two were TAUTOLOGIES until 2027-01-02, and green by algebra.
+  //
+  // `buildFacts` defines missingNeverPublished = missing - withdrawn and
+  // missingWithdrawn = withdrawn, so the first asserted (m - w) + w === m and
+  // w === w. The second asserted withCode + (total - withCode) === total. Both
+  // would have stayed green through any corruption of the underlying data,
+  // which is the one thing a gate must not do.
+  //
+  // They now compare facts.json against the DATASET and the correction LEDGER --
+  // two independent artifacts - so the identity has something to fail against.
+  it("the two causes of a missing code partition the 48, against the ledger", () => {
+    const communes = getCommunes();
+    const missing = communes.filter((commune) => commune.postalCode === null);
+    expect(facts.postal.missing).toBe(missing.length);
+    expect(facts.postal.withCode).toBe(communes.length - missing.length);
+
+    const ledger = JSON.parse(read("data/raw/postal-corrections.json")) as {
+      corrections: readonly { readonly postalCodeTo: string | null }[];
+    };
+    const withdrew = ledger.corrections.filter((entry) => entry.postalCodeTo === null).length;
+    expect(facts.postal.missingWithdrawn, "withdrawn gaps must equal the ledger's null-to rows").toBe(
+      withdrew,
     );
-    expect(facts.corrections.withdrewCode).toBe(facts.postal.missingWithdrawn);
+    expect(facts.postal.missingNeverPublished).toBe(missing.length - withdrew);
   });
 
-  it("coded and missing communes sum to the commune count", () => {
-    expect(facts.postal.withCode + facts.postal.missing).toBe(facts.counts.communes);
+  it("coded and missing communes sum to the commune count, counted from the data", () => {
+    const communes = getCommunes();
+    expect(facts.counts.communes).toBe(communes.length);
+    expect(facts.postal.withCode + facts.postal.missing).toBe(communes.length);
   });
 
-  const { postal, counts, corrections } = facts;
+  const { postal, counts, corrections, records, searchKeys } = facts;
 
   /** [what the number means, how a document phrases it, the only right answer] */
   const CLAIMS: readonly (readonly [string, RegExp, number])[] = [
@@ -524,6 +671,53 @@ describe("every documented count comes from shared/facts.json", () => {
 
     // --- the correction ledger ---
     ["corrected communes", /of (\d+) daira corrections/g, corrections.total],
+
+    // --- record and id totals ---
+    //
+    // These four classes were documented in more than twenty places and every
+    // one of them was wrong after the v3 recount, because ADR-022's gate only
+    // ever looked at postal-code claims. The id count is the worst of them: a
+    // reader who trusts "all 2107 ids" and writes a length assertion gets a
+    // green test against a number the dataset stopped holding.
+    ["records in the dataset", /\b(\d+) records x 2 language layers/g, records.total],
+    ["records in the dataset", /all (\d+) records\b/g, records.total],
+    ["records in the dataset", /record in (\d+) where/g, records.total],
+    ["records in the dataset", /\bin (\d+) has an English exonym/g, records.total],
+    ["records in the dataset", /one record in (\d+)\b/g, records.total],
+    ["records in the dataset", /Freezing (\d+) records/g, records.total],
+    ["records in the dataset", /but one record in (\d+)\b/g, records.total],
+    ["records in the dataset", /\b(\d+) records, so a `__dict__`/g, records.total],
+    ["records in the dataset", /\b(\d+) duplicate English strings/g, records.total],
+
+    ["synthesized record ids", /all (\d+) ids/g, records.ids],
+    ["synthesized record ids", /\b(\d+) ids, in\b/g, records.ids],
+    ["synthesized record ids", /Two ids out of (\d+)/g, records.ids],
+    ["synthesized record ids", /Two ids in (\d+)/g, records.ids],
+    ["synthesized record ids", /(\d+) wrong ids out of/g, 2],
+    ["synthesized record ids", /ids out of (\d+)\b/g, records.ids],
+    ["synthesized record ids", /\b(\d+) record ids and\b/g, records.ids],
+    ["synthesized record ids", /Synthesized ids \| (\d+), all unique/g, records.ids],
+    ["synthesized record ids", /the (\d+) synthesized ids/g, records.ids],
+    ["synthesized record ids", /All (\d+) synthesized ids/g, records.ids],
+    ["synthesized record ids", /every one of the (\d+) ids/gi, records.ids],
+
+    ["search keys", /= (\d+) keys\b/g, searchKeys.total],
+    ["search keys", /\b(\d+) keys by digest/g, searchKeys.total],
+    ["search keys", /all (\d+) keys\b/g, searchKeys.total],
+    ["search keys", /the (\d+)-key search corpus/g, searchKeys.total],
+    ["search keys", /\b(\d+) object literals/g, searchKeys.total],
+    ["search keys", /over all (\d+) keys/g, searchKeys.total],
+    ["search keys", /scanning (\d+) keys/g, searchKeys.total],
+    ["search keys", /ANY of the (\d+) keys/g, searchKeys.total],
+    ["search keys", /the (\d+) keys that/g, searchKeys.total],
+    ["search keys", /a \.sort\(\) over (\d+)/g, searchKeys.total],
+    ["search keys", /\((\d+) keys, 3055 distinct\)/g, searchKeys.total],
+
+    ["duplicate search keys", /\b(\d+) of the 4336 keys are duplicates/g, searchKeys.duplicates],
+
+    ["distinct daira names", /only (\d+) distinct daira names/g, searchKeys.distinctDairaNames],
+    ["distinct daira names", /carry only (\d+) distinct daira names/g, searchKeys.distinctDairaNames],
+    ["distinct daira names", /over only (\d+) distinct names/g, searchKeys.distinctDairaNames],
 
     // The tier counts are deliberately NOT pinned by a bold-number pattern.
     // "**58 wilayas**" and "**48 wilayas**" are the pre-reform maps, stated

@@ -66,6 +66,33 @@ const derived = [...new Set(communes.map((c) => c.nom_fr))]
 export const COMMUNE_ONLY_SENTINELS = [...PINNED, derived];
 
 /**
+ * Strings that appear in the DAIRA data and nowhere in the wilaya data.
+ *
+ * `assert-bundle.mjs` promised to catch "the commune or daira array" leaking into
+ * a wilayas-only bundle and only ever checked for communes -- so a `DAIRAS` leak
+ * was caught by the byte ceiling alone, which is a weaker and much less legible
+ * signal than a named string. The daira array is a fifth the size of the commune
+ * one, so a ceiling tuned to catch communes can miss it entirely.
+ *
+ * Derived by the same stable rule: the longest daira name that occurs nowhere in
+ * the wilaya file, ties broken alphabetically. Length matters for the same
+ * reason -- a short name can occur incidentally inside an unrelated string.
+ */
+const dairaNames = [...new Set(JSON.parse(dairasText).dairas.map((d) => d.nom_fr))];
+const dairaOnly = dairaNames
+  .filter((name) => !wilayasText.includes(name))
+  .sort((a, b) => b.length - a.length || a.localeCompare(b));
+
+export const DAIRA_ONLY_SENTINELS = [
+  // Two, not one: a daira id as well as a name, because the id carries the
+  // wilaya prefix and so also proves the ATTRIBUTION travelled, not just the text.
+  dairaOnly[0],
+  JSON.parse(dairasText)
+    .dairas.map((d) => `${d.wilaya_code}-${d.nom_fr.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`)
+    .find((id) => !wilayasText.includes(id) && !communes.some((c) => c.nom_fr === id)),
+].filter((s) => typeof s === "string" && s.length > 0);
+
+/**
  * Strings that MUST be present in any bundle carrying real wilaya data.
  *
  * These make the wilaya-side assertion two-sided. Checking only that commune

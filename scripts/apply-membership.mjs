@@ -23,6 +23,20 @@
 //   --check    report what would change, write nothing, exit 1 if anything would
 //
 // IDEMPOTENT. A row whose commune already sits in its `to` wilaya is skipped.
+// Re-ordering rows in the ledger is NOT a no-op, though: a moved commune is
+// appended to its destination daira and a new daira is pushed onto the wilaya,
+// so row order decides document order, and therefore `shared/fixtures/ids.json`
+// and the dataset snapshot. Harmless, but it shows up as a large diff.
+//
+// WHAT THE GATES BELOW DO NOT PROVE. Gate 1 checks that the LEDGER is balanced.
+// Gate 2 checks the resulting per-wilaya counts against the figures stated in
+// the law's own articles. A ledger that swaps the WRONG four communes between 28
+// and 68 satisfies both exactly -- that is by construction the class of error
+// that made this script necessary. Name-level truth lives in
+// `shared/fixtures/loi-26-06-membership.json` and is asserted by
+// `tests/law-membership.test.ts`, a separate artifact run by a separate command.
+// These gates catch a malformed or half-applied ledger; they do not and cannot
+// tell you the ledger names the right communes.
 //
 // THE DAIRA LAYER IS A CONSEQUENCE HERE, NOT A CHOICE. Loi 26-06 defines
 // wilaya -> commune and says nothing about daïras; this project's daïra layer
@@ -71,6 +85,15 @@ function locate(name) {
 // An unbalanced ledger would change a wilaya's commune count, and the law states
 // that count explicitly. Checked before anything moves.
 {
+  // A duplicated row is caught here rather than later: today it happens to trip
+  // the net check, but only because the duplicate is unpaired. Two duplicated
+  // rows in opposite directions would balance and slip through.
+  const seen = new Set();
+  for (const m of moves) {
+    if (seen.has(m.commune)) problems.push(`ledger names "${m.commune}" more than once`);
+    seen.add(m.commune);
+  }
+
   const net = new Map();
   for (const m of moves) {
     net.set(m.from, (net.get(m.from) ?? 0) - 1);
@@ -118,6 +141,11 @@ if (problems.length > 0) {
   console.error(`apply-membership --check: ${planned.length} move(s) outstanding`);
   process.exitCode = 1;
 } else {
+  // Set if a row turns out to be unapplicable once mutation has begun. The loop
+  // stops and the write is skipped: a half-applied set of moves on disk is worse
+  // than none, because the next --check would report "nothing outstanding".
+  let aborted = false;
+
   for (const { move } of planned) {
     // RE-LOCATE, rather than reusing the index found during planning. Three of
     // these fourteen communes share a daïra (El Houamed, Khoubana and M'cif all
@@ -125,7 +153,23 @@ if (problems.length > 0) {
     // others and a stale index removes the wrong element -- which duplicates one
     // commune and loses another while keeping the total plausible. Gate 2 caught
     // exactly that during development: 1545 communes instead of 1541.
-    const [hit] = locate(move.commune);
+    const hits = locate(move.commune);
+    // Re-verified, not assumed. Planning happened before any mutation, so the
+    // only safe thing to carry across is the NAME; everything else is looked up
+    // again here. Without this, an earlier row that somehow removed or
+    // duplicated this commune surfaces as `hit.daira` of undefined -- a
+    // TypeError with no context -- instead of a sentence naming the row.
+    if (hits.length !== 1 || hits[0].wilaya.wilaya_num !== move.from) {
+      console.error(
+        `${SOURCE}: "${move.commune}" was in wilaya ${move.from} when the moves were planned and ` +
+          `is now in ${hits.length === 1 ? String(hits[0].wilaya.wilaya_num) : `${hits.length} places`}. ` +
+          `An earlier row in the ledger changed it. NOTHING WAS WRITTEN.`,
+      );
+      process.exitCode = 1;
+      aborted = true;
+      break;
+    }
+    const hit = hits[0];
     const [commune] = hit.daira.communes.splice(hit.index, 1);
     const target = wilayaOf(move.to);
     let daira = target.dairas.find((d) => d.nom_fr === hit.daira.nom_fr);
@@ -174,7 +218,9 @@ if (problems.length > 0) {
     }
   }
   if (communeTotal !== 1541) after.push(`commune total is ${communeTotal}, expected 1541`);
-  if (after.length > 0) {
+  if (aborted) {
+    console.error("apply-membership: aborted part-way — NOTHING WAS WRITTEN");
+  } else if (after.length > 0) {
     for (const a of after) console.error(a);
     console.error("apply-membership: post-conditions failed — NOTHING WAS WRITTEN");
     process.exitCode = 1;

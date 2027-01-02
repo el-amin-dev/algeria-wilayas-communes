@@ -50,7 +50,7 @@ const POSTAL_RE = /^\d{5}$/;
  * ```ts
  * isWilayaCode(19);    // → true   — Setif
  * isWilayaCode(19.0);  // → true   — JavaScript has one number type; 19.0 === 19
- * isWilayaCode(69);    // → true   — Messaad, the last code
+ * isWilayaCode(69);    // → true   — El Abiodh Sidi Cheikh, the last code
  * isWilayaCode("19");  // → false  — a string from a form field
  * isWilayaCode(70);    // → false
  * isWilayaCode(19.5);  // → false

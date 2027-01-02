@@ -170,7 +170,7 @@ A reader learns the shape once. Mixed examples make every module look like a dif
 
 Four exceptions stay, because in each the specific value *is* the fact being shown: the frozen v1
 README examples (`16`, `"16000"`, `"adrar"`), which are pinned as tests; `16` → `Algiers`, the only
-record in 2176 where `nom_en !== nom_fr`; `6` → `codeText` `"06"`, which is why `codeText` exists;
+record in 2168 where `nom_en !== nom_fr`; `6` → `codeText` `"06"`, which is why `codeText` exists;
 and the reform API, where `parentWilaya` only exists on codes 59–69 and `68`/`69` under `17` Djelfa
 is the one candidate row showing a single mère splitting into two — the reason
 `resolveCurrentWilaya` returns an array.
@@ -311,9 +311,19 @@ Proven on bytes rather than inferred from the totals — an esbuild bundle of no
 | root, `getWilayas` only | 64.8 kB | **shaken out** | **still present** |
 | `/wilayas`, `getWilayas` only | 2.1 kB | absent | absent |
 
-So tree-shaking is working — it removes the 4352-key search corpus and the reform resolvers — and it
+So tree-shaking is working — it removes the 4336-key search corpus and the reform resolvers — and it
 still cannot remove the commune table, because `asof.ts` references it unconditionally. The 30×
 difference between rows two and three is the entire case for the split.
+
+> **⚠️ Superseded in part, 2027-01-02.** The second row is now **3.06 kB**, not 64.8 kB. "It cannot
+> remove the commune table" was half right. `asof.ts` referencing the table unconditionally was
+> real, and splitting the record-level views into `asof-records.ts` fixed it — and changed nothing,
+> because the binding constraint was elsewhere: `api.ts` ran `Object.freeze(COMMUNES)` at module
+> scope, a statement that executes on import and that no bundler may drop. `sideEffects: false` does
+> not help, because it permits dropping an unused MODULE and `api.ts` is never unused. Moving the
+> freeze to the point where the array is handed out keeps the guarantee and releases the data.
+> **The case for the tier split stands on its own** — `/wilayas` is still the smaller import at
+> 2.35 kB — but the 30× penalty for using the root was a defect, not a law.
 
 So `src/tiers/{wilayas,dairas,communes}.ts` reimplement their tier over the generated data, behind
 thin entry barrels. `tsup`'s `splitting: false` already gives every entry its own copy of everything,
@@ -362,7 +372,7 @@ Implemented from that description, two real records come out wrong:
 | `B. B. Arreridj` | `b.-b.-arreridj` | `b-b-arreridj` |
 | `Z'barbar (El Isseri )` | `zbarbar-(el-isseri-)` | `zbarbar-el-isseri` |
 
-Two ids in 2107. Nothing crashes, no test fails on its own, and a consumer joining the npm and PyPI
+Two ids in 2099. Nothing crashes, no test fails on its own, and a consumer joining the npm and PyPI
 datasets on `id` gets two silent mismatches.
 
 **Decision.** `shared/` is a first-class tier, in three layers:
@@ -375,8 +385,8 @@ datasets on `id` gets two silent mismatches.
 
 The fixtures are ordinary build outputs — written by `pnpm build:data`, verified by `--check`, swept
 for orphans — so a behaviour change that is not reflected in them fails the build. `ids.json` is the
-exhaustive slug proof (all 2107). `normalize.json` carries named edge cases plus a SHA-256 of the
-sorted key set, so a port can prove all 4352 keys match without shipping a second copy of them.
+exhaustive slug proof (all 2099). `normalize.json` carries named edge cases plus a SHA-256 of the
+sorted key set, so a port can prove all 4336 keys match without shipping a second copy of them.
 `search.json` records full ordered results with scores for 35 queries.
 
 `schema/` and `scripts/validate.py` moved into the tier as well, since both were already
@@ -384,7 +394,7 @@ language-neutral. `validate.py` moved **byte-identically**, so the standing inva
 deliberately independent second opinion in another language survives untouched.
 
 **It paid for itself immediately.** The Python port was written against the fixtures and matched on
-the first run: 2107 ids, 4352 keys by digest, and all 35 search cases including scores and ordering.
+the first run: 2099 ids, 4336 keys by digest, and all 35 search cases including scores and ordering.
 
 **Given up:** `build-data.ts` now owns files outside `packages/js`, and its `main()` had to become
 async — the search fixture is produced by running the real `search()`, which reads the generated
@@ -484,7 +494,7 @@ Python 3.8 reached end of life in October 2024.
 
 **`slots=True` was considered and rejected**, so nobody re-opens it. It is the shape the record
 model wants, but it landed in `dataclasses` in 3.10. The memory it costs to go without is
-**bounded** — 2176 records, so a `__dict__` per instance is a few hundred KB, noise beside the
+**bounded** — 2168 records, so a `__dict__` per instance is a few hundred KB, noise beside the
 parsed JSON already resident. The install-base cost of dropping 3.9 is *not* bounded: it is every
 user on a distro Python. And `slots=True` is a pure optimization with no API effect, so it drops in
 unchanged the moment the floor moves.
@@ -1120,7 +1130,22 @@ each wilaya's commune **names** against the list in the law.
    Rogassa, Labiodh Sidi Cheikh and Chellala straddled a boundary they never actually straddled.
    Once every commune is where the law puts it, those collapse and 558 remains, over the same 545
    distinct names. For reference, `geoalgeria` gives the official post-reform count as 564.
-4. **Transliteration differences are out of scope and deliberately left.** After the moves, the
+4. **The spelling map is itself gated, because it is an escape hatch.** An alias
+   is the one way to make a `missing`/`extra` failure go away without touching
+   data, so a maintainer facing a real membership error could silence it by
+   adding one row. The test therefore also asserts that **no other commune in the
+   same wilaya folds closer to the law's spelling than the mapped one does**.
+   This was not hypothetical: the fixture's first commit had four Médéa rows
+   forming a 4-cycle, because the map was generated by a greedy pass in list
+   order — `Deux Bassins` took the best remaining candidate and pushed three
+   correct pairs one step down the chain. Set comparison cannot see a permutation
+   inside one wilaya's set, which is the same blind spot as the balanced swaps,
+   one level down. The one genuine translation (`Deux Bassins` → `El Haoudane`,
+   الحوضين, "the two basins" — the law prints the French name, the dataset the
+   Arabic one) is exempt from the closest-match rule by an explicit, justified
+   declaration, and the exemption list is gated in turn: an entry that would pass
+   the rule anyway is rejected as special pleading.
+5. **Transliteration differences are out of scope and deliberately left.** After the moves, the
    remaining gap to the law is thirteen spellings — `Bouti Sayah`/`Bouti Sayeh`,
    `Hammam Dhalaa`/`Hammam Dalaa`, `Aïn El Meleh`/`Ain El Melh`, `El Meharra`/`El Mehara` and so
    on. Every commune id derives from its French name, so changing a spelling changes an id, and

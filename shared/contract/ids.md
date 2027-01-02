@@ -12,7 +12,7 @@ That distinction matters to anyone putting one in a database column: the id is
 without a major version — but it is not a legal identifier and should not be
 presented as one.
 
-Fixture: [`shared/fixtures/ids.json`](../fixtures/ids.json) — all 2107 ids, in
+Fixture: [`shared/fixtures/ids.json`](../fixtures/ids.json) — all 2099 ids, in
 document order.
 
 ## Composition

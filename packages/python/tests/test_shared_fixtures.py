@@ -51,7 +51,7 @@ def _result_rows(results: Any) -> list[dict[str, Any]]:
 class TestIdsFixture:
     """``ids.json`` - the exhaustive proof of the slug rule.
 
-    All 2107 synthesized ids, in document order. A port that gets the slug rule
+    All 2099 synthesized ids, in document order. A port that gets the slug rule
     even slightly wrong diverges here on a named record instead of silently
     minting a database column that will not join.
     """

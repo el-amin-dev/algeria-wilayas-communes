@@ -113,20 +113,22 @@ const HAND_MAINTAINED_OUTPUTS: ReadonlySet<string> = new Set([
 
 /** Ground truth for the current dataset. Assertions 1, 3, 4 and 9 pin these. */
 const EXPECTED_WILAYA_COUNT = 69;
-// 566, not 591. Twenty-five invented daira containers have been removed by the
-// correction ledger (data/raw/postal-corrections.json, docs/DECISIONS.md
-// ADR-018) -- each held exactly one commune that the upstream name-join had
-// filed under another wilaya's daira. The commune count is UNCHANGED at 1541:
-// nothing was deleted, twenty-five records were re-parented.
+// 558, and it got here in two steps. Both are ledger arithmetic, not free
+// parameters: A21-A24 fail the build if the data and a ledger disagree, so this
+// number only ever moves alongside a cited entry.
 //
-// Lower this only alongside a ledger entry. Every removal is cited, and A21-A24
-// fail the build if the data and the ledger disagree, so this number is not a
-// free parameter -- it is the ledger's arithmetic consequence.
-// 558, not 566. The eight daira entries that were double-counted -- each split
-// across a wilaya boundary purely BECAUSE fourteen communes sat in the wrong
-// wilaya -- collapse into four once every commune is where Loi 26-06 puts it.
-// A daira is counted once per wilaya it has communes in, and these four never
-// straddled a boundary. See ADR-024 and data/raw/commune-membership-corrections.json.
+//   591 -> 566  ADR-018, data/raw/postal-corrections.json. Twenty-five invented
+//               daira containers removed, each holding exactly one commune that
+//               the upstream name-join had filed under another wilaya's daira.
+//   566 -> 558  ADR-024, data/raw/commune-membership-corrections.json. Eight
+//               entries were being double-counted -- each appeared to straddle a
+//               wilaya boundary only BECAUSE fourteen communes sat in the wrong
+//               wilaya -- and collapse into four once every commune is where
+//               Loi 26-06 puts it. A daira is counted once per wilaya it has
+//               communes in, and these four never straddled a boundary at all.
+//
+// The commune count is UNCHANGED at 1541 through both: nothing was ever deleted,
+// records were re-parented.
 const EXPECTED_DAIRA_COUNT = 558;
 const EXPECTED_COMMUNE_COUNT = 1541;
 
@@ -1097,7 +1099,7 @@ interface Model {
  *
  * English names are `override ?? nom_fr`. `nom_en` differs from `nom_fr` for
  * exactly ONE record in the whole dataset (wilaya 16, Alger → Algiers), so
- * shipping 2176 duplicate English strings would be ~99.9% wasted payload.
+ * shipping 2168 duplicate English strings would be ~99.9% wasted payload.
  *
  * Carries assertions 5, 17, 18 and 19.
  */
@@ -1385,7 +1387,12 @@ function emitMeta(model: Model): string {
  * but only the first kind is this project's own doing, and the documentation
  * says so in both languages.
  */
-function buildFacts(model: Model, corrections: readonly CorrectionEntry[]): Record<string, unknown> {
+function buildFacts(
+  model: Model,
+  corrections: readonly CorrectionEntry[],
+  searchKeyCount: number,
+  distinctSearchKeys: number,
+): Record<string, unknown> {
   const withPostalCode = model.communes.filter((commune) => commune.postalCode !== null).length;
   const missing = model.communes.length - withPostalCode;
 
@@ -1425,12 +1432,26 @@ function buildFacts(model: Model, corrections: readonly CorrectionEntry[]): Reco
       maxCommunesPerCode: sharedCodes.length === 0 ? 1 : Math.max(...perCode.values()),
     },
     // The record total and the search-key counts are documented constantly --
-    // "all 2176 records", "4352 keys", "1347 of them duplicates" -- and all
+    // "all 2168 records", "4336 keys", "1347 of them duplicates" -- and all
     // three were wrong. The first two because the daira count changed (ADR-024);
     // the third was wrong BEFORE that, at 1347 against an actual 1297, which no
     // gate had a claim pattern for. They are facts now.
     records: {
       total: model.wilayas.length + model.dairas.length + model.communes.length,
+      // Every daira and commune id. Wilayas have a government `code`, not a
+      // synthesized id, which is why this is not the record total.
+      ids: model.dairas.length + model.communes.length,
+    },
+    // `shared/fixtures/normalize.json` carries the same three numbers and is
+    // itself generated, so these exist to give the DOCUMENTATION gate something
+    // to match sentence shapes against. "1347 of the keys are duplicates" was
+    // wrong for two releases -- against an actual 1297, and 1281 now -- purely
+    // because no pattern looked for it.
+    searchKeys: {
+      total: searchKeyCount,
+      distinct: distinctSearchKeys,
+      duplicates: searchKeyCount - distinctSearchKeys,
+      distinctDairaNames: new Set(model.dairas.map((d) => d.name.fr)).size,
     },
     corrections: {
       total: corrections.length,
@@ -1534,6 +1555,7 @@ function emitWilayas(model: Model): string {
 }
 
 function emitDairas(model: Model): string {
+  const distinctDairaNames = new Set(model.dairas.map((d) => d.name.fr)).size;
   const rows = model.dairas.map(
     (daira) =>
       `  { id: ${tsString(daira.id)}, wilaya: ${daira.wilaya}, name: ${tsName(daira.name)}, ` +
@@ -1545,7 +1567,11 @@ function emitDairas(model: Model): string {
     "// for a daira. Only a wilaya `code` is a real government identifier.",
     "//",
     '// An id is `<wilaya code>-<slug(daira nom_fr)>`, e.g. "16-baraki". The wilaya',
-    "// prefix is not decoration: there are only 545 distinct daira names for 566",
+    // Counted, not typed. This line read "545 distinct daira names for 566" for
+    // two releases and survived the v3 recount to 558 because it is a STRING in
+    // a generator -- the one place a hardcoded count is least visible and most
+    // authoritative, since it ships inside the generated file itself.
+    `// prefix is not decoration: there are only ${String(distinctDairaNames)} distinct daira names for ${String(model.dairas.length)}`,
     "// daïras. The ids are stable by promise, and a consumer who puts one in a",
     "// database column needs to know it is ours, not the government's.",
     "",
@@ -1634,7 +1660,7 @@ function emitCommunes(model: Model): string {
  *
  * `kind` is the low-order pair of bits and the array index is everything above
  * the language bit, so a reference is one small integer rather than an object:
- * 4352 object literals in the module graph would dominate the generated file
+ * 4336 object literals in the module graph would dominate the generated file
  * and allocate on every module evaluation.
  *
  *   ref = (index << 3) | (kind << 1) | lang
@@ -1667,10 +1693,10 @@ interface SearchEntry {
 /**
  * Builds the sorted key/ref pair list.
  *
- * Two layers only — `fr` and `ar`, 2176 records each, 4352 keys. There is
+ * Two layers only — `fr` and `ar`, 2168 records each, 4336 keys. There is
  * deliberately NO `en` layer: `name.en` differs from `name.fr` for exactly one
  * record in the whole dataset (wilaya 16, `Alger` / `Algiers`), so a third full
- * layer would add 2176 keys — roughly a third of the index's bytes — to serve a
+ * layer would add 2168 keys — roughly a third of the index's bytes — to serve a
  * single record. `lang: "en"` searches the `fr` keys plus `EN_OVERRIDES`
  * instead, which is a real bundle saving and no public-API change.
  */
@@ -1686,14 +1712,14 @@ function collectSearchEntries(model: Model): SearchEntry[] {
   model.dairas.forEach((daira, index) => add(daira.name, index, SEARCH_KIND_DAIRA));
   model.communes.forEach((commune, index) => add(commune.name, index, SEARCH_KIND_COMMUNE));
 
-  // Sorted at BUILD time, which is itself the optimization: a .sort() over 4352
+  // Sorted at BUILD time, which is itself the optimization: a .sort() over 4336
   // strings on the first search would cost more than every query the process
   // will ever run. The sort order IS the prefix index — no trie is shipped or
   // built, only two binary searches over this array at run time.
   //
   // The tie-break on `ref` is not cosmetic. `Array.prototype.sort` is only
   // guaranteed stable within one engine version, and 1347 of these keys are
-  // duplicates (4352 keys, 3055 distinct). Without the tie-break the emitted
+  // duplicates (4336 keys, 3055 distinct). Without the tie-break the emitted
   // bytes could differ between Node versions, which would break the
   // byte-identity discipline every other emitter in this file holds to.
   //
@@ -1742,6 +1768,13 @@ function collectEnOverrides(model: Model): SearchEntry[] {
 }
 
 function emitSearchKeys(model: Model): string {
+  // Same reason as emitDairas: these two figures were emitted as literals and
+  // both were wrong after the v3 recount -- 2176 records became 2168 and 4352
+  // keys became 4336 -- leaving two generated files contradicting the
+  // hand-written module beside them. A sweep that replaces the old numbers with
+  // the new ones also rewrites a sentence like this one into nonsense, which is
+  // why the figures now come from `model` and this comment names no count.
+  const recordTotal = model.wilayas.length + model.dairas.length + model.communes.length;
   const entries = collectSearchEntries(model);
   const overrides = collectEnOverrides(model);
 
@@ -1774,7 +1807,7 @@ function emitSearchKeys(model: Model): string {
     "/**",
     " * Normalized search keys, sorted ascending by UTF-16 code unit.",
     " *",
-    " * 2176 records x 2 language layers (fr, ar) = 4352 keys. There is no `en`",
+    ` * ${String(recordTotal)} records x 2 language layers (fr, ar) = ${String(keyRows.length)} keys. There is no \`en\``,
     " * layer: `name.en` differs from `name.fr` for exactly one record in the",
     ' * dataset, so `lang: "en"` searches these keys plus `EN_OVERRIDES`.',
     " *",
@@ -1793,7 +1826,7 @@ function emitSearchKeys(model: Model): string {
     " *   kind  bits 1..2 0 = wilaya, 1 = daira, 2 = commune",
     " *   index bits 3..  position in WILAYAS / DAIRAS / COMMUNES",
     " *",
-    " * Packed integers rather than objects: 4352 object literals would dominate",
+    ` * Packed integers rather than objects: ${String(keyRows.length)} object literals would dominate`,
     " * this file's bytes and allocate on every module evaluation.",
     " */",
     "export const SEARCH_REFS: readonly number[] = [",
@@ -1905,9 +1938,9 @@ const SEARCH_FIXTURE_CASES: ReadonlyArray<{
 /**
  * Inputs that pin the slug rule's edges.
  *
- * `ids.json` is already the exhaustive proof — all 2107 ids are derived through
+ * `ids.json` is already the exhaustive proof — all 2099 ids are derived through
  * `slug()` — so this table exists for the cases that would otherwise only be
- * observable as a diff in a 2107-line file, and it names what each one tests.
+ * observable as a diff in a 2099-line file, and it names what each one tests.
  */
 const SLUG_FIXTURE_CASES: readonly string[] = [
   "Sidi M'hamed", // apostrophe deleted, not hyphenated
@@ -1991,7 +2024,7 @@ function emitSlugFixture(): unknown {
  * The normalize fixture: named edge cases, plus a digest of the whole key set.
  *
  * The digest is what makes this exhaustive without shipping a second copy of
- * the 4352 keys that `search-keys.ts` already holds. A mismatch says "your
+ * the 4336 keys that `search-keys.ts` already holds. A mismatch says "your
  * normalizer disagrees somewhere"; the named cases above are what localize it,
  * and the cross-language test diffs the actual keys when one is needed.
  */
@@ -2060,7 +2093,7 @@ function emitGroundTruthFixture(model: Model): unknown {
       dairaWilayaNamePairs: new Set(model.dairas.map((d) => `${d.wilaya} ${d.name.fr}`)).size,
       distinctDairaNames: new Set(model.dairas.map((d) => d.name.fr)).size,
     },
-    // Exactly one record in 2176 has an English exonym.
+    // Exactly one record in 2168 has an English exonym.
     exonyms,
     // The 27 communes published without a postal code. They cannot be filled —
     // no available source has them — and inventing one would end the package's
@@ -3052,6 +3085,8 @@ async function main(): Promise<void> {
   }
 
   // Phases 3 and 6
+  const searchEntries = collectSearchEntries(model);
+  const distinctSearchKeys = new Set(searchEntries.map((entry) => entry.key)).size;
   const outputs = [
     ...projectJsonOutputs(source),
     ...emitTypeScriptOutputs(model, source, reform),
@@ -3059,8 +3094,17 @@ async function main(): Promise<void> {
     ...exportOutputs(model),
     // Phase 6b. Last because it restates what the phases above produced, and
     // takes `corrections` — which no other emitter needs — to split the 48
-    // missing postal codes into withdrawn and never-published. See ADR-022.
-    { kind: "json", relPath: FACTS_REL, value: buildFacts(model, corrections) } as const,
+    // missing postal codes into withdrawn and never-published, plus the search
+    // key counts, which only exist once collectSearchEntries has run. See
+    // ADR-022 and ADR-024.
+    // Counted here rather than inside buildFacts so that the facts and the
+    // emitted `search-keys.ts` are the SAME count by construction: both come
+    // from one call to collectSearchEntries.
+    {
+      kind: "json",
+      relPath: FACTS_REL,
+      value: buildFacts(model, corrections, searchEntries.length, distinctSearchKeys),
+    } as const,
   ];
 
   // Phase 4, in two passes.

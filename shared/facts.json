@@ -20,7 +20,14 @@
     "maxCommunesPerCode": 2
   },
   "records": {
-    "total": 2168
+    "total": 2168,
+    "ids": 2099
+  },
+  "searchKeys": {
+    "total": 4336,
+    "distinct": 3055,
+    "duplicates": 1281,
+    "distinctDairaNames": 545
   },
   "corrections": {
     "total": 26,

@@ -5,9 +5,11 @@
  *
  * 1. **Every member is `readonly`, every array is `readonly T[]`.** That is the
  *    whole mutability contract for TypeScript consumers, and it costs zero
- *    runtime bytes. The three bulk arrays are additionally `Object.freeze`d in
- *    `api.ts` so plain-JavaScript consumers cannot `push` or `length = 0` the
- *    shared data. The individual records are **not** deep-frozen: that would be
+ *    runtime bytes. The bulk arrays are additionally `Object.freeze`d so
+ *    plain-JavaScript consumers cannot `push` or `length = 0` the shared data --
+ *    `WILAYAS` at module scope in `api.ts`, `DAIRAS` and `COMMUNES` at the point
+ *    `getDairas`/`getCommunes` hand them out, which keeps them out of the bundle
+ *    of a caller who only wants wilayas. The individual records are **not** deep-frozen: that would be
  *    ~6000 `Object.freeze` calls on the import path, which is exactly the
  *    import-time work the lazy-index invariant forbids. Residual hole, stated
  *    plainly: *records are typed `readonly`; mutating one from untyped
@@ -188,7 +190,7 @@ export interface Wilaya extends GeneratedWilaya {
    * "parentWilaya" in getWilaya(19)!;  // → false — Setif predates the reform
    * getWilaya(19)?.parentWilaya;       // → undefined
    * getWilaya(68)?.parentWilaya;       // → null   — Ain Oussara, not yet sourced
-   * getWilaya(69)?.parentWilaya;       // → null   — Messaad, not yet sourced
+   * getWilaya(69)?.parentWilaya;       // → null   — El Abiodh Sidi Cheikh, not yet sourced
    * ```
    */
   readonly parentWilaya?: WilayaCode | null;

@@ -140,7 +140,7 @@ export function getDaira(id: string): Daira | undefined {
  *
  * getDairasOfWilaya(19).length;                                   // → 20  (Setif)
  * getDairasOfWilaya(19).map((d) => d.id).includes("19-ain-azel"); // → true
- * getDairasOfWilaya(69).length;                                   // → 2   (Messaad)
+ * getDairasOfWilaya(69).length;                                   // → 3   (El Abiodh Sidi Cheikh)
  * ```
  *
  * @since 2.0.0

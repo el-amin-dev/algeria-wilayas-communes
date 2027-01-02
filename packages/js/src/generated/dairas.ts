@@ -3,7 +3,7 @@
 // for a daira. Only a wilaya `code` is a real government identifier.
 //
 // An id is `<wilaya code>-<slug(daira nom_fr)>`, e.g. "16-baraki". The wilaya
-// prefix is not decoration: there are only 545 distinct daira names for 566
+// prefix is not decoration: there are only 545 distinct daira names for 558
 // daïras. The ids are stable by promise, and a consumer who puts one in a
 // database column needs to know it is ours, not the government's.
 

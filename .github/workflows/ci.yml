@@ -146,7 +146,7 @@ jobs:
 
   # The two packages describe one dataset and must agree about it. Locally the
   # conformance and cross-language tests skip when packages/js/dist is absent,
-  # which means the assertion that actually matters -- that 2107 record ids and
+  # which means the assertion that actually matters -- that 2099 record ids and
   # every search result are identical across the two languages -- can silently
   # never run. This job has both toolchains, so it runs them for real.
   #
@@ -406,13 +406,25 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
+      # Counts are compared against the package's OWN exported constants, never a
+      # literal. The subpath step below asserted `!== 566` right through the v3
+      # data correction and would have failed every matrix leg on the PR: vitest,
+      # size-limit, lint:publish and pytest cannot see an assertion that lives
+      # only in a workflow file, so it rotted silently for a whole release.
+      #
+      # What these steps are for is "does the published artifact resolve, load and
+      # hand back the dataset". Whether the dataset is CORRECT is settled by
+      # build-data's gates, tests/dataset.test.ts and tests/law-membership.test.ts,
+      # which check it against ground truth and against the Journal Officiel. A
+      # literal here duplicated none of that and guaranteed a stale number at the
+      # next data change.
       - name: The built ESM entry must import
         run: |
           node --version
           node -e '
             import("./packages/js/dist/index.mjs").then((m) => {
-              if (m.getWilayas().length !== 69) throw new Error("wilayas != 69");
-              if (m.getCommunes().length !== 1541) throw new Error("communes != 1541");
+              if (m.getWilayas().length !== m.WILAYA_COUNT) throw new Error("wilayas != WILAYA_COUNT");
+              if (m.getCommunes().length !== m.COMMUNE_COUNT) throw new Error("communes != COMMUNE_COUNT");
               if (m.findByPostalCode("19018").length !== 1) throw new Error("19018 lookup broken");
               if (m.getCommune("19-ain-azel-ain-lahdjar") === undefined) throw new Error("canonical commune missing");
               if (m.search("setif")[0].score !== 1) throw new Error("search broken");
@@ -424,8 +436,8 @@ jobs:
         run: |
           node -e '
             const dz = require("./packages/js/dist/index.cjs");
-            if (dz.getWilayas().length !== 69) throw new Error("cjs wilayas != 69");
-            if (dz.getCommunes().length !== 1541) throw new Error("cjs communes != 1541");
+            if (dz.getWilayas().length !== dz.WILAYA_COUNT) throw new Error("cjs wilayas != WILAYA_COUNT");
+            if (dz.getCommunes().length !== dz.COMMUNE_COUNT) throw new Error("cjs communes != COMMUNE_COUNT");
             console.log("cjs ok on " + process.version);
           '
 
@@ -437,11 +449,17 @@ jobs:
               import("./packages/js/dist/dairas.mjs"),
               import("./packages/js/dist/communes.mjs"),
               import("./packages/js/dist/legacy.mjs"),
-            ]).then(([w, d, c, l]) => {
-              if (w.getWilayas().length !== 69) throw new Error("/wilayas broken");
-              if (d.getDairas().length !== 566) throw new Error("/dairas broken");
-              if (c.getCommunes().length !== 1541) throw new Error("/communes broken");
-              if (l.default.getWilayas().length !== 69) throw new Error("/legacy default export broken");
+              // The tiers export records, not counts, so the constants come from
+              // the root. That is fine here: this job imports the root in the step
+              // above anyway, and what is under test is that each SUBPATH resolves
+              // and returns its tier -- not that it does so in isolation, which is
+              // what benchmarks/treeshake-fixture measures.
+              import("./packages/js/dist/index.mjs"),
+            ]).then(([w, d, c, l, root]) => {
+              if (w.getWilayas().length !== root.WILAYA_COUNT) throw new Error("/wilayas broken");
+              if (d.getDairas().length !== root.DAIRA_COUNT) throw new Error("/dairas broken");
+              if (c.getCommunes().length !== root.COMMUNE_COUNT) throw new Error("/communes broken");
+              if (l.default.getWilayas().length !== root.WILAYA_COUNT) throw new Error("/legacy default export broken");
               console.log("subpaths ok on " + process.version);
             }).catch((e) => { console.error(e); process.exit(1); });
           '
@@ -491,8 +509,8 @@ jobs:
         run: |
           bun -e '
             const m = await import("./packages/js/dist/index.mjs");
-            if (m.getWilayas().length !== 69) throw new Error("wilayas != 69");
-            if (m.getCommunes().length !== 1541) throw new Error("communes != 1541");
+            if (m.getWilayas().length !== m.WILAYA_COUNT) throw new Error("wilayas != WILAYA_COUNT");
+            if (m.getCommunes().length !== m.COMMUNE_COUNT) throw new Error("communes != COMMUNE_COUNT");
             if (m.findByPostalCode("19018").length === 0) throw new Error("19018 not found");
             if (m.getCommune("19-ain-azel-ain-lahdjar") === undefined) throw new Error("canonical commune missing");
             console.log("bun esm ok");
@@ -502,8 +520,8 @@ jobs:
         run: |
           bun -e '
             const dz = require("./packages/js/dist/index.cjs");
-            if (dz.getWilayas().length !== 69) throw new Error("cjs wilayas != 69");
-            if (dz.getCommunes().length !== 1541) throw new Error("cjs communes != 1541");
+            if (dz.getWilayas().length !== dz.WILAYA_COUNT) throw new Error("cjs wilayas != WILAYA_COUNT");
+            if (dz.getCommunes().length !== dz.COMMUNE_COUNT) throw new Error("cjs communes != COMMUNE_COUNT");
             console.log("bun cjs ok");
           '
 

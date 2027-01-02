@@ -250,7 +250,7 @@ good = sales.merge(
 )
 len(good)  # 2
 good["commune_id"].tolist()
-# ['32-sidi-ameur-sidi-ameur', '64-sidi-ameur-sidi-ameur']
+# ['32-sidi-ameur-sidi-ameur', '68-sidi-ameur-sidi-ameur']
 ```
 
 The join key is the **(wilaya, commune) pair**, or `commune_id` if you store it. `validate="one_to_one"` turns a silent row explosion into an exception at the line that caused it.
@@ -451,8 +451,8 @@ def communes_of(code: int) -> list[dict]:
 Real responses:
 
 ```http
-POST /addresses {"wilaya": 32, "commune_id": "64-sidi-ameur-sidi-ameur", "line1": "..."}
-# 422 {"detail": "Sidi Ameur is in wilaya 64 (Bou Saada), not 32 (El Bayadh)."}
+POST /addresses {"wilaya": 32, "commune_id": "68-sidi-ameur-sidi-ameur", "line1": "..."}
+# 422 {"detail": "Commune 68-sidi-ameur-sidi-ameur is in wilaya 68 (Bou Saada), not 32. Wilaya 32 (El Bayadh) has its own Sidi Ameur: 32-sidi-ameur-sidi-ameur."}
 
 POST /addresses {"wilaya": 19, "commune_id": "19-ain-azel-ain-lahdjar",
                  "postal_code": "19019", "line1": "..."}
@@ -833,8 +833,8 @@ They ship as `postal_code=None` and are listed by id in `COMMUNES_MISSING_POSTAL
 | 48 Relizane | El Hassi | Ammi Moussa |
 | 48 Relizane | El Ouldja | Ammi Moussa |
 | 48 Relizane | Souk El Had | Thenia |
-| 64 Bou Saada | Sidi Ameur | Sidi Ameur |
-| 66 Ksar El Boukhari | Bouaiche | Chahbounia |
+| 68 Bou Saada | Sidi Ameur | Sidi Ameur |
+| 67 Ksar El Boukhari | Bouaiche | Chahbounia |
 
 ### The 2026 reform
 
@@ -866,7 +866,7 @@ REFORM.mapping_complete  # False
 get_wilayas()  # all 69 — the default, always works
 get_wilayas(as_of="69")  # the same 69
 get_wilayas(as_of="58")  # raises ReformMappingUnavailableError
-resolve_legacy_wilaya(69)  # raises — 69 Messaad's parent is unpublished
+resolve_legacy_wilaya(69)  # raises — 69 El Abiodh Sidi Cheikh's parent is unpublished
 resolve_current_wilaya(19)  # raises — which wilayas came out of 19 Setif
 
 if REFORM.mapping_complete:  # branch on this; do not catch the exception
@@ -991,7 +991,7 @@ Most Algeria datasets fail the first row. Many stop at the wilaya level, which m
 
 The [npm package of the same name](https://www.npmjs.com/package/algeria-wilayas-communes) ships the **same data under the same name**, published from the **same `v*` git tag** — so a version number means the same 1541 records on both registries.
 
-They are not merely similar: they return the same record ids, the same search scores and the same answers, enforced by shared conformance fixtures that both test suites run against, plus a test that diffs all 2107 ids across the two implementations. The rules both sides implement are written down once, in [`shared/contract/`](../../shared/contract/). Pick whichever language you are already in.
+They are not merely similar: they return the same record ids, the same search scores and the same answers, enforced by shared conformance fixtures that both test suites run against, plus a test that diffs all 2099 ids across the two implementations. The rules both sides implement are written down once, in [`shared/contract/`](../../shared/contract/). Pick whichever language you are already in.
 
 ## Source and issues
 

@@ -1164,7 +1164,7 @@ function compareScored(a: Scored, b: Scored): number {
  * // `Sidi Ameur` is both a daira and a commune in each of wilayas 32 and 64,
  * // so the unfiltered query returns four rows, not two.
  * search("sidi ameur").map((r) => r.wilaya.code);                    // → [32, 64, 32, 64]
- * search("sidi ameur", { kinds: ["commune"] }).map((r) => r.wilaya.code); // → [32, 64]
+ * search("sidi ameur", { kinds: ["commune"] }).map((r) => r.wilaya.code); // → [32, 68]
  *
  * // The one exonym in the dataset, reachable only through `lang: "en"`.
  * search("algiers", { lang: "en" })[0]?.matched;    // → "en", via the 1-entry override

@@ -307,7 +307,7 @@ describe("record shapes, anchored on real records", () => {
   it("references the parent wilaya by NUMBER on a daira and a commune", () => {
     // Not by object. `d.wilaya` is `19`, not `{ code: 19, ... }` — the generated
     // shape is kept verbatim through the accessor layer, so a consumer joins on
-    // the code rather than paying for a denormalized back-reference on 2107
+    // the code rather than paying for a denormalized back-reference on 2099
     // records.
     const daira = getDairas().find((d) => d.id === "19-ain-azel");
     expect(daira?.wilaya).toBe(19);

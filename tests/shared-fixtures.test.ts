@@ -42,7 +42,7 @@ describe("shared/fixtures/ids.json", () => {
 
   // The counts are stated separately from the deep-equal above so a size change
   // reports as "558 vs 590" rather than as a diff of 558 strings.
-  it("is the 2107 synthesized ids, all unique", () => {
+  it("is the 2099 synthesized ids, all unique", () => {
     expect(ids.dairas).toHaveLength(558);
     expect(ids.communes).toHaveLength(1541);
     expect(new Set(ids.dairas).size).toBe(558);
