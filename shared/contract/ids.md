@@ -39,11 +39,14 @@ Examples, all real:
 
 Commune names are **not** unique on their own: 1541 communes carry only 1500
 distinct French names, so 38 names are shared across wilayas. `Sidi Ameur`
-exists in wilaya 32 **and** 64; `Souk El Had` in 35 **and** 48.
+exists in wilaya 32 **and** 68; `Souk El Had` in 35 **and** 48.
 
-Daira names are worse: 558 (wilaya, daira) pairs carry only 545 distinct names,
-because the 2026 reform split daires across wilaya boundaries — `El Marsa`
-appears under 2, 16 and 21; `Tenes` under 2 and 14; `Ain Bessem` under 10 and 20.
+Daira names are worse. The 558 (wilaya, daira) pairs
+carry only 545 distinct daira names: eleven names collide, between them
+accounting for thirteen surplus pairs. `Mansourah` sits under 13, 34, 47 and
+58; `Sidi Ameur` under 32 and 68; `Thenia` under 35 and 48, and eight more. The 2026 reform explains only five of
+the eleven — the other six sit entirely inside wilayas 1–58 and always did, so
+a reader must not assume a collision implies a reform boundary.
 
 What *is* unique, with zero collisions, is the pair `(wilaya_num, nom_fr)` at
 both levels. That is the whole reason the ids are safe to synthesize, and it is

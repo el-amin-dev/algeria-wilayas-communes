@@ -670,6 +670,12 @@ describe("every documented count comes from shared/facts.json", () => {
     ["communes with no postal code", /The (\d+) communes with no postal code/g, postal.missing],
     ["communes with no postal code", /the (\d+) missing postal codes/g, postal.missing],
     ["communes with no postal code", /the (\d+) documented gaps/g, postal.missing],
+    [
+      "communes with no postal code",
+      /(\d+) communes ship with `code_postal: null`/g,
+      postal.missing,
+    ],
+    ["communes with no postal code", /the-(\d+)-communes-with-no-postal-code/g, postal.missing],
     // docs/RUNBOOK.md annotates a jq one-liner with its own row count. That
     // number sat at 27 while the command beside it printed 48 rows, which is
     // the worst place for a stale count: the reader runs the command and is
@@ -844,6 +850,87 @@ describe("every documented count comes from shared/facts.json", () => {
       }
 
       expect(wrong, `${doc} contradicts shared/facts.json:\n  ${wrong.join("\n  ")}`).toEqual([]);
+    });
+  }
+
+  /**
+   * How many CLAIMS each fact-bearing file matches, pinned exactly.
+   *
+   * The control for the loop above, and the same kind of control as
+   * `EXPECTED_STATE_KEYS` in `benchmarks/import-time.bench.mjs`: a document that
+   * matches NO pattern passes "states every count correctly" by construction,
+   * and keeps passing through any corruption. That is not a check, it is a
+   * tautology wearing one.
+   *
+   * It also guards the wrapping. Every pattern here is a single-line regex, so
+   * reflowing `carry a postal code; **48** do not` across two lines silently
+   * un-gates that number with nothing going red -- and `shared/contract/` is
+   * covered by neither the `format` globs nor `.prettierignore`, so nothing
+   * else pins its wrapping at all.
+   *
+   * Pinned EXACTLY rather than as a floor: a floor of one would not notice
+   * ids.md dropping from ten matches to nine, which is precisely what a reflow
+   * does. Verified by reflowing one claim across a newline -- the number it
+   * states does not change, no other test goes red, and this one does.
+   *
+   * A file legitimately entitled to zero needs a reason, not an exemption:
+   * `shared/contract/reform.md` states the counts that are pinned ELSEWHERE
+   * (`WILAYA_COUNT`, `DAIRA_COUNT`, `COMMUNE_COUNT` are asserted against
+   * `generated/meta.ts` by "facts.json agrees with the generated constants")
+   * plus the postal-prefix divergence rate, which is not in `facts.json`
+   * because it is measured against two dataset states rather than one.
+   *
+   * Raising a number is the normal cost of adding a checked sentence. LOWERING
+   * one means a claim stopped being matched, which is the defect this exists to
+   * catch -- find out why before editing it.
+   */
+  const PINNED_CLAIM_COUNTS: Record<string, number> = {
+    "packages/js/README.md": 12,
+    "packages/python/README.md": 13,
+    "README.md": 3,
+    "llms.txt": 4,
+    "packages/mcp/README.md": 0,
+    // A changelog's numbers are historical BY CONSTRUCTION -- "the daira count is
+    // 558, from 566" and a v2.0.0 size table reading "wilayas + 566 dairas" are
+    // both correct as records of their release. packages/js/CHANGELOG.md also
+    // quotes the ADR-022 defect verbatim ('llms.txt said "1493 carry a postal
+    // code and 27 do not"'), and a pattern matching that sentence would demand
+    // it say 48, forcing the history out of the document to satisfy the gate.
+    "packages/js/CHANGELOG.md": 0,
+    "packages/python/CHANGELOG.md": 1,
+    "docs/DATA_PROVENANCE.md": 10,
+    "docs/DATA_POLICY.md": 3,
+    "docs/MIGRATION.md": 1,
+    "docs/DECISIONS.md": 9,
+    "docs/RUNBOOK.md": 1,
+    "shared/contract/ids.md": 10,
+    "shared/contract/normalize.md": 1,
+    "shared/contract/reform.md": 0,
+    "shared/contract/search.md": 4,
+    "shared/contract/slug.md": 3,
+    "SUPPORT.md": 1,
+    "CONTRIBUTING.md": 0,
+  };
+
+  it("every fact-bearing file is listed in PINNED_CLAIM_COUNTS", () => {
+    expect([...FACT_BEARING].sort()).toEqual(Object.keys(PINNED_CLAIM_COUNTS).sort());
+  });
+
+  for (const doc of FACT_BEARING) {
+    it(`${doc} matches exactly ${String(PINNED_CLAIM_COUNTS[doc] ?? 0)} claim(s)`, () => {
+      const text = read(doc);
+      let matched = 0;
+      for (const [, pattern] of CLAIMS) {
+        matched += [...text.matchAll(new RegExp(pattern.source, "g"))].length;
+      }
+      expect(
+        matched,
+        `${doc} matches ${String(matched)} claim patterns, pinned at ` +
+          `${String(PINNED_CLAIM_COUNTS[doc] ?? 0)}. FEWER means a sentence was reworded or ` +
+          "REFLOWED out of its pinned shape and its number is no longer checked -- find out " +
+          "which before touching this number. MORE means a new checked claim was added, " +
+          "which is good: raise the number in the same commit.",
+      ).toBe(PINNED_CLAIM_COUNTS[doc] ?? 0);
     });
   }
 

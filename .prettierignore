@@ -25,8 +25,10 @@ data/
 # change. Fix formatting in the emitter, never in the output.
 packages/js/src/generated/
 
-# --- Not ours ---------------------------------------------------------------
-# Internal planning documents. Reformatting someone else's prose is noise.
+# --- Prose, hand-wrapped ----------------------------------------------------
+# Reflowing prose is noise, and docs/RUNBOOK.md is worse than noise: the facts
+# gate pins claim shapes like "carry a postal code; **48** do not", and those
+# regexes do not cross newlines, so a reflow would silently un-gate a count.
 docs/
 
 # --- Pre-existing, must stay byte-identical ---------------------------------
@@ -39,7 +41,6 @@ README.md
 CONTRIBUTING.md
 LICENSE
 
-schema/
 .github/
 packages/python/
 

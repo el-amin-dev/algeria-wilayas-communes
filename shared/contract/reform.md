@@ -109,7 +109,8 @@ dataset.
 
 If a filled mapping is ever cross-checked against postal prefixes, the check
 must emit a **warning** and never gate the build. For wilayas 1–58 the postal
-prefix does not equal the wilaya code for **94 of 1408 communes (6.7%)**. A
-6.7% base rate of legitimate mismatch makes a failing gate useless — it would
-fire on correct data, and the natural response to that is to weaken or delete
-the check.
+prefix does not equal the wilaya code for **69 of 1388 communes (5.0%)** on the
+data as shipped, and for 95 of 1409 (6.7%) with the ADR-018 postal corrections
+backed out. Either figure is a base rate of legitimate mismatch, and either one
+makes a failing gate useless — it would fire on correct data, and the natural
+response to that is to weaken or delete the check.

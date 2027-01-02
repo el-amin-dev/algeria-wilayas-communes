@@ -2054,8 +2054,8 @@ function emitNormalizeFixture(model: Model): unknown {
  * Every number here was measured from `data/`, never assumed, and each is
  * load-bearing somewhere: 38 shared postal codes is why `findByPostalCode`
  * returns a list; 1500 distinct commune names against 1541 records is why an
- * id carries its wilaya prefix; 545 distinct daira names against 566 pairs is
- * the reform splitting daires across wilayas.
+ * id carries its wilaya prefix; 545 distinct daira names against 558 pairs is
+ * eleven colliding names, only five of which involve a post-reform wilaya.
  */
 function emitGroundTruthFixture(model: Model): unknown {
   const withPostal = model.communes.filter((commune) => commune.postalCode !== null);
@@ -2865,8 +2865,9 @@ function assertReform(
  * code, so the majority prefix across a new wilaya's communes is a plausible
  * guess at its wilaya mère. It is only a guess. Measured on the 58 wilayas whose
  * answer we already know, the prefix disagrees with the commune's own wilaya
- * code for 94 of 1408 communes — 6.7 % — plus 25 communes with no postal code
- * at all.
+ * code for 69 of 1388 communes — 5.0 % — plus 45 communes with no postal code
+ * at all. With the ADR-018 postal corrections backed out it is 95 of 1409
+ * — 6.7 % — which is the figure the older documents quote.
  *
  * A rule that is wrong 6.7 % of the time on data we know is correct cannot gate
  * a build. Were this an assertion, the first maintainer to enter a

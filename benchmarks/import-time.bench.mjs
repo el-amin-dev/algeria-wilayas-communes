@@ -11,8 +11,9 @@
  *
  * 1. **Exact, on source.** `child-source.mjs` imports one entry module in a
  *    fresh process and reports a boolean for each of the 32 lazy structures
- *    across `indexes`, `search`, `asof`, `reform`, `legacy/project` and the
- *    three `tiers/*`. Any `true` after a bare import fails. This is the
+ *    across `indexes`, `search`, `asof`, `asof-records`, `reform`,
+ *    `legacy/project` and the three `tiers/*`. Any `true` after a bare import
+ *    fails. This is the
  *    strongest statement available, and it is only available on the source: the
  *    `__*State()` hooks are deliberately re-exported by no public entry, which
  *    is what lets the bundler drop them from `dist/` entirely.

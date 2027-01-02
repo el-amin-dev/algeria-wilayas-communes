@@ -427,6 +427,12 @@ disagrees with the commune's own wilaya code for **94 of the 1408** communes in 
 correct-but-prefix-divergent value from the *JO* would otherwise be told by a red CI run that the
 *Journal Officiel* is wrong. There is deliberately no flag that promotes it to a hard failure.
 
+> **Stale, and deliberately not patched piecemeal.** This paragraph's numbers — the 94, the
+> 58 + 36 split, the six corrected, the 30 remaining and the 33 container candidates — all moved
+> with the v3 corrections and have to be re-derived together. See "Recorded, deliberately not
+> fixed" in `DECISIONS.md` for the measured values and why a one-number edit here would be
+> worse than none.
+
 > **Correction (ADR-018).** An earlier version of this paragraph described all 94 of those rows
 > as "data known to be correct". That is true of the 58 rows in wilayas 49–58, where a wilaya
 > carved out of an older one inherits its parent's postal space and Algérie Poste has not

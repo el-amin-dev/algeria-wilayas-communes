@@ -140,6 +140,8 @@ itself as handling the transition correctly.
   **6.7 %** — on data we know is correct. A rule that wrong cannot be an assertion: the first
   maintainer to enter a correct-but-prefix-divergent value would be told by a red CI run that the
   Journal Officiel is wrong. There is deliberately no flag that turns it into a hard failure.
+  *(The 94 of 1408 is the figure as measured for this decision. It has since moved; see
+  "Recorded, deliberately not fixed" at the end of this file.)*
 
 **Two gaps in this argument, recorded rather than glossed:**
 
@@ -1164,6 +1166,26 @@ agreeing with counts is not verification. Reading the law is.
 ---
 
 ## Recorded, deliberately not fixed
+
+- **The postal-prefix divergence figure is stale in two places, and its breakdown has to be
+  re-derived before it can be fixed.** ADR-005 above and `docs/DATA_PROVENANCE.md` both state
+  **94 of 1408** communes in wilayas 1-58 whose postal prefix differs from their wilaya code.
+  Measured today: **69 of 1388 (5.0 %)** on the data as shipped, and **95 of 1409 (6.7 %)** with
+  the ADR-018 postal corrections backed out, which is the state the original figure was measured
+  on -- one of the v3 commune moves crossed the 58/59 boundary, which is why even the
+  backed-out figure shifted by one. `shared/contract/reform.md` now carries both figures;
+  `scripts/build-data.ts`'s W1 comment was corrected in the same pass.
+
+  Why ADR-005 and `DATA_PROVENANCE.md` are left alone for now: the provenance document does not
+  state the number in isolation. It splits those rows 58 + 36, says **six** are corrected, and
+  tells the reader to run `node scripts/audit-postal-attribution.mjs` for "**30** rows remain,
+  plus 33 container candidates". The ledger now holds 26 applied corrections and the audit
+  prints **11 rows and 12 container candidates**, so every number in that paragraph moved
+  together and re-deriving the 58/36 split is a measurement task, not a find-and-replace. Fixing
+  one number in an interlocking set is how the ADR-022 defect happened. ADR-005 itself is a
+  record of a decision taken when 94 of 1408 was true; per the precedent ADR-018 set, a
+  historical figure keeps its value and gains a forward reference rather than being rewritten.
+  **Needs its own pass, with the audit re-run and the 58/36 split recomputed.**
 
 - **`DairaFlat` has no `wilaya_ar`** (8 fields) while `CommuneFlat` does (12). Almost certainly an
   oversight in the original `jq` filter that generated `data/dairas.json`, but that file is a
