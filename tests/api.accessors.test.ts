@@ -72,6 +72,10 @@ const PUBLIC_API = [
   "WILAYA_COUNT",
   "assertWilayaCode",
   "byWilaya",
+  // The two customizability exports (ADR-028). They are listed here like any
+  // other symbol, and their real gate is elsewhere: `pnpm treeshake:proof`
+  // asserts that neither reaches a bundle that does not call them.
+  "createDataset",
   "findByPostalCode",
   // `getAll` and `findCommune` are the two v1 names the v2 API never claimed, so
   // they survive at the root as @deprecated shims. The other five v1 names
@@ -80,6 +84,7 @@ const PUBLIC_API = [
   // See docs/DECISIONS.md ADR-001 and ADR-002.
   "findCommune",
   "findCommunesByName",
+  "formatName",
   "getAll",
   "getCommune",
   "getCommunes",

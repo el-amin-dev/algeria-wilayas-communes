@@ -28,7 +28,8 @@ position is overwhelmingly better from the second query onward.
 from __future__ import annotations
 
 import bisect
-from collections.abc import Iterable, Sequence
+import math
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import chain
 from typing import Union
@@ -79,6 +80,20 @@ _SUBSTRING_BASE = 0.4
 _SUBSTRING_SPAN = 0.2
 _FUZZY_BASE = 0.35
 _FUZZY_STEP = 0.05
+
+# The top of each tier's band, which is what makes `threshold` a candidate
+# reduction rather than a trailing filter: a floor above a tier's ceiling proves
+# that tier can emit nothing qualifying, so it is not entered at all.
+#
+# Literals, not `_PREFIX_BASE + _PREFIX_SPAN`, and kept that way for parity with
+# the JavaScript side, where the derived form costs every consumer 31 B gzip on a
+# tree-shaking budget. It is also the more honest form in both languages:
+# `0.7 + 0.2` is 0.8999999999999999 and `0.4 + 0.2` is 0.6000000000000001.
+# The prefix ceiling is a BOUND and not an attained value - reaching it needs
+# `len(query) == len(key)`, which the exact tier always intercepts first.
+_PREFIX_CEILING = 0.9
+_SUBSTRING_CEILING = 0.6
+_FUZZY_CEILING = 0.35
 
 _NO_RESULTS: tuple[SearchResult, ...] = ()
 
@@ -340,7 +355,18 @@ def _substring_lang_bit(query: str, lang_bit: int) -> int:
 class _Context:
     """Per-query state. Not public."""
 
-    __slots__ = ("kind_mask", "lang_bit", "limit", "out", "overrides", "query", "seen", "wilaya")
+    __slots__ = (
+        "boosts",
+        "kind_mask",
+        "lang_bit",
+        "limit",
+        "out",
+        "overrides",
+        "query",
+        "seen",
+        "threshold",
+        "wilaya",
+    )
 
     def __init__(
         self,
@@ -350,6 +376,8 @@ class _Context:
         lang_bit: int,
         overrides: bool,
         wilaya: int | None,
+        boosts: tuple[float, float, float] = (1.0, 1.0, 1.0),
+        threshold: float = 0.0,
     ) -> None:
         self.query = query
         self.limit = limit
@@ -357,6 +385,14 @@ class _Context:
         self.lang_bit = lang_bit
         self.overrides = overrides
         self.wilaya = wilaya
+        # A tuple indexed by kind, where JavaScript keeps three separate fields.
+        # The divergence is deliberate and local: under
+        # `noUncheckedIndexedAccess` a TypeScript tuple read is
+        # `number | undefined`, so the array form there would add a fallback arm
+        # no input can reach. Python has no such problem and the tuple reads
+        # better.
+        self.boosts = boosts
+        self.threshold = threshold
         self.seen: set[int] = set()
         self.out: list[tuple[str, SearchResult]] = []
 
@@ -377,7 +413,30 @@ def _unseen(ref: int, ctx: _Context) -> bool:
     return (ref >> 1) not in ctx.seen
 
 
+def _published_score(raw: float, kind: int, ctx: _Context) -> float | None:
+    """The score a result is published with, or ``None`` when the floor rejects it.
+
+    ``None`` rather than a negative sentinel, because ``0.0`` is a legitimate
+    published score - ``boost={"commune": 0}`` with no threshold - and a sentinel
+    that collides with a real value is how a filter starts dropping real rows.
+
+    The clamp is one-sided: :func:`_resolve_boost` has already rejected negative
+    factors, so the product cannot go below zero.
+    """
+    factor = ctx.boosts[kind]
+    scaled = raw if factor == 1.0 else min(1.0, raw * factor)
+    return None if scaled < ctx.threshold else scaled
+
+
 def _emit(ref: int, key: str, score: float, matched: str, ctx: _Context) -> None:
+    published = _published_score(score, (ref >> 1) & 3, ctx)
+    if published is None:
+        # Deliberately NOT marked seen. Marking it would be sound - every later
+        # tier scores the same record lower, so it would be rejected again - but
+        # it would redefine `seen` from "already emitted" to "emitted or
+        # rejected", and the deduplication argument is written against the first.
+        return
+    score = published
     ctx.seen.add(ref >> 1)
     record = _record_of_ref(ref)
     kind = _KIND_NAMES[(ref >> 1) & 3]
@@ -509,6 +568,21 @@ def _fuzzy_at(ctx: _Context, position: int, max_distance: int, head: str) -> Non
     distance = bounded_levenshtein(ctx.query, key, max_distance)
     if distance > max_distance:
         return
+    # A distance of 0 reaching this line needs a threshold. Without one the tier
+    # runs only while the accumulator is short of `limit`, which means the exact
+    # tier ran to completion, which means every key equal to the query is in
+    # `seen`. A result the floor rejects is deliberately NOT marked seen (see
+    # `_emit`), so with a threshold such a key does get here, and the expression
+    # below yields _FUZZY_BASE + _FUZZY_STEP = 0.4: above `_FUZZY_CEILING`, and
+    # inside the substring band. That ceiling is load-bearing for the tier prune,
+    # so the reason it is still never PUBLISHED is written out rather than left
+    # to the next reader, and it is monotonicity, not reachability.
+    #
+    # Let f be the boost factor for the record's kind. The exact tier rejected it,
+    # so min(1, 1.0 * f) < floor; `search` answers nothing before any tier when
+    # min(1, max_boost) < floor, so floor <= 1, so that rejection means f < floor.
+    # This tier would publish min(1, 0.4 * f) <= 0.4 * f < f < floor, which the
+    # same floor rejects. The 0.4 is computed and discarded; no caller sees it.
     score = _FUZZY_BASE - _FUZZY_STEP * (distance - 1)
     _emit(ref, key, score, "ar" if (ref & 1) == _LANG_AR else "fr", ctx)
 
@@ -564,6 +638,80 @@ def _resolve_limit(limit: int | None) -> int:
     return limit
 
 
+def _resolve_boost(factor: object) -> float:
+    """Resolve one ``boost`` factor; anything unusable means "not boosted".
+
+    Ignored rather than clamped or raised on, which is the rule :func:`_kind_mask`
+    already applies to an unrecognised kind. ``NaN`` is what
+    ``float(request.args["boost"])`` yields for ``?boost=nan``, and a NaN factor
+    multiplies every score into NaN - which compares False against any threshold,
+    so every result would vanish with no error anywhere.
+
+    ``bool`` is rejected explicitly for the same reason
+    :func:`~algeria_wilayas_communes._indexes.coerce_wilaya_code` rejects it: it
+    is an ``int`` subclass, so ``False`` would silently zero every score of its
+    kind.
+    """
+    if isinstance(factor, bool) or not isinstance(factor, (int, float)):
+        return 1.0
+    if not math.isfinite(factor) or factor < 0:
+        return 1.0
+    return float(factor)
+
+
+def _resolve_threshold(threshold: float | None) -> float:
+    """Resolve ``threshold``; non-finite means "no floor", not "reject everything".
+
+    A NaN floor compares False against every score, so the alternative is an
+    empty result with no error - the silent-miss failure mode
+    :func:`_resolve_limit` exists to avoid. A negative floor is a no-op anyway,
+    since every score is at least zero.
+    """
+    if threshold is None or isinstance(threshold, bool):
+        return 0.0
+    if not isinstance(threshold, (int, float)) or not math.isfinite(threshold):
+        return 0.0
+    return float(threshold)
+
+
+def _fields_lang_bit(fields: Sequence[str]) -> int:
+    """The language layer ``fields`` asks for.
+
+    ``"en"`` resolves to the French layer plus the override table, because the
+    ``en`` layer *is* the French keys plus a one-entry exonym table - there is no
+    English-only key set. ``_LANG_NONE`` means the set named no layer at all,
+    which is an empty result rather than a fallback to everything.
+    """
+    if isinstance(fields, Mapping):
+        # A Mapping is iterable in Python and is not in JavaScript, which is the
+        # whole divergence: `fields={"ar": 1}` iterated the KEYS here and
+        # searched the Arabic layer, while `fields: {ar: 1}` throws
+        # "fields is not iterable" there. `boost` took the same container guard
+        # earlier in this wave; `fields` was left without one. A mapping is
+        # never a plausible field set -- the values would mean nothing -- so
+        # raising is the honest reading rather than guessing at the keys.
+        raise TypeError(
+            "search: `fields` must be a sequence of layer names such as "
+            '["ar", "fr"], not a mapping. A mapping iterates as its keys here '
+            "and is not iterable at all in the JavaScript twin, so accepting "
+            "one would make the two disagree."
+        )
+    has_ar = False
+    has_fr = False
+    for field in fields:
+        if field == "ar":
+            has_ar = True
+        elif field in ("fr", "en"):
+            has_fr = True
+    if has_ar and has_fr:
+        return _LANG_ANY
+    if has_ar:
+        return _LANG_AR
+    if has_fr:
+        return _LANG_FR
+    return _LANG_NONE
+
+
 def _kind_mask(kinds: Sequence[str] | None) -> int:
     if kinds is None:
         return _ALL_KINDS
@@ -584,6 +732,9 @@ def search(
     wilaya: int | str | None = None,
     fuzzy: bool = False,
     kinds: Sequence[str] | None = None,
+    fields: Sequence[str] | None = None,
+    boost: Mapping[str, float] | None = None,
+    threshold: float | None = None,
 ) -> tuple[SearchResult, ...]:
     """Ranked multilingual search across wilayas, daires and communes.
 
@@ -608,6 +759,33 @@ def search(
             when the first three tiers came up short, so enabling it costs
             nothing on queries that already match.
         kinds: Restrict to some of ``"wilaya"``, ``"daira"``, ``"commune"``.
+        fields: Which name layers to match on - the set-valued form of ``lang``.
+            ``["fr", "en"]`` matches the French keys and the exonym table but not
+            the Arabic ones, which ``lang`` cannot express at all. When both are
+            given **fields wins**; intersecting two language filters would turn a
+            typo in one of them into an empty dataset. ``"en"`` necessarily drags
+            ``"fr"`` in, because the ``en`` layer *is* the French keys plus a
+            one-entry exonym table. ``fields=[]`` returns ``()``: no layer was
+            named, so nothing can match, exactly as ``kinds=[]`` already behaves.
+        boost: Per-kind score multipliers, applied as each result is collected
+            and clamped into ``[0, 1]``. ``{"commune": 0.5}`` halves every
+            commune's score. A factor above 1 cannot lift a result past 1.0, the
+            published band ceiling, so to *prefer* a kind, de-boost the others or
+            use ``kinds``. **A boost gives up the cross-tier guarantee that makes
+            limit safe**: unboosted the four bands do not overlap, so a result
+            the scan never reached could not have outranked one already
+            collected, and a de-boosted exact hit can sit below a full-price
+            substring hit. The order of what was collected stays correct; the
+            selection does not. An unusable factor is ignored, not raised on.
+        threshold: Minimum score a result must reach, default 0. Applied to the
+            **boosted** score as each result is collected, so ``limit`` counts
+            only results that passed. It is also a real candidate reduction: the
+            bands are published and do not overlap, so a floor above a tier's
+            ceiling means that tier is not entered at all - ``threshold=0.7``
+            runs the exact and prefix tiers only. A floor above 1.0 returns
+            ``()`` before any index is built. The prune is computed against the
+            largest boost in play, so a boost can never smuggle a result past a
+            tier the threshold skipped.
 
     Returns:
         Results ordered by score descending, ties broken deterministically by
@@ -625,6 +803,14 @@ def search(
         '19-ain-azel-ain-lahdjar'
         >>> search("algier", fuzzy=True)[0].item.name.fr
         'Alger'
+        >>> search("سطيف", fields=["fr", "en"])
+        ()
+        >>> search("سطيف", fields=["ar"])[0].matched
+        'ar'
+        >>> all(r.score >= 0.7 for r in search("ain", threshold=0.7))
+        True
+        >>> search("setif", boost={"wilaya": 0.5})[0].kind
+        'daira'
         >>> search("")
         ()
     """
@@ -634,7 +820,44 @@ def search(
     if normalized == "":
         return _NO_RESULTS
 
-    lang_bit = _LANG_ANY if lang is None else (_LANG_AR if lang == "ar" else _LANG_FR)
+    # `fields` wins over `lang` when both are given - see the argument table.
+    if fields is not None:
+        lang_bit = _fields_lang_bit(fields)
+    else:
+        lang_bit = _LANG_ANY if lang is None else (_LANG_AR if lang == "ar" else _LANG_FR)
+    if lang_bit == _LANG_NONE:
+        # No layer was named, so no key in the corpus can match. Returns before
+        # any index is built, exactly like the empty query above.
+        return _NO_RESULTS
+
+    # The CONTAINER is checked here, the values in `_resolve_boost`. This
+    # function's docstring promises it never raises, and `boost.get` on a list
+    # is an `AttributeError`: `boost=[1, 2]` has to be ignored, which is what
+    # TypeScript does with it and what every other unusable option value gets
+    # here. `_resolve_boost` being scrupulous about the values was no use while
+    # the container went unguarded.
+    factors: Mapping[str, object] = boost if isinstance(boost, Mapping) else {}
+    boosts = (
+        _resolve_boost(factors.get("wilaya")),
+        _resolve_boost(factors.get("daira")),
+        _resolve_boost(factors.get("commune")),
+    )
+    floor = _resolve_threshold(threshold)
+    # The largest boost in play is what the tier prune has to reason against: a
+    # tier may be skipped only if NOTHING it could emit would clear the floor,
+    # and the most any result can be lifted is by the biggest factor. Taken over
+    # all three kinds rather than only the kinds `kinds` admits, which is the
+    # conservative direction - it can only make the prune less aggressive.
+    max_boost = max(boosts)
+
+    def reachable(ceiling: float) -> bool:
+        return min(1.0, ceiling * max_boost) >= floor
+
+    # Nothing at all can qualify: the exact tier's 1.0 is the global ceiling and
+    # the clamp means no boost exceeds it. Answered before an index is built.
+    if not reachable(_SCORE_EXACT):
+        return _NO_RESULTS
+
     scoped: int | None = None
     if wilaya is not None:
         scoped = _indexes.coerce_wilaya_code(wilaya)
@@ -649,23 +872,25 @@ def search(
         limit=_resolve_limit(limit),
         kind_mask=_kind_mask(kinds),
         lang_bit=lang_bit,
-        overrides=lang == "en",
+        overrides=("en" in fields) if fields is not None else lang == "en",
         wilaya=scoped,
+        boosts=boosts,
+        threshold=floor,
     )
 
     # The tiers rank strictly: exact > prefix > substring > fuzzy. THAT is what
     # makes stopping early correct and not merely fast - a result dropped by the
     # limit can never have outranked one already collected.
     _tier_exact(ctx)
-    if len(ctx.out) < ctx.limit:
+    if len(ctx.out) < ctx.limit and reachable(_PREFIX_CEILING):
         _tier_prefix(ctx)
-    if len(ctx.out) < ctx.limit:
+    if len(ctx.out) < ctx.limit and reachable(_SUBSTRING_CEILING):
         _tier_substring(ctx, _substring_lang_bit(normalized, lang_bit))
     # `is True`, not truthiness: a handler passing
     # `fuzzy=request.args.get("fuzzy")` would otherwise turn fuzzy ON for the
     # string "false". JavaScript checks `opts?.fuzzy === true` for the same
     # reason, and shared/contract/search.md states it.
-    if fuzzy is True and len(ctx.out) < ctx.limit:
+    if fuzzy is True and len(ctx.out) < ctx.limit and reachable(_FUZZY_CEILING):
         _tier_fuzzy(ctx)
 
     # An explicit total-order key. Python's sort is stable, but relying on

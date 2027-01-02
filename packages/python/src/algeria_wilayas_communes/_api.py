@@ -9,8 +9,18 @@ Two conventions are held everywhere, without exception:
 * **A plural lookup returns a possibly-empty tuple, never ``None``.** An empty
   result is a normal answer to a plural question.
 
-No sentinel values, no ``(ok, value)`` pairs, no exceptions. Nothing in this
-module raises.
+No sentinel values and no ``(ok, value)`` pairs. A question the data can answer
+is answered, and a miss is not an error.
+
+**``as_of="58"`` is the one narrow exception, and it is a different category.**
+Five accessors - :func:`get_wilayas`, :func:`get_dairas`, :func:`get_communes`,
+:func:`get_wilaya` and :func:`get_commune` - take a keyword-only ``as_of``,
+exactly the five that accept ``AsOfOptions`` in ``api.ts``. ``as_of="69"`` is
+the default and returns the identical cached object, so the default path is
+unchanged and still never raises. ``as_of="58"`` asks for a view the library
+cannot currently derive at all (ADR-005), and ``as_of="anything else"`` is a
+programmer error at a two-value enum; both are loud. That is not a lookup
+failing, it is the library refusing to invent administrative fact.
 
 Bulk accessors return the cached tuple **without copying**. That is safe
 precisely because a tuple of frozen dataclasses is immutable end to end, and it
@@ -79,37 +89,94 @@ def get_wilayas(*, as_of: str = "69") -> tuple[Wilaya, ...]:
     return _indexes.all_wilayas()
 
 
-def get_dairas() -> tuple[Daira, ...]:
+def get_dairas(*, as_of: str = "69") -> tuple[Daira, ...]:
     """All 558 daires, in document order.
 
     558 pairs carry only 545 distinct names, because a daira split by the 2026
     reform appears under each wilaya it now spans.
 
+    Args:
+        as_of: ``"69"`` (default) or ``"58"``. The count is **558 in both
+            views**: a daira is never merged and never dropped, only the
+            ``wilaya`` attribution of a daira under 59..69 is rewritten to its
+            mère. Merging two same-named daires under one mère would assert they
+            are the same daira, which the dataset does not claim. ``id`` never
+            changes across ``as_of``.
+
+    Returns:
+        The cached tuple. Immutable, and not copied per call.
+
+    Raises:
+        TypeError: For an ``as_of`` other than ``"58"`` or ``"69"``.
+        ReformMappingUnavailableError: For ``as_of="58"``, which needs the
+            58->69 parent mapping that is not published yet. Check
+            ``REFORM.mapping_complete`` first.
+
     Example:
         >>> len(get_dairas())
         558
+        >>> len(get_dairas(as_of="69"))
+        558
     """
+    from ._reform import wilayas_as_of
+
+    if wilayas_as_of(as_of):
+        return _indexes.dairas_pre_reform()
     return _indexes.all_dairas()
 
 
-def get_communes() -> tuple[Commune, ...]:
+def get_communes(*, as_of: str = "69") -> tuple[Commune, ...]:
     """All 1541 communes, in document order.
+
+    Args:
+        as_of: ``"69"`` (default) or ``"58"``. The same 1541 communes in the
+            same order either way, with the ``wilaya`` attribution of every
+            commune under 59..69 rewritten to its mère - so a commune in wilaya
+            59 Aflou resolves to the wilaya a pre-2027 record was written
+            against. ``id`` and ``postal_code`` never change across ``as_of``.
+
+    Returns:
+        The cached tuple. Immutable, and not copied per call. 48 of the records
+        have ``postal_code is None``; their ids are in
+        ``COMMUNES_MISSING_POSTAL_CODE``.
+
+    Raises:
+        TypeError: For an ``as_of`` other than ``"58"`` or ``"69"``.
+        ReformMappingUnavailableError: For ``as_of="58"``, while
+            ``REFORM.mapping_complete`` is False.
 
     Example:
         >>> len(get_communes())
         1541
+        >>> len(get_communes(as_of="69"))
+        1541
     """
+    from ._reform import wilayas_as_of
+
+    if wilayas_as_of(as_of):
+        return _indexes.communes_pre_reform()
     return _indexes.all_communes()
 
 
-def get_wilaya(code: WilayaLike) -> Wilaya | None:
+def get_wilaya(code: WilayaLike, *, as_of: str = "69") -> Wilaya | None:
     """One wilaya by its code, or ``None``.
 
     Args:
         code: ``19`` or ``"19"``. Both work; a padded ``"019"`` does not.
+        as_of: ``"69"`` (default) or ``"58"``. On the 58 map
+            ``get_wilaya(59, as_of="58")`` is ``None`` - wilaya 59 did not exist
+            - and a mère comes back with its aggregated daira and commune
+            counts.
 
     Returns:
         The wilaya, or ``None`` if the code is out of range or not a number.
+
+    Raises:
+        TypeError: For an ``as_of`` other than ``"58"`` or ``"69"``. Validated
+            before ``code`` is even looked at, so a bad option is never masked
+            by a ``None`` for a bad code.
+        ReformMappingUnavailableError: For ``as_of="58"``, while
+            ``REFORM.mapping_complete`` is False.
 
     Example:
         >>> get_wilaya(19).name.fr
@@ -122,10 +189,19 @@ def get_wilaya(code: WilayaLike) -> Wilaya | None:
         'Algiers'
         >>> get_wilaya(70) is None
         True
+        >>> get_wilaya(19, as_of="69").name.fr
+        'Setif'
     """
+    from ._reform import wilayas_as_of
+
+    # Gate first, exactly like `wantsLegacyView(opts)` at the top of the JS
+    # accessor: an invalid `as_of` must raise even for a code that misses.
+    legacy = wilayas_as_of(as_of)
     resolved = _indexes.coerce_wilaya_code(code)
     if resolved is None:
         return None
+    if legacy:
+        return _indexes.wilaya_pre_reform_index().get(resolved)
     return _indexes.wilaya_index().get(resolved)
 
 
@@ -147,22 +223,38 @@ def get_daira(daira_id: str) -> Daira | None:
     return _indexes.daira_index().get(daira_id)
 
 
-def get_commune(commune_id: str) -> Commune | None:
+def get_commune(commune_id: str, *, as_of: str = "69") -> Commune | None:
     """One commune by its id, or ``None``.
 
     Args:
         commune_id: A library-assigned id such as
             ``"19-ain-azel-ain-lahdjar"``.
+        as_of: ``"69"`` (default) or ``"58"``. On the 58 map the **same record**
+            comes back with its ``wilaya`` attribution rewritten to the
+            pre-reform mère. The id is identical in both views - ids never move
+            with ``as_of`` - so there is never a second id to look up.
 
     Returns:
         The commune, or ``None``.
+
+    Raises:
+        TypeError: For an ``as_of`` other than ``"58"`` or ``"69"``. Validated
+            before the id is looked at.
+        ReformMappingUnavailableError: For ``as_of="58"``, while
+            ``REFORM.mapping_complete`` is False.
 
     Example:
         >>> get_commune("19-ain-azel-ain-lahdjar").postal_code
         '19018'
         >>> get_commune("nope") is None
         True
+        >>> get_commune("19-ain-azel-ain-lahdjar", as_of="69").wilaya
+        19
     """
+    from ._reform import wilayas_as_of
+
+    if wilayas_as_of(as_of):
+        return _indexes.commune_pre_reform_index().get(commune_id)
     return _indexes.commune_index().get(commune_id)
 
 

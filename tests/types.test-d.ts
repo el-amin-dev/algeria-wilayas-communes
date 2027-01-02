@@ -30,8 +30,10 @@ import { describe, expectTypeOf, it } from "vitest";
 import {
   assertWilayaCode,
   byWilaya,
+  createDataset,
   findByPostalCode,
   findCommunesByName,
+  formatName,
   getCommune,
   getCommunes,
   getCommunesOfWilaya,
@@ -47,6 +49,7 @@ import {
 import type {
   Commune,
   Daira,
+  Dataset,
   PostalCode,
   SearchKind,
   SearchResult,
@@ -311,5 +314,64 @@ describe("search — the discriminated union", () => {
     search("setif", { lang: "ber" });
     // @ts-expect-error maxDistance is never caller-supplied
     search("setif", { maxDistance: 3 });
+  });
+});
+
+describe("createDataset and formatName — the configured view", () => {
+  it("hands back the accessors with their own signatures intact", () => {
+    // The whole point of typing the view with `typeof getWilayas` rather than
+    // re-declaring each member: the view's accessor IS the root accessor, so a
+    // widened parameter or a lost overload on either shows up on both.
+    const dz = createDataset();
+    expectTypeOf(dz.getWilayas).toEqualTypeOf<typeof getWilayas>();
+    expectTypeOf(dz.getCommune).toEqualTypeOf<typeof getCommune>();
+    expectTypeOf(dz.getWilayas()).toEqualTypeOf<readonly Wilaya[]>();
+    expectTypeOf(dz.search("setif")).toEqualTypeOf<readonly SearchResult[]>();
+    expectTypeOf(dz.formatName(aWilaya)).toEqualTypeOf<string>();
+    expectTypeOf(dz).toEqualTypeOf<Dataset>();
+
+    // `byWilaya`'s literal-argument narrowing survives the handover, which a
+    // re-declared member would have silently dropped.
+    const setif = dz.byWilaya(19);
+    if (setif !== undefined) expectTypeOf(setif.name.fr).toEqualTypeOf<"Setif">();
+  });
+
+  it("accepts any record carrying a name, and nothing else", () => {
+    expectTypeOf(formatName(aWilaya)).toEqualTypeOf<string>();
+    expectTypeOf(formatName(aCommune, { lang: "ar" })).toEqualTypeOf<string>();
+    expectTypeOf(formatName(aDaira, { lang: "en", fallback: "fr" })).toEqualTypeOf<string>();
+    // Structural: a tree and a daira subtree carry `name` too.
+    const tree = byWilaya(19);
+    if (tree !== undefined) {
+      expectTypeOf(formatName(tree)).toEqualTypeOf<string>();
+      expectTypeOf(
+        formatName(tree.dairas[0] as WilayaTree["dairas"][number]),
+      ).toEqualTypeOf<string>();
+    }
+
+    // @ts-expect-error `record.name` is not a record — this is THE mistake the
+    // run-time TypeError exists for, caught one layer earlier in TypeScript.
+    formatName(aWilaya.name);
+    // @ts-expect-error "ber" is not one of the three name fields
+    formatName(aWilaya, { lang: "ber" });
+  });
+
+  it("rejects an unknown option and a misspelled kind in include", () => {
+    createDataset({
+      lang: "ar",
+      fallback: "fr",
+      normalizer: (q) => q.trim(),
+      searchWeights: { commune: 0.5 },
+      threshold: 0.7,
+      include: ["commune", "daira"],
+    });
+    // @ts-expect-error the union is lowercase and ASCII, as SearchOptions.kinds is
+    createDataset({ include: ["Commune"] });
+    // @ts-expect-error a normalizer takes and returns a string
+    createDataset({ normalizer: (q: number) => q });
+    // @ts-expect-error `lang` is display-only; there is no `fields` on a view
+    createDataset({ fields: ["fr"] });
+    // @ts-expect-error `limit` is a per-call option, never a view default
+    createDataset({ limit: 5 });
   });
 });

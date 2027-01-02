@@ -22,8 +22,20 @@
  * the answer is nothing"); it is "the library cannot answer at all", and
  * encoding it as `undefined` would make it indistinguishable from "no parent".
  * See `reform.ts` for the full argument, and branch on `REFORM.mappingComplete`
- * rather than catching. Together with `assertWilayaCode`, that is the entire
- * set of throwing exports.
+ * rather than catching.
+ *
+ * **Which exports throw, as a rule rather than as a count.** This comment used
+ * to say `assertWilayaCode` and `ReformMappingUnavailableError` were "the entire
+ * set", which ADR-028 made false — so it states the rule instead, which is what
+ * a reader needed in the first place: *no accessor and no lookup ever throws;
+ * the exports that throw are the ones whose argument the type system already
+ * forbade, or whose misconfiguration would otherwise fail silently at a
+ * distance.* Today that is `assertWilayaCode`, `asOf: "58"` while the mapping is
+ * unfilled, `createDataset` on a non-callable `normalizer`, and `formatName` on
+ * a record with no `name`. Every other unusable value in the library is
+ * *ignored* — an unrecognised `kinds` entry, a `NaN` limit, a non-finite boost —
+ * because a wrong answer is worse than a default and an error is worse than
+ * either when the caller could not have meant anything else.
  *
  * **No accessor ever returns a defensive copy.** `getCommunes()` copying 1541
  * records per call would turn a 0 µs accessor into a measurable one, and the

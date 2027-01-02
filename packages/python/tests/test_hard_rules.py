@@ -37,6 +37,22 @@ PYPROJECT = PACKAGE_ROOT / "pyproject.toml"
 #: _search.py is hand-rolled precisely so none of these is ever needed.
 FORBIDDEN_DEPENDENCIES = ("rapidfuzz", "Levenshtein", "jellyfish", "unidecode")
 
+#: The only modules allowed to import a third party, and the only reason one can
+#: be: **nothing in the package imports them.**
+#:
+#: ``pydantic.py`` is the Python counterpart of ``packages/js/src/zod.ts`` - an
+#: opt-in leaf behind the ``[pydantic]`` extra. A user who wants validation
+#: models installs pydantic; a user who does not never hears about it, and
+#: ``pip install algeria-wilayas-communes`` still pulls in nothing. The exemption
+#: is safe *only* because of the isolation, so the isolation is asserted rather
+#: than assumed - by
+#: :func:`tests.test_pydantic_isolation.test_ordinary_use_never_imports_pydantic`
+#: (in a subprocess, on ``sys.modules``) and by
+#: :meth:`TestZeroRuntimeDependencies.test_nothing_in_the_package_reaches_an_extra`
+#: below (on the source). Adding a name here without both is how the
+#: zero-dependency promise would be lost.
+OPTIONAL_EXTRA_LEAVES = {"pydantic.py"}
+
 
 def _source_files() -> list[Path]:
     return sorted(SRC.glob("*.py"))
@@ -203,10 +219,33 @@ class TestZeroRuntimeDependencies:
             pytest.skip("sys.stdlib_module_names needs Python 3.10+")
         offenders = []
         for path in _source_files():
+            if path.name in OPTIONAL_EXTRA_LEAVES:
+                continue
             for number, line in _code_lines(path):
                 match = re.match(r"^(?:from|import) ([A-Za-z_][A-Za-z0-9_]*)", line)
                 if match and match.group(1) not in allowed:
                     offenders.append(f"{path.name}:{number} {match.group(1)}")
+        assert offenders == []
+
+    def test_nothing_in_the_package_reaches_an_extra(self) -> None:
+        """The other half of the :data:`OPTIONAL_EXTRA_LEAVES` exemption.
+
+        A leaf is only a leaf while nothing imports it. One
+        ``from .pydantic import CommuneModel`` in ``_api.py``, or one branch of
+        ``__init__.__getattr__`` returning it, and every user of
+        ``get_wilayas()`` would need pydantic installed. Comments and docstrings
+        are stripped first - this file and ``pydantic.py`` itself both discuss
+        the rule at length, and prose about a rule must not read as a breach of
+        it.
+        """
+        leaf_modules = {name.removesuffix(".py") for name in OPTIONAL_EXTRA_LEAVES}
+        offenders = [
+            f"{path.name}:{number} {line.strip()}"
+            for path in _source_files()
+            if path.name not in OPTIONAL_EXTRA_LEAVES
+            for number, line in _code_lines(path)
+            if any(module in line for module in leaf_modules)
+        ]
         assert offenders == []
 
 
@@ -296,3 +335,30 @@ class TestPackagingIntegration:
         text = PYPROJECT.read_text(encoding="utf-8")
         assert 'license = "CC0-1.0"' in text
         assert "CC0 1.0 Universal" in text
+
+    def test_there_is_exactly_one_conftest(self) -> None:
+        # Two conftest.py files in one package are fine until pytest is invoked
+        # from the REPOSITORY ROOT, which is how CI runs it:
+        #
+        #     python -m pytest packages/python -q
+        #
+        # Under the default "prepend" import mode pytest imports both as the
+        # top-level module `conftest` and aborts the whole run on the basename
+        # collision, before a single test executes. Run by hand from inside this
+        # directory it never fires -- which is exactly how a green local suite
+        # and six red Python jobs happened at once.
+        #
+        # `--import-mode=importlib` resolves the collision and breaks
+        # `from conftest import load_fixture` in three modules here, so one
+        # conftest is the fix. This pins it, because the failure mode is
+        # invisible from the directory the suite is usually run in.
+        found = sorted(
+            path.relative_to(PACKAGE_ROOT).as_posix()
+            for path in PACKAGE_ROOT.rglob("conftest.py")
+            if "__pycache__" not in path.parts
+        )
+        assert found == ["conftest.py"], (
+            f"expected exactly one conftest.py, at the package root; found {found}. "
+            "Merge the new one into it -- the collect_ignore guard has to sit above "
+            "src/ to cover the doctest targets, so it is the one that cannot move."
+        )

@@ -100,6 +100,19 @@ npx algeria-wilayas-communes communes 19 --json | jq '.[].name.fr'
 
 Every command takes `--json`, so it pipes into `jq` instead of being screen-scraped. Exit codes are meaningful: **0** found, **1** not found, **2** usage error. `--help` lists everything.
 
+The same nine commands ship in the Python package — `python -m algeria_wilayas_communes`, or the
+`algeria-wilayas-communes` console script, in place of `npx algeria-wilayas-communes`. The `--json`
+output is not merely equivalent but **byte-identical**, and CI proves it on every command rather
+than asserting it here:
+
+```bash
+diff <(npx algeria-wilayas-communes postal 19018 --json) \
+     <(python -m algeria_wilayas_communes postal 19018 --json)
+```
+
+`shared/contract/cli.md` records the two things the two CLIs are allowed to differ on, so a third
+cannot be added quietly.
+
 More ready-to-copy commands (lookups by postal code, per-wilaya queries, rebuild, release) live in **[docs/RUNBOOK.md](docs/RUNBOOK.md)**.
 
 ---

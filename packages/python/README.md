@@ -100,6 +100,39 @@ Returns `WilayaTree | None`. This is the counterpart of JavaScript's `byWilaya(c
 
 **Do not reach for `by_wilaya` for this.** In Python `by_wilaya` is a *deprecated v1 shim* that returns a plain `dict` with French keys — while in JavaScript `byWilaya` is the v2 tree accessor. Same name, two different things, which is exactly why `get_wilaya_tree` exists.
 
+## From the terminal
+
+The package installs a CLI as well as a library — nine commands, no project and no import:
+
+```bash
+python -m algeria_wilayas_communes search "سطيف"
+python -m algeria_wilayas_communes postal 19018          # -> Ain Lahdjar
+python -m algeria_wilayas_communes wilaya 19             # -> 20 daïras, 60 communes
+python -m algeria_wilayas_communes communes 19 --json | jq '.[].name.fr'
+```
+
+`pip install` also puts an `algeria-wilayas-communes` script on your PATH, named to match the npm
+package's `bin` exactly, so the same command works in both ecosystems.
+
+Every command takes `--json`. Exit codes are meaningful: **0** found, **1** not found, **2** usage
+error. `--help` lists everything.
+
+**The `--json` output is byte-identical to the npm CLI's**, not merely equivalent — same bytes, same
+key order, same number formatting, unescaped Arabic. Both suites assert it against one shared
+fixture, `shared/fixtures/cli.json`, so it is checked on every command in CI rather than claimed
+here:
+
+```bash
+diff <(npx algeria-wilayas-communes postal 19018 --json) \
+     <(python -m algeria_wilayas_communes postal 19018 --json)
+```
+
+Getting that far needed more than `json.dumps`. Key order follows the JavaScript object rather than
+the dataclass; an integral search score prints as `1`, not `1.0`; a wilaya code is parsed with
+JavaScript's `Number()` rules, so `wilaya 0x13` finds Setif in both and `wilaya 1_9` is a usage
+error in both. `shared/contract/cli.md` explains each decision and records the only two things the
+two CLIs are allowed to differ on.
+
 ## API
 
 `WilayaLike = Union[int, str]` — a wilaya may be given as `19` or as `"19"`.
@@ -107,16 +140,18 @@ Returns `WilayaTree | None`. This is the counterpart of JavaScript's `byWilaya(c
 | Callable | Signature |
 |---|---|
 | `get_wilayas` | `get_wilayas(*, as_of: str = "69") -> tuple[Wilaya, ...]` |
-| `get_dairas` | `get_dairas() -> tuple[Daira, ...]` |
-| `get_communes` | `get_communes() -> tuple[Commune, ...]` |
-| `get_wilaya` | `get_wilaya(code: WilayaLike) -> Wilaya \| None` |
+| `get_dairas` | `get_dairas(*, as_of: str = "69") -> tuple[Daira, ...]` |
+| `get_communes` | `get_communes(*, as_of: str = "69") -> tuple[Commune, ...]` |
+| `get_wilaya` | `get_wilaya(code: WilayaLike, *, as_of: str = "69") -> Wilaya \| None` |
 | `get_daira` | `get_daira(daira_id: str) -> Daira \| None` |
-| `get_commune` | `get_commune(commune_id: str) -> Commune \| None` |
+| `get_commune` | `get_commune(commune_id: str, *, as_of: str = "69") -> Commune \| None` |
 | `get_dairas_of_wilaya` | `get_dairas_of_wilaya(code: WilayaLike) -> tuple[Daira, ...]` |
 | `get_communes_of_wilaya` | `get_communes_of_wilaya(code: WilayaLike) -> tuple[Commune, ...]` |
 | `find_by_postal_code` | `find_by_postal_code(code: str) -> tuple[Commune, ...]` |
 | `find_communes_by_name` | `find_communes_by_name(name: str) -> tuple[Commune, ...]` |
-| `search` | `search(query: str, *, lang: str \| None = None, limit: int = 20, wilaya: int \| str \| None = None, fuzzy: bool = False, kinds: Sequence[str] \| None = None) -> tuple[SearchResult, ...]` |
+| `search` | `search(query: str, *, lang: str \| None = None, limit: int = 20, wilaya: int \| str \| None = None, fuzzy: bool = False, kinds: Sequence[str] \| None = None, fields: Sequence[str] \| None = None, boost: Mapping[str, float] \| None = None, threshold: float \| None = None) -> tuple[SearchResult, ...]` |
+| `create_dataset` | `create_dataset(*, lang: str = "fr", fallback: str = "fr", normalizer: Callable[[str], str] \| None = None, search_weights: Mapping[str, float] \| None = None, threshold: float \| None = None, include: Sequence[str] \| None = None) -> Dataset` |
+| `format_name` | `format_name(record: NamedRecord, *, lang: str = "fr", fallback: str = "fr") -> str` |
 | `bounded_levenshtein` | `bounded_levenshtein(a: str, b: str, max_distance: int) -> int` |
 | `is_wilaya_code` | `is_wilaya_code(value: object) -> TypeGuard[int]` |
 | `assert_wilaya_code` | `assert_wilaya_code(value: object) -> None` |
@@ -182,6 +217,38 @@ search("algier", fuzzy=True)[0].item.name.fr  # 'Alger'
 search("algeirs")  # ()  — fuzzy is off by default
 search("")  # ()  — before any index is built
 ```
+
+`fields`, `boost` and `threshold` are the same three options the npm package grew in the same release, with the same behaviour. `fields` is the set-valued `lang` and wins over it; `"en"` necessarily brings `"fr"` with it, because `en` is a one-entry exonym table over the French keys rather than a third key layer, and `fields=[]` returns `()`. `threshold` is a candidate reduction and not a trailing filter: because the bands do not overlap, a floor above a tier's ceiling proves that tier cannot produce a qualifying result, so it is never entered. The npm package counts 2173 key comparisons for `search("setif")` and 5 with `threshold=0.7`; this package runs the same tiers over the same corpus and skips the same ones, but ships no comparison counter of its own, so read those two numbers as the shape of the saving rather than as a Python measurement. `boost` multiplies per kind and clamps into `[0, 1]`, and it gives up the guarantee that makes `limit` correct: unboosted, a result the scan never reached could not have outranked one already in hand, and a per-kind factor makes the bands overlap across kinds.
+
+```python
+search("setif", threshold=0.7)[0].score  # 1.0   the substring and fuzzy tiers never run
+search("alger", fields=["fr", "en"])[0].item.name.fr  # 'Alger'
+len(
+    search("setif", boost={"commune": 0.0}, threshold=0.1)
+)  # 2 — the wilaya and its daira; the communes scored to zero and were dropped
+```
+
+### `create_dataset()`
+
+```python
+from algeria_wilayas_communes import create_dataset
+
+dz = create_dataset(lang="ar", include=["commune"], threshold=0.7)
+dz.format_name(dz.get_wilaya(19))  # 'سطيف'
+dz.search("setif")  # communes only, nothing under 0.7
+dz.search("setif", kinds=["wilaya"])  # a per-call option always wins
+```
+
+It solves repetition, not capability: every option can be passed per call, and an application that searches in three places was passing the same floor three times. Four things are worth stating before you assume otherwise.
+
+- **It is not a second dataset.** Nothing is copied and no index is rebuilt. The eleven accessors on the returned object *are* the module-level functions, attached as `staticmethod`, so `dz.get_commune is get_commune` and ten views share one index.
+- **`lang` is display only** — not the search layer. A user of an Arabic UI still pastes a French name out of an address; pass `lang` or `fields` per call for that.
+- **`include` governs search only.** `dz.get_communes()` on an `include=["wilaya"]` view still returns all 1541 communes. Returning `()` for data that exists would be a wrong answer, not a configured one.
+- **`normalizer` composes in front of the library's own fold**, it does not replace it, because the corpus keys were folded at build time with that same function. Whatever it returns is folded again, so it need not lowercase or strip accents.
+
+`Dataset` is a frozen dataclass, so a view cannot be reconfigured after the fact — build a second one. `format_name(record, lang=..., fallback=...)` prints a record's name with a two-step fallback and then `""`; on the shipped data the fallback never fires, since all 2168 records carry all three names, so it is there for rows that came back out of your own database. It raises `TypeError` on something that carries no `name` object, which is the one place this package prefers an exception to a blank: `format_name(commune.name)` in place of `format_name(commune)` would otherwise render an empty label that nothing catches.
+
+### Ranking
 
 Every result carries its owning wilaya, because a result that is only a name is undisambiguable. Ranking is **exact > prefix > substring > fuzzy** with non-overlapping score bands, so you can threshold on `score`; ties break deterministically; `limit` stops the scan rather than slicing at the end. The scores and the ordering are identical to the npm package's — the formulas live in [`shared/contract/search.md`](../../shared/contract/search.md).
 
@@ -886,6 +953,19 @@ resolve_current_wilaya(19)  # raises — which wilayas came out of 19 Setif
 if REFORM.mapping_complete:  # branch on this; do not catch the exception
     ...
 ```
+
+**Five accessors take `as_of`**, not `get_wilayas` alone: `get_dairas`, `get_communes`,
+`get_wilaya` and `get_commune` too — the same five that take `asOf` in the npm package.
+
+The check runs **before** the lookup, which matters more than it looks:
+
+```python
+get_wilaya(70, as_of="58")  # raises ReformMappingUnavailableError — NOT None
+```
+
+70 is not a wilaya, so the tempting implementation returns `None` and never reaches the option. That
+would answer "no such wilaya" to a question the library simply cannot answer, which is the one wrong
+answer this whole design exists to prevent.
 
 A wrong parent wilaya would be invisible in your data and wrong in your reports. An exception is not the friendly answer; it is the correct one.
 

@@ -160,6 +160,72 @@ export interface SearchOptions {
   fuzzy?: boolean;
   /** Restrict the record kinds returned. Default: all three. */
   kinds?: readonly SearchKind[];
+  /**
+   * Which name layers to match on — the set-valued form of
+   * {@link SearchOptions.lang}. `["fr", "en"]` matches the French keys and the
+   * exonym table but not the Arabic ones, which `lang` cannot express at all:
+   * it offers one layer or all of them.
+   *
+   * When both are given **`fields` wins.** It is the more specific statement,
+   * and quietly intersecting two language filters would turn a typo in one of
+   * them into an empty dataset.
+   *
+   * ⚠️ **`"en"` necessarily drags `"fr"` in.** `en` is not a third key layer, it
+   * is the one-entry exonym override table *over* the French keys — see
+   * {@link SearchOptions.lang} — so `fields: ["ar", "en"]` searches the Arabic
+   * keys, the French keys and the override table. There is no "English only"
+   * because there is no English-only key set to ask for.
+   *
+   * `fields: []` returns `[]`. No layer was named, so nothing can match; that is
+   * the convention `kinds: []` already follows, and falling back to "all layers"
+   * would make an empty array mean its opposite.
+   */
+  fields?: readonly MatchedLang[];
+  /**
+   * Per-kind score multipliers, applied as each result is collected and clamped
+   * into `[0, 1]`. Default: none, which is the same as `1` everywhere.
+   *
+   * `{ commune: 0.5 }` halves every commune's score, so a commune outranks a
+   * daïra only when it matched a band better. A factor above `1` cannot lift a
+   * result past `1.0`, which is the published band ceiling — to *prefer* one
+   * kind, de-boost the others or use {@link SearchOptions.kinds}.
+   *
+   * ⚠️ **A boost gives up the cross-tier guarantee that makes `limit` safe.**
+   * Unboosted, the four score bands do not overlap, so a result the scan never
+   * reached could not have outranked one already collected. A de-boosted exact
+   * hit *can* score below a full-price substring hit, so with a boost the scan
+   * can stop before reaching a record that would have ranked higher. The array
+   * is still correctly ordered; it is the *selection* that is no longer
+   * guaranteed. Pass a large `limit` if that matters.
+   *
+   * A factor that is not a finite number `>= 0` is ignored — neither clamped nor
+   * thrown on, the same rule `kinds` applies to an unrecognised kind.
+   */
+  boost?: {
+    readonly wilaya?: number;
+    readonly daira?: number;
+    readonly commune?: number;
+  };
+  /**
+   * Minimum score a result must reach to be returned. Default `0`.
+   *
+   * Applied to the **boosted** score, at the moment a result is collected, so
+   * `limit` counts only results that passed: `search(q, { limit: 20, threshold:
+   * 0.7 })` returns 20 rows when 20 rows qualify, rather than filtering a
+   * truncated 20 down to 3.
+   *
+   * It is also a genuine **candidate reduction** and not only a filter. The
+   * score bands are published and do not overlap, so a threshold above a tier's
+   * ceiling means that tier cannot produce a qualifying result and is not run at
+   * all. `threshold: 0.7` runs the exact and prefix tiers only. A threshold
+   * above `1.0` returns `[]` before any index is built.
+   *
+   * The prune is computed against the **largest** boost in play, so a boost can
+   * never smuggle a result past a tier the threshold skipped.
+   *
+   * A value that is not a finite number is ignored, like an unusable `limit`.
+   */
+  threshold?: number;
 }
 
 /**
@@ -261,6 +327,48 @@ const SUBSTRING_BASE = 0.4;
 const SUBSTRING_SPAN = 0.2;
 const FUZZY_BASE = 0.35;
 const FUZZY_STEP = 0.05;
+
+/**
+ * The highest score each tier can emit — the upper edge of its published band.
+ *
+ * These are what make {@link SearchOptions.threshold} a candidate reduction
+ * rather than a trailing filter: a threshold above a tier's ceiling means the
+ * tier cannot produce a qualifying result, so it is skipped rather than scanned
+ * and discarded.
+ *
+ * `PREFIX_CEILING` is a **bound, not an attained value** — reaching 0.9 needs
+ * `q.length === key.length`, which the exact tier always intercepts first, so
+ * the observed maximum is 0.86. Using the bound rather than the observed maximum
+ * is the conservative direction: it skips a tier only when nothing it could
+ * possibly emit would pass. The opposite rounding would drop real results.
+ *
+ * ── Why these are literals and not `PREFIX_BASE + PREFIX_SPAN` ──────────────
+ *
+ * Because the derived form costs every consumer 30 bytes. `const X = A + B` at
+ * module scope is an initializer esbuild will not fold away, so the three
+ * constants and the four they are derived from survive into a bundle that
+ * imports nothing but `getWilayas` — measured, +40 B minified and +31 B gzip on
+ * the `root, getWilayas only` row, which is this package's tree-shaking
+ * regression guard and does not get to drift for a tidier expression. The plain
+ * numeric form is inlined and disappears.
+ *
+ * The arithmetic is not lost, it moves into a test that can see it from outside:
+ * `tests/search.options.test.ts` pins each ceiling by the key comparisons a
+ * threshold either side of it provokes, which is a stronger statement than the
+ * expression was — it asserts the number the tier gate actually uses, not the
+ * number this file computes.
+ *
+ * And the expression was not even the number it looked like: `0.7 + 0.2` is
+ * `0.8999999999999999` and `0.4 + 0.2` is `0.6000000000000001`. Neither is a
+ * defect — no prefix or substring score can reach its own ceiling, because that
+ * needs `q.length === key.length` and the exact tier takes those — so the gate
+ * decides the same way either side of the epsilon. It does mean the derived form
+ * declared a ceiling of 0.9 and used one that is not 0.9, which is exactly the
+ * sort of thing a reader is entitled to assume away.
+ */
+const PREFIX_CEILING = 0.9;
+const SUBSTRING_CEILING = 0.6;
+const FUZZY_CEILING = 0.35;
 
 /** Tie-break rank per kind: wilaya, then daira, then commune. */
 const KIND_RANK: Readonly<Record<SearchKind, number>> = {
@@ -496,8 +604,25 @@ interface Ctx {
    * `langBit`. See {@link substringLangBitOf}; `LANG_NONE` skips the tier.
    */
   readonly substringLangBit: number;
-  /** Whether the one-entry `en` exonym table participates. Only when `lang === "en"`. */
+  /**
+   * Whether the one-entry `en` exonym table participates. Only when
+   * `lang === "en"`, or when `fields` names `"en"`.
+   */
   readonly overrides: boolean;
+  /**
+   * The three {@link SearchOptions.boost} factors, already resolved to finite
+   * non-negative numbers with `1` for "not boosted".
+   *
+   * Three fields rather than an array indexed by `kind`: under
+   * `noUncheckedIndexedAccess` a tuple read is `number | undefined`, so the
+   * array form would add a `?? 1` fallback arm that no input can reach and that
+   * coverage would then have to suppress.
+   */
+  readonly boostWilaya: number;
+  readonly boostDaira: number;
+  readonly boostCommune: number;
+  /** {@link SearchOptions.threshold}, resolved. `0` means "no floor". */
+  readonly threshold: number;
   readonly wilaya: WilayaCode | undefined;
   /** Record identities (`ref >>> 1`) already emitted. */
   readonly seen: Set<number>;
@@ -521,6 +646,58 @@ function resolveLimit(limit: number | undefined): number {
   if (limit === Infinity) return limit;
   if (!Number.isFinite(limit) || limit < 0) return DEFAULT_LIMIT;
   return limit;
+}
+
+/**
+ * Resolve one {@link SearchOptions.boost} factor.
+ *
+ * Anything that is not a finite number `>= 0` resolves to `1` — ignored rather
+ * than clamped or thrown on, which is the rule {@link kindMaskOf} already
+ * applies to an unrecognised kind. `NaN` is the value you get from
+ * `Number(req.query.boost)`, and a `NaN` factor would multiply every score into
+ * `NaN`, which compares `false` against any threshold: every result would
+ * vanish with no error anywhere.
+ */
+function resolveBoost(factor: number | undefined): number {
+  if (factor === undefined) return 1;
+  if (!Number.isFinite(factor) || factor < 0) return 1;
+  return factor;
+}
+
+/**
+ * Resolve {@link SearchOptions.threshold}.
+ *
+ * Non-finite, including `NaN`, means "no floor" rather than "reject
+ * everything": a `NaN` threshold compares `false` against every score, so the
+ * alternative is an empty result with no error — the silent-miss failure mode
+ * {@link resolveLimit} exists to avoid. A negative threshold is a no-op anyway,
+ * since every score is `>= 0`.
+ */
+function resolveThreshold(threshold: number | undefined): number {
+  if (threshold === undefined) return 0;
+  if (!Number.isFinite(threshold)) return 0;
+  return threshold;
+}
+
+/**
+ * The language layer {@link SearchOptions.fields} asks for.
+ *
+ * `"en"` resolves to the French layer plus the override table, because the `en`
+ * layer *is* the French keys plus a one-entry exonym table — there is no
+ * English-only key set. `LANG_NONE` means the set named no layer at all, which
+ * is an empty result rather than a fallback to everything.
+ */
+function fieldsLangBit(fields: readonly MatchedLang[]): number {
+  let ar = false;
+  let fr = false;
+  for (const field of fields) {
+    if (field === "ar") ar = true;
+    else if (field === "fr" || field === "en") fr = true;
+  }
+  if (ar && fr) return LANG_ANY;
+  if (ar) return LANG_AR;
+  if (fr) return LANG_FR;
+  return LANG_NONE;
 }
 
 function kindMaskOf(kinds: readonly SearchKind[] | undefined): number {
@@ -609,11 +786,46 @@ function unseen(ref: number, ctx: Ctx): boolean {
   return !ctx.seen.has(ref >>> 1);
 }
 
-/** Resolve a packed ref to a result and collect it. */
+/**
+ * The score a result is published with: the tier score times this kind's
+ * `boost`, clamped into `[0, 1]`, or `undefined` when
+ * {@link SearchOptions.threshold} rejects it.
+ *
+ * `undefined` rather than a negative sentinel, because `0` is a legitimate
+ * published score (`boost: { commune: 0 }` with no threshold) and a sentinel
+ * that collides with a real value is how a filter starts dropping real rows.
+ *
+ * The clamp is one-sided on purpose: `resolveBoost` has already rejected
+ * negative factors, so the product cannot go below `0`.
+ */
+function publishedScore(raw: number, kind: number, ctx: Ctx): number | undefined {
+  const factor =
+    kind === KIND_WILAYA
+      ? ctx.boostWilaya
+      : kind === KIND_DAIRA
+        ? ctx.boostDaira
+        : ctx.boostCommune;
+  const scaled = factor === 1 ? raw : Math.min(1, raw * factor);
+  if (scaled < ctx.threshold) return undefined;
+  return scaled;
+}
+
+/**
+ * Resolve a packed ref to a result and collect it.
+ *
+ * A result rejected by the threshold is **not** marked `seen`. Marking it would
+ * be sound — every later tier scores the same record lower, so it would be
+ * rejected again — and marginally cheaper, but it would redefine `seen` from
+ * "already emitted" to "already emitted or already rejected", and the
+ * deduplication argument in this file is written against the first meaning.
+ */
 function emit(ref: number, key: string, score: number, matched: MatchedLang, ctx: Ctx): void {
   const index = ref >>> 3;
   const kind = (ref >>> 1) & 3;
   const identity = ref >>> 1;
+
+  const published = publishedScore(score, kind, ctx);
+  if (published === undefined) return;
 
   if (kind === KIND_WILAYA) {
     const item = wilayaList()[index];
@@ -621,7 +833,10 @@ function emit(ref: number, key: string, score: number, matched: MatchedLang, ctx
        is always a valid position in WILAYAS. */
     if (item === undefined) return;
     ctx.seen.add(identity);
-    ctx.out.push({ key, result: { kind: "wilaya", item, wilaya: item, score, matched } });
+    ctx.out.push({
+      key,
+      result: { kind: "wilaya", item, wilaya: item, score: published, matched },
+    });
     return;
   }
 
@@ -634,7 +849,10 @@ function emit(ref: number, key: string, score: number, matched: MatchedLang, ctx
        `wilaya` is one of them. */
     if (owner === undefined) return;
     ctx.seen.add(identity);
-    ctx.out.push({ key, result: { kind: "daira", item, wilaya: owner, score, matched } });
+    ctx.out.push({
+      key,
+      result: { kind: "daira", item, wilaya: owner, score: published, matched },
+    });
     return;
   }
 
@@ -645,7 +863,10 @@ function emit(ref: number, key: string, score: number, matched: MatchedLang, ctx
   /* v8 ignore next -- unreachable: all 69 wilayas are in the index. */
   if (owner === undefined) return;
   ctx.seen.add(identity);
-  ctx.out.push({ key, result: { kind: "commune", item, wilaya: owner, score, matched } });
+  ctx.out.push({
+    key,
+    result: { kind: "commune", item, wilaya: owner, score: published, matched },
+  });
 }
 
 /** The language layer a packed ref's key belongs to. */
@@ -696,6 +917,18 @@ function lowerBound(target: string): number {
 // truncates in scan order, which is the fixed sorted-key order, so the result is
 // still deterministic — just not necessarily the top `limit` of that tier by
 // length ratio. That is the documented cost of never scanning past `limit`.
+//
+// `boost` SUSPENDS the between-tier half of that guarantee, which is why it is
+// opt-in and why the warning on SearchOptions.boost is phrased the way it is: a
+// per-kind factor makes the bands overlap across kinds, so a de-boosted exact
+// hit can sit below a full-price substring hit and the cap can stop the scan
+// before reaching a record that would have outranked one in hand. The ordering
+// of what IS collected stays correct; the selection does not.
+//
+// `threshold` does the opposite and strengthens the reasoning: because the bands
+// are fixed and known, a floor above a tier's ceiling proves that tier can emit
+// nothing qualifying, so it is skipped rather than scanned. The prune is
+// computed against the largest boost in play so the two options cannot conspire.
 // ---------------------------------------------------------------------------
 
 // The exact tier is the one tier a wilaya scope cannot improve: it never walks
@@ -1015,11 +1248,30 @@ function boundedLevenshtein(a: string, b: string, max: number): number {
  * it is the cheapest possible prefilter and it cuts the candidate set by roughly
  * 20–30×.
  *
- * A distance of 0 cannot reach the scoring line: the tier only runs when the
- * accumulator is still short of `limit`, which means the exact tier ran to
- * completion, which means every key equal to the query is already in `seen` and
- * is rejected by `admits`. So the score is always in the published 0.25–0.35
- * band.
+ * A distance of 0 cannot reach the scoring line *unless a threshold is in play*:
+ * the tier only runs when the accumulator is still short of `limit`, which means
+ * the exact tier ran to completion, which means every key equal to the query is
+ * already in `seen` and is rejected by `admits`.
+ *
+ * {@link SearchOptions.threshold} made that premise conditional, and the
+ * correction is written out here rather than left to the next reader, because
+ * the fuzzy tier's ceiling is load-bearing for the tier prune. A result the
+ * floor rejects is deliberately **not** marked `seen` — see {@link emit} — so a
+ * key equal to the query CAN reach `scoreFuzzy` with `d === 0`, which computes
+ * `FUZZY_BASE - FUZZY_STEP * (0 - 1)` = 0.4: above `FUZZY_CEILING`, and inside
+ * the substring band.
+ *
+ * It is still never *published*, and the reason is monotonicity rather than
+ * reachability. Let `f` be the boost factor for the record's kind. For the exact
+ * tier to have rejected it, `min(1, 1.0 * f) < threshold`; `search` returns
+ * `NO_RESULTS` before any tier when `min(1, maxBoost) < threshold`, so
+ * `threshold <= 1`, so that rejection means `f < threshold`. The fuzzy tier
+ * would publish `min(1, 0.4 * f) <= 0.4 * f < f < threshold`, which the same
+ * floor rejects too. The 0.4 is computed and discarded; no caller sees it.
+ *
+ * So: the score a caller receives is always in the published 0.25–0.35 band.
+ * The cost is a `boundedLevenshtein` call on a key the exact tier already
+ * matched, which only happens with a threshold AND a de-boosted kind.
  */
 /** Test one key position for a fuzzy hit, applying both prefilters. */
 function fuzzyAt(ctx: Ctx, i: number, max: number, head: string): void {
@@ -1131,7 +1383,7 @@ function compareScored(a: Scored, b: Scored): number {
  * @param query - What the user typed, in any of the three languages and any
  *   casing. Unvalidated input is fine.
  * @param opts - See {@link SearchOptions}. Defaults: all kinds, all language
- *   layers, `limit` 20, `fuzzy` off.
+ *   layers, `limit` 20, `fuzzy` off, no `boost` and no `threshold`.
  * @returns Up to `limit` results, ordered by `score` descending with
  *   deterministic tie-breaks (`kind`, then wilaya code, then normalized key).
  *   Never `undefined`.
@@ -1172,6 +1424,16 @@ function compareScored(a: Scored, b: Scored): number {
  * search("algier", { fuzzy: true }).map((r) => r.item.name.fr); // → ["Alger"]
  * search("algier").map((r) => r.item.name.fr);                  // → []: fuzzy is opt-in
  *
+ * // `fields` is the set-valued `lang`: French and the exonym table, no Arabic.
+ * search("سطيف", { fields: ["fr", "en"] });        // → []
+ * search("سطيف", { fields: ["ar"] })[0]?.matched;  // → "ar"
+ *
+ * // A threshold keeps the exact and prefix bands and skips the rest entirely.
+ * search("ain", { threshold: 0.7 }).every((r) => r.score >= 0.7); // → true
+ *
+ * // A boost reorders what was found; it cannot lift a score past 1.0.
+ * search("setif", { boost: { wilaya: 0.5 } })[0]?.kind; // → "daira"
+ *
  * search("");     // → []
  * search("   ");  // → []
  * ```
@@ -1185,7 +1447,41 @@ export function search(query: string, opts?: SearchOptions): readonly SearchResu
   if (q === "") return NO_RESULTS;
 
   const lang = opts?.lang;
-  const langBit = lang === undefined ? LANG_ANY : lang === "ar" ? LANG_AR : LANG_FR;
+  const fields = opts?.fields;
+  // `fields` wins over `lang` when both are given -- see SearchOptions.fields.
+  const langBit =
+    fields !== undefined
+      ? fieldsLangBit(fields)
+      : lang === undefined
+        ? LANG_ANY
+        : lang === "ar"
+          ? LANG_AR
+          : LANG_FR;
+  // No layer was named, so no key in the corpus can match. Returns before any
+  // index is built, exactly like the empty query above.
+  if (langBit === LANG_NONE) return NO_RESULTS;
+
+  const boostWilaya = resolveBoost(opts?.boost?.wilaya);
+  const boostDaira = resolveBoost(opts?.boost?.daira);
+  const boostCommune = resolveBoost(opts?.boost?.commune);
+  const threshold = resolveThreshold(opts?.threshold);
+
+  /**
+   * The largest boost in play, which is what the tier prune has to reason
+   * against: a tier may be skipped only if NOTHING it could emit would clear the
+   * threshold, and the most any result can be lifted is by the biggest factor.
+   *
+   * Taken over all three kinds rather than only the kinds `kinds` admits. That
+   * is the conservative direction -- it can only make the prune *less*
+   * aggressive, never unsound -- and it keeps this off the hot path.
+   */
+  const maxBoost = Math.max(boostWilaya, boostDaira, boostCommune);
+  /** Whether a tier whose band tops out at `ceiling` can still clear the floor. */
+  const reachable = (ceiling: number): boolean => Math.min(1, ceiling * maxBoost) >= threshold;
+
+  // Nothing at all can qualify: the exact tier's 1.0 is the global ceiling, and
+  // the clamp means no boost can exceed it. Answered before an index is built.
+  if (!reachable(SCORE_EXACT)) return NO_RESULTS;
 
   const ctx: Ctx = {
     q,
@@ -1193,16 +1489,22 @@ export function search(query: string, opts?: SearchOptions): readonly SearchResu
     kindMask: kindMaskOf(opts?.kinds),
     langBit,
     substringLangBit: substringLangBitOf(q, langBit),
-    overrides: lang === "en",
+    overrides: fields !== undefined ? fields.includes("en") : lang === "en",
+    boostWilaya,
+    boostDaira,
+    boostCommune,
+    threshold,
     wilaya: opts?.wilaya,
     seen: new Set<number>(),
     out: [],
   };
 
   tierExact(ctx);
-  if (ctx.out.length < ctx.limit) tierPrefix(ctx);
-  if (ctx.out.length < ctx.limit) tierSubstring(ctx);
-  if (opts?.fuzzy === true && ctx.out.length < ctx.limit) tierFuzzy(ctx);
+  if (ctx.out.length < ctx.limit && reachable(PREFIX_CEILING)) tierPrefix(ctx);
+  if (ctx.out.length < ctx.limit && reachable(SUBSTRING_CEILING)) tierSubstring(ctx);
+  if (opts?.fuzzy === true && ctx.out.length < ctx.limit && reachable(FUZZY_CEILING)) {
+    tierFuzzy(ctx);
+  }
 
   ctx.out.sort(compareScored);
   return ctx.out.map((s) => s.result);

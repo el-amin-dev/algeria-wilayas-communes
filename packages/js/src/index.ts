@@ -47,6 +47,17 @@ export {
 // --- Runtime guards --------------------------------------------------------
 export { assertWilayaCode, isPostalCode, isWilayaCode } from "./guards";
 
+// --- Customizability -------------------------------------------------------
+//
+// `createDataset` names every accessor in `api.ts` and reaches `search.ts`, so
+// it is by far the widest thing exported from this file -- and it must still
+// cost a consumer who does not call it exactly nothing. That is not left to
+// trust: `benchmarks/treeshake-fixture/assert-bundle.mjs` greps a real Vite
+// production bundle of `import { getWilayas }` for two string literals that
+// exist only inside `dataset.ts`, and `.size-limit.js`'s `root, getWilayas only`
+// row stays at 3.06 kB against its unraised 3.4 kB budget. See ADR-028.
+export { createDataset, formatName } from "./dataset";
+
 // --- Search ----------------------------------------------------------------
 export { search } from "./search";
 
@@ -123,6 +134,7 @@ export type {
   WilayaTree,
 } from "./types";
 export type { MatchedLang, SearchKind, SearchOptions, SearchResult } from "./search";
+export type { Dataset, DatasetOptions, FormatNameOptions, NamedRecord } from "./dataset";
 export type { AsOf, AsOfOptions } from "./asof";
 export type { Reform, ReformConfidence, ReformNewWilaya } from "./reform";
 

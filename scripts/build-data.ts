@@ -2188,6 +2188,179 @@ const NORMALIZE_FIXTURE_CASES: readonly string[] = [
   "   ", // whitespace-only collapses to empty
 ];
 
+/**
+ * Command lines whose `--json` output is pinned byte-for-byte in BOTH
+ * languages.
+ *
+ * The CLI is the one part of the contract a reader can check without writing
+ * any code, and the claim it makes is literal:
+ *
+ * ```sh
+ * diff <(npx algeria-wilayas-communes postal 19018 --json) \
+ *      <(python -m algeria_wilayas_communes postal 19018 --json)
+ * ```
+ *
+ * A claim like that is either tested on every command or it is marketing, so
+ * all nine are here rather than the easy ones. The list is chosen to cover the
+ * four ways the two runtimes can silently disagree about a byte:
+ *
+ * - **Key order.** `JSON.stringify` follows insertion order and a Python dict
+ *   follows its own; a wilaya carries `codeText` LAST and Python declares it
+ *   second, so `wilaya 19 --json` fails immediately on a port that serializes
+ *   by field order. Every record type is represented for this reason.
+ * - **An absent key versus a null one.** `wilaya 1` has no `parentWilaya` key
+ *   at all and `wilaya 69` has it set to null. Both are here; the second is
+ *   the only one a Python dataclass can express without help.
+ * - **Non-ASCII.** Python's `json.dumps` escapes Arabic to `\uXXXX` unless
+ *   told otherwise, so any record-returning command catches that — but the
+ *   Arabic *query* case is here too, because a CLI can also mangle argv.
+ * - **Number formatting.** An exact search score is the integral double `1`,
+ *   which `JSON.stringify` prints as `1` and Python's `json` prints as `1.0`.
+ *   Only a search case reaches it.
+ *
+ * Plus the three empty-result shapes, which are the cases where a port is most
+ * tempted to print prose: `[]` from `postal 00000`, `[]` from a search with no
+ * hits, and the bare `null` from a commune id that does not exist.
+ */
+/*
+ * The HUMAN-READABLE cases. `shared/contract/cli.md` promises that everything
+ * outside the documented `reform` carve-out is identical between the two CLIs,
+ * "human-readable output included: the column widths, the em dash ... and the
+ * `no match` line". Until these existed that sentence was checked by nobody:
+ * `json` is all `--json` and `errors` is all stderr, so the whole rendering
+ * path -- column sizing, the null-postal placeholder, the empty-result line --
+ * could drift in either language without a single test noticing.
+ *
+ * Chosen for what each one renders, not for coverage's sake:
+ *   - `wilayas` exercises the widest column sizing, over all 69 rows.
+ *   - `communes 15` holds the 14 ids longer than the old 38-char column.
+ *   - `commune <no-postal>` renders the null-postal placeholder.
+ *   - `search setif` is the ranked table; `search zzzz` is the `no match` line.
+ *   - `dairas 19` is the mid-size table, and `wilaya 69` a single record with a
+ *     null `parentWilaya` rendered for a human rather than as JSON.
+ */
+const CLI_TEXT_FIXTURE_CASES: ReadonlyArray<readonly string[]> = [
+  ["wilayas"],
+  ["wilaya", "69"],
+  ["dairas", "19"],
+  ["communes", "15"],
+  ["search", "setif"],
+  ["search", "zzzz"], // the `no match` line, exit 1
+  ["search", "سطيف"], // Arabic rendered to a width, not just serialized
+];
+
+const CLI_JSON_FIXTURE_CASES: ReadonlyArray<readonly string[]> = [
+  ["version", "--json"],
+  ["reform", "--json"],
+  ["postal", "19018", "--json"], // the canonical row (ADR-006)
+  ["postal", "00000", "--json"], // well-formed code, no holder -> [] and exit 1
+  ["wilaya", "19", "--json"],
+  ["wilaya", "1", "--json"], // `parentWilaya` ABSENT
+  ["wilaya", "69", "--json"], // `parentWilaya` present and null
+  // `shared/contract/cli.md` tells a port author these two are in the fixture,
+  // which is the one claim whose audience is someone deciding whether `int()`
+  // will do. They were not, so nothing pinned the JavaScript side's acceptance
+  // of them -- the Python suite proved it Python-to-Python. Now both sides read
+  // the same bytes.
+  // `wilaya 1.5` is the other half of that doc sentence and is already pinned,
+  // in `errors` -- it exits 2, so its stdout is not JSON and it cannot live in
+  // this list, whose contract is that every case parses.
+  ["wilaya", "0x13", "--json"], // JS `Number("0x13")` is 19, not a usage error
+  ["commune", "19-ain-azel-ain-lahdjar", "--json"],
+  ["commune", "no-such-commune", "--json"], // bare `null`, exit 1
+  ["communes", "19", "--json"],
+  ["communes", "15", "--json"], // the 14 ids longer than the old 38-char column
+  ["dairas", "19", "--json"],
+  ["wilayas", "--json"],
+  ["search", "setif", "--json"],
+  ["search", "سطيف", "--json"], // Arabic through argv, not just through a record
+  ["search", "ain", "--limit", "3", "--json"],
+  ["search", "setif", "--lang", "fr", "--json"],
+  ["search", "alger", "--lang", "ar", "--json"],
+  ["search", "zzzzzzzzzzzz", "--json"], // [] and exit 1
+  ["search", "bordj", "bou", "arreridj", "--json"], // positionals rejoined
+  ["--json", "wilaya", "19"], // a flag before the command still applies
+];
+
+/**
+ * Command lines that must be a usage error, with the message pinned.
+ *
+ * The message, not just the code. "exit 2" alone would pass for a port that
+ * rejects everything, and the text is what the user reads — a wrong wilaya
+ * code and a non-numeric one deliberately produce the SAME sentence, because
+ * they are one question ("that is not a wilaya code"), and only a pinned
+ * string keeps a port from helpfully splitting them into two.
+ *
+ * `--limit 0x13` and `wilaya 0x13` are here because the two languages' string
+ * to number conversions genuinely disagree: `Number("0x13")` is 19 and
+ * `int("0x13")` raises. A port reaching for `int()` gets exit 2 where
+ * JavaScript gets wilaya 19 — the same input, a different exit code, and no
+ * fixture covering the JSON path would ever notice.
+ */
+const CLI_ERROR_FIXTURE_CASES: ReadonlyArray<readonly string[]> = [
+  ["bogus"],
+  ["--unknown-flag"],
+  ["search"],
+  ["postal"],
+  ["postal", "1908"], // four digits is not a code that missed; it is not a code
+  ["postal", "١٦٠٠٠"], // Arabic-Indic digits: `\d` and `str.isdigit()` accept these
+  ["wilaya"],
+  ["wilaya", "0"],
+  ["wilaya", "70"],
+  ["wilaya", "abc"],
+  ["wilaya", "1.5"],
+  ["commune"],
+  ["--limit"],
+  ["search", "x", "--limit", "0"],
+  ["search", "x", "--limit", "nope"],
+  ["--lang"],
+  ["search", "x", "--lang", "de"],
+  ["communes", "19", "--limit", "2"], // honoured or rejected, never ignored
+  ["wilayas", "--limit", "2"],
+  ["dairas", "19", "--lang", "fr"],
+  ["postal", "19018", "--limit", "1"],
+  ["commune", "19-ain-azel-ain-lahdjar", "--lang", "ar"],
+  ["reform", "--limit", "1"],
+  ["version", "--lang", "en"],
+];
+
+/**
+ * Command lines that print the usage text, and the exit code each gets.
+ *
+ * `--help` is 0 and no command at all is 2, from the same output: "I asked for
+ * help" and "I ran it wrong" are different outcomes, and a port that returns
+ * one code for both looks correct in every manual test.
+ */
+const CLI_USAGE_FIXTURE_CASES: ReadonlyArray<readonly string[]> = [[], ["--help"], ["-h"]];
+
+/**
+ * How the two CLIs are invoked, and the only difference between their usage
+ * texts.
+ *
+ * The fixture stores ONE usage template with `{invocation}` where the command
+ * goes, and each suite substitutes its own. Storing two copies of the text
+ * would let the wording drift on one side with nothing going red, which is the
+ * whole failure this directory exists to prevent — and the wording is part of
+ * the surface: it lists the nine commands and the exit codes.
+ */
+const CLI_INVOCATIONS = {
+  js: "npx algeria-wilayas-communes",
+  python: "python -m algeria_wilayas_communes",
+} as const;
+
+/**
+ * Outputs up to this many bytes are stored as literal text beside their
+ * digest; longer ones as the digest alone.
+ *
+ * A digest-only fixture is a true pin and a miserable failure report — "sha
+ * mismatch on `wilaya 19 --json`" tells a porter nothing. A fully literal one
+ * would put the 69-wilaya and 60-commune dumps in here and make the file 300 kB
+ * of data that `ids.json` already pins record by record. The threshold keeps
+ * every small case debuggable by eye and pins the bulky ones by digest, and
+ * both are asserted, so nothing rests on the cutoff being in the right place.
+ */
+const CLI_INLINE_TEXT_LIMIT_BYTES = 2048;
+
 function sha256Hex(value: string): string {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
@@ -2558,6 +2731,113 @@ async function searchFixtureOutput(): Promise<Output> {
           matched: result.matched,
         })),
       })),
+    },
+  };
+}
+
+/**
+ * The CLI fixture, produced by running the real `run()` from `cli-core.ts`.
+ *
+ * Imported dynamically for the same two reasons as the search fixture: it
+ * reaches `generated/search-keys.ts` through `index.ts`, so the import has to
+ * happen after Phase 4, and a static import would make `tests/slug.test.ts`
+ * evaluate the whole CLI as a side effect of importing `slug`.
+ *
+ * What is recorded is the BYTE STREAM, not the parsed value. `run` is handed a
+ * sink that collects lines, and the bytes are those lines each followed by one
+ * `\n` — which is exactly what `console.log` writes on this side and what
+ * `print` writes on the other. Comparing parsed JSON instead would accept a
+ * port that emits the same records with different key order, different
+ * indentation or `\u0639` in place of `ع`, and the headline claim is a `diff`,
+ * which accepts none of those.
+ */
+async function cliFixtureOutput(): Promise<Output> {
+  const { UsageError, run } = await import("../packages/js/src/cli-core");
+  const { COMMUNES_MISSING_POSTAL_CODE } = await import("../packages/js/src/index");
+
+  /** Run one command line in-process, capturing what a user would see. */
+  function invoke(argv: readonly string[]): {
+    exitCode: number;
+    stdout: string;
+    stderr: string;
+  } {
+    const out: string[] = [];
+    const err: string[] = [];
+    const io = { out: (line: string) => out.push(line), err: (line: string) => err.push(line) };
+    const bytes = (lines: readonly string[]) => lines.map((line) => `${line}\n`).join("");
+    try {
+      return { exitCode: run(argv, io), stdout: bytes(out), stderr: bytes(err) };
+    } catch (error) {
+      // The shim turns a UsageError into exit 2 and adds its own two lines of
+      // framing. The MESSAGE is what both languages share, so that is what is
+      // recorded; the framing differs by one token and lives in `errorHint`.
+      if (error instanceof UsageError) {
+        return { exitCode: 2, stdout: bytes(out), stderr: error.message };
+      }
+      throw error;
+    }
+  }
+
+  function stdoutOf(argv: readonly string[]) {
+    const { exitCode, stdout } = invoke(argv);
+    const byteLength = Buffer.byteLength(stdout, "utf8");
+    return {
+      argv: [...argv],
+      exitCode,
+      stdout: {
+        bytes: byteLength,
+        sha256: sha256Hex(stdout),
+        ...(byteLength <= CLI_INLINE_TEXT_LIMIT_BYTES ? { text: stdout } : {}),
+      },
+    };
+  }
+
+  // A commune with no postal code, derived from the published hole list rather
+  // than guessed. An earlier test in this repo hardcoded wilaya 01 for this and
+  // passed by never running: wilaya 01 has no null-postal commune at all.
+  const hole = COMMUNES_MISSING_POSTAL_CODE[0];
+  if (hole === undefined) throw new Error("build-data: the postal hole list is empty");
+
+  const usage = invoke([]).stdout;
+  const usageTemplate = usage.split(CLI_INVOCATIONS.js).join("{invocation}");
+  if (usageTemplate === usage) {
+    // The substitution is how one template serves two languages; if the usage
+    // text stops naming the invocation, the template silently becomes a
+    // JavaScript-only string that Python can never match.
+    throw new Error(`build-data: the usage text no longer contains "${CLI_INVOCATIONS.js}"`);
+  }
+
+  return {
+    kind: "json",
+    relPath: `${FIXTURES_DIR_REL}/cli.json`,
+    value: {
+      $comment:
+        "GENERATED BY scripts/build-data.ts — DO NOT EDIT. Produced by running the real " +
+        "cli-core run(). See shared/contract/cli.md.",
+      exitCodes: { found: 0, notFound: 1, usageError: 2 },
+      invocations: CLI_INVOCATIONS,
+      // `{invocation}` stands in for the command name on each side. The first
+      // line of the text names the PACKAGE, which is spelled the same in both
+      // ecosystems, so it is not substituted.
+      usageTemplate,
+      errorHint: "Run `{invocation} --help` for usage.",
+      inlineTextLimitBytes: CLI_INLINE_TEXT_LIMIT_BYTES,
+      usage: CLI_USAGE_FIXTURE_CASES.map((argv) => ({
+        argv: [...argv],
+        exitCode: invoke(argv).exitCode,
+      })),
+      json: [
+        ...CLI_JSON_FIXTURE_CASES.map((argv) => stdoutOf(argv)),
+        stdoutOf(["commune", hole, "--json"]),
+      ],
+      text: [
+        ...CLI_TEXT_FIXTURE_CASES.map((argv) => stdoutOf(argv)),
+        stdoutOf(["commune", hole]), // the null-postal placeholder, rendered
+      ],
+      errors: CLI_ERROR_FIXTURE_CASES.map((argv) => {
+        const { exitCode, stderr } = invoke(argv);
+        return { argv: [...argv], exitCode, stderr };
+      }),
     },
   };
 }
@@ -3306,13 +3586,15 @@ async function main(): Promise<void> {
 
   // Phase 4, in two passes.
   //
-  // The search fixture is produced last and on its own because search.ts reads
-  // generated/search-keys.ts: in a write run that file has to be on disk before
-  // the import, or the fixture would record the PREVIOUS build's answers while
-  // every other output moved forward — a drift the fixtures exist to prevent.
+  // The search and CLI fixtures are produced last and on their own because
+  // search.ts reads generated/search-keys.ts: in a write run that file has to
+  // be on disk before the import, or the fixtures would record the PREVIOUS
+  // build's answers while every other output moved forward — a drift the
+  // fixtures exist to prevent. cli-core.ts reaches the same file through
+  // index.ts, so it is in the same pass.
   if (!checkOnly) writeOutputs(outputs);
 
-  const allOutputs = [...outputs, await searchFixtureOutput()];
+  const allOutputs = [...outputs, await searchFixtureOutput(), await cliFixtureOutput()];
 
   if (checkOnly) {
     // One check pass over everything, so findOrphans() sees the full expected

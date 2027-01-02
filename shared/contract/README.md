@@ -36,6 +36,7 @@ the cross-language contract, which is exactly what should be under review.
 | [`normalize.md`](normalize.md) | the search-key normalization rule, step by step |
 | [`search.md`](search.md) | ref packing, the four tiers, the score formulas, the tie-break |
 | [`reform.md`](reform.md) | the Loi 26-06 stub, `mappingComplete`, and the throw contract |
+| [`cli.md`](cli.md) | the nine commands, the exit codes, and what makes `--json` byte-identical |
 
 ## What is deliberately NOT shared
 

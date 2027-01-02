@@ -71,7 +71,31 @@ classifiers = [
 # typing_extensions is dev-only and must never become a runtime dependency: it
 # backfills TypeGuard on 3.9, imported under `if TYPE_CHECKING`, which never
 # executes at run time.
-dev = ["pytest>=7", "mypy>=1.8", "ruff>=0.4", "typing_extensions>=4.5"]
+#
+# pydantic is dev-only for the same reason, one layer out: it is imported only by
+# `algeria_wilayas_communes.pydantic`, the opt-in leaf mirroring the npm
+# package's `zod` subpath, and nothing on the package's own import path reaches
+# it — gated from both directions by tests/test_pydantic_isolation.py (sys.modules)
+# and test_hard_rules.py (source). It is in `dev` as well as in the extra below
+# because CI runs mypy over src/, which covers that module: without pydantic
+# installed, strict mypy reports "Class cannot subclass BaseModel (has type Any)".
+dev = ["pytest>=7", "mypy>=1.8", "ruff>=0.4", "typing_extensions>=4.5", "pydantic>=2.5,<3"]
+
+# The user-facing extra: `pip install "algeria-wilayas-communes[pydantic]"`.
+# It names a tested version range and wires nothing. >=2.5 because the module is
+# pure pydantic v2 — Annotated metadata, ConfigDict, model_validator(mode="after")
+# and ValidationError.from_exception_data, which is what attaches each issue to
+# the field it belongs to. <3 because v3 does not exist yet: unlike zod.ts, which
+# is written to the subset v3 and v4 share, there is no common subset to target.
+pydantic = ["pydantic>=2.5,<3"]
+
+[project.scripts]
+# The console entry point, named to match the npm `bin` exactly, so the two CLIs
+# are the same command in both ecosystems. `main()` RETURNS the exit code and the
+# generated wrapper hands it to sys.exit, so 0 found / 1 not found / 2 usage
+# survive the indirection. Everything is developed and tested through
+# `python -m algeria_wilayas_communes`, which needs no entry point at all.
+algeria-wilayas-communes = "algeria_wilayas_communes.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/el-amin-dev/algeria-wilayas-communes"
@@ -119,4 +143,20 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 # without naming them. Suppressed package-wide rather than with a noqa on every
 # line that mentions a letter.
 ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+# Stated rather than inferred, because the inference is not stable across the
+# two ways this package gets linted. Ruff decides first-party by looking for the
+# module under its `src` paths, which default to the directory holding this
+# file. `algeria_wilayas_communes` lives under `src/`, which is not one of them,
+# so it is classified by whether it is INSTALLED in the environment doing the
+# linting -- third-party when it is. `conftest.py` sits beside this file, so it
+# is first-party, and third-party sorts first: ruff then wants the conftest
+# import moved below the package imports.
+#
+# Locally that ordering passed and in CI it failed, on the same source, because
+# the two environments resolve `algeria_wilayas_communes` differently. Naming
+# both as first-party makes the order the same everywhere, and alphabetical
+# within the group, which is the order the files already use.
+known-first-party = ["algeria_wilayas_communes", "conftest"]
 

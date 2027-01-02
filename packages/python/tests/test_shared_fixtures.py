@@ -21,12 +21,12 @@ import hashlib
 from typing import Any
 
 import pytest
-from conftest import load_fixture
 
 from algeria_wilayas_communes import get_communes, get_dairas, get_wilayas, search
 from algeria_wilayas_communes._normalize import normalize
 from algeria_wilayas_communes._search import _build_index
 from algeria_wilayas_communes._slug import slug
+from conftest import load_fixture
 
 
 def _result_rows(results: Any) -> list[dict[str, Any]]:
