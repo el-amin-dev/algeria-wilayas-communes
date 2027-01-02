@@ -100,7 +100,7 @@ npx algeria-wilayas-communes communes 19 --json | jq '.[].name.fr'
 
 Every command takes `--json`, so it pipes into `jq` instead of being screen-scraped. Exit codes are meaningful: **0** found, **1** not found, **2** usage error. `--help` lists everything.
 
-More ready-to-copy commands (lookups by postal code, per-wilaya queries, rebuild, release) live in **[RUNBOOK.md](RUNBOOK.md)**.
+More ready-to-copy commands (lookups by postal code, per-wilaya queries, rebuild, release) live in **[docs/RUNBOOK.md](docs/RUNBOOK.md)**.
 
 ---
 

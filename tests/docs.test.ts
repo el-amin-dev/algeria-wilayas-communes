@@ -50,7 +50,7 @@ const DOCS_WITH_IDS = [
   "shared/contract/reform.md",
   "SUPPORT.md",
   "CONTRIBUTING.md",
-  "RUNBOOK.md",
+  "docs/RUNBOOK.md",
 ];
 
 describe("every record id printed in a document exists", () => {
@@ -267,7 +267,7 @@ describe("the unverified parent-wilaya mapping never leaks", () => {
     "docs/MIGRATION.md",
     "SUPPORT.md",
     "CONTRIBUTING.md",
-    "RUNBOOK.md",
+    "docs/RUNBOOK.md",
   ];
 
   for (const doc of committedDocs) {

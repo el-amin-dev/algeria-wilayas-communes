@@ -268,7 +268,7 @@ issue tracker.
   only; installing the package installs nothing.
 - Contribution mechanics — which file to edit, how to regenerate the derived files, how to
   run the checks — are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Release and maintenance
-  procedures are in [`RUNBOOK.md`](RUNBOOK.md).
+  procedures are in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ---
 
