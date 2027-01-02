@@ -69,8 +69,8 @@
  * @module
  */
 
-import { COMMUNES } from "../generated/communes";
-import { DAIRAS } from "../generated/dairas";
+import { communeRecords } from "../generated/communes";
+import { dairaRecords } from "../generated/dairas";
 import { DOCUMENT } from "../generated/document";
 import {
   COMMUNE_COUNT,
@@ -288,7 +288,7 @@ export function buildDairasFlat(): DairaFlat[] {
   if (dairasFlatValue === undefined) {
     const wilayaOf = indexWilayasByCode();
     const out: DairaFlat[] = [];
-    for (const d of DAIRAS) {
+    for (const d of dairaRecords()) {
       const w = wilayaOf.get(d.wilaya);
       /* v8 ignore next -- unreachable: every daira's `wilaya` is one of the 69
          codes, asserted at build time. The guard exists only to avoid a `!`. */
@@ -343,7 +343,7 @@ export function buildCommunesFlat(): CommuneFlat[] {
     const wilayaOf = indexWilayasByCode();
     const dairaOf = indexDairasById();
     const out: CommuneFlat[] = [];
-    for (const c of COMMUNES) {
+    for (const c of communeRecords()) {
       const w = wilayaOf.get(c.wilaya);
       const d = dairaOf.get(c.daira);
       /* v8 ignore next -- unreachable: every commune's `wilaya` and `daira` were
@@ -412,7 +412,7 @@ export function buildWilayaTree(code: string): Wilaya | undefined {
   // each commune object is allocated exactly once and lands in exactly one
   // daïra's array.
   const communesOfDaira = new Map<string, Commune[]>();
-  for (const c of COMMUNES) {
+  for (const c of communeRecords()) {
     if (c.wilaya !== w.code) continue;
     const projected: Commune = {
       nom_ar: c.name.ar,
@@ -426,7 +426,7 @@ export function buildWilayaTree(code: string): Wilaya | undefined {
   }
 
   const dairas: Daira[] = [];
-  for (const d of DAIRAS) {
+  for (const d of dairaRecords()) {
     if (d.wilaya !== w.code) continue;
     dairas.push({
       nom_ar: d.name.ar,
@@ -492,14 +492,14 @@ function indexWilayasByPaddedCode(): Map<string, GeneratedWilaya> {
 /** Daïra id (`"19-ain-azel"`) → the generated daïra record. */
 function indexDairasById(): Map<string, GeneratedDaira> {
   const m = new Map<string, GeneratedDaira>();
-  for (const d of DAIRAS) m.set(d.id, d);
+  for (const d of dairaRecords()) m.set(d.id, d);
   return m;
 }
 
 /** Wilaya code → its daïras, in document order. */
 function groupDairasByWilaya(): Map<number, GeneratedDaira[]> {
   const m = new Map<number, GeneratedDaira[]>();
-  for (const d of DAIRAS) {
+  for (const d of dairaRecords()) {
     const bucket = m.get(d.wilaya);
     if (bucket === undefined) m.set(d.wilaya, [d]);
     else bucket.push(d);
@@ -510,7 +510,7 @@ function groupDairasByWilaya(): Map<number, GeneratedDaira[]> {
 /** Daïra id → its communes, in document order. */
 function groupCommunesByDaira(): Map<string, GeneratedCommune[]> {
   const m = new Map<string, GeneratedCommune[]>();
-  for (const c of COMMUNES) {
+  for (const c of communeRecords()) {
     const bucket = m.get(c.daira);
     if (bucket === undefined) m.set(c.daira, [c]);
     else bucket.push(c);

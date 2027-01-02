@@ -68,6 +68,19 @@ const ASOF_RECORD_KEYS = ["communeIndex", "communes", "dairas"];
 /** The two lazy reform maps, pinned so a new one cannot be added untested. */
 const REFORM_KEYS = ["forward", "reverse"];
 
+/**
+ * The generated data modules' one lazy structure each: the record array.
+ *
+ * Since ADR-026 `generated/communes.ts` and `generated/dairas.ts` hold row
+ * tuples, and `communeRecords()` / `dairaRecords()` map them to records on first
+ * call. That makes them lazy structures in exactly the sense this file polices,
+ * and the most consequential ones in the library: the `root, getWilayas only`
+ * size budget is a proxy for this assertion, and anything that names `ROWS` at
+ * module scope — a freeze, a length check, a `console.log` — pins 1541 records
+ * into every consumer's bundle and shows up here first.
+ */
+const DATA_KEYS = ["records"];
+
 /** The five lazy v1 projections, pinned for the same reason. */
 const LEGACY_KEYS = [
   "algeria",
@@ -172,13 +185,66 @@ describe("import-time purity", () => {
   });
 
   it("builds no index when the generated data modules are imported", async () => {
-    // The three `Object.freeze` calls in api.ts are the only top-level
-    // statements with an effect in the whole library. Freezing an already
-    // materialized array is not index construction.
+    // `Object.freeze(WILAYAS)` in api.ts is the only top-level statement with an
+    // effect in the whole library. Freezing an already materialized array is not
+    // index construction.
     await import("../packages/js/src/generated/communes");
     await import("../packages/js/src/generated/wilayas");
     const { __indexState } = await import("../packages/js/src/indexes");
     expect(Object.values(__indexState()).some(Boolean)).toBe(false);
+  });
+
+  it("materializes no record when the generated data modules are imported", async () => {
+    // The strongest form of the invariant, one level below every case above:
+    // importing the module that HOLDS the data must not turn its row tuples into
+    // records. Everything else in this file asserts that an index was not built
+    // over the records; this asserts the records do not exist yet at all.
+    const communes = await import("../packages/js/src/generated/communes");
+    const dairas = await import("../packages/js/src/generated/dairas");
+
+    expect(Object.keys(communes.__communeDataState()).sort()).toEqual(DATA_KEYS);
+    expect(Object.keys(dairas.__dairaDataState()).sort()).toEqual(DATA_KEYS);
+    expect(communes.__communeDataState()["records"]).toBe(false);
+    expect(dairas.__dairaDataState()["records"]).toBe(false);
+
+    // The counterweight, so the two assertions above cannot pass on a hook that
+    // is hard-wired to false: asking for the records does materialize them.
+    expect(communes.communeRecords()).toHaveLength(1541);
+    expect(communes.__communeDataState()["records"]).toBe(true);
+  });
+
+  it("materializes no record when only the entry point is imported", async () => {
+    await import("../packages/js/src/index");
+    const { __communeDataState } = await import("../packages/js/src/generated/communes");
+    const { __dairaDataState } = await import("../packages/js/src/generated/dairas");
+
+    expect(__communeDataState()["records"]).toBe(false);
+    expect(__dairaDataState()["records"]).toBe(false);
+  });
+
+  it("materializes no commune when a tier entry is imported", async () => {
+    // `tiers/communes.ts` and `tiers/dairas.ts` used to freeze their array at
+    // module scope, which was free while the array was an object literal that
+    // already existed. Under the row encoding the same statement would MAP all
+    // 1541 records on import, so both freezes moved to the accessor that hands
+    // the array out. This is the test that would go red if either came back.
+    await import("../packages/js/src/communes");
+    const communes = await import("../packages/js/src/generated/communes");
+    const dairas = await import("../packages/js/src/generated/dairas");
+
+    expect(communes.__communeDataState()["records"]).toBe(false);
+    expect(dairas.__dairaDataState()["records"]).toBe(false);
+  });
+
+  it("materializes no commune when /wilayas is imported, and never could", async () => {
+    // The wilaya tier reaches no commune at all, by construction -- but assert
+    // it rather than trust it, since `tiers/wilayas.ts` DOES keep its
+    // module-scope freeze and a future edit there is the likeliest way for a
+    // commune import to reappear in this entry.
+    await import("../packages/js/src/wilayas");
+    const { __communeDataState } = await import("../packages/js/src/generated/communes");
+
+    expect(__communeDataState()["records"]).toBe(false);
   });
 });
 

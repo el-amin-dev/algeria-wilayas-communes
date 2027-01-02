@@ -1554,12 +1554,62 @@ function emitWilayas(model: Model): string {
   ].join("\n");
 }
 
+/** The wilaya code a row's id encodes — exactly what the row mapper reads back. */
+function wilayaFromId(id: string): number {
+  return Number(id.slice(0, 2));
+}
+
+/**
+ * Both generated row encodings drop the `wilaya` column and recover it from the
+ * first two characters of the id — which is where it came from, since every id
+ * is built as `<wilaya.code>-…` a few hundred lines above. That makes the
+ * derivation true by construction, which is exactly the kind of claim this
+ * repository does not take on trust: this re-reads it for every row before the
+ * file is written, so a change to `slug()`, to the id format or to the
+ * zero-padding of `code` fails the build here rather than shipping 1541 records
+ * attributed to wilaya `NaN`.
+ *
+ * A throw, not a `failures.push`. A0–A25 report on the DATA, which a maintainer
+ * can fix; this reports on the EMITTER, which a maintainer cannot, and there is
+ * no partially-correct file worth writing once it trips.
+ */
+function assertWilayaDerivable(
+  rows: readonly { readonly id: string; readonly wilaya: number }[],
+  kind: string,
+): void {
+  for (const row of rows) {
+    if (wilayaFromId(row.id) !== row.wilaya) {
+      throw new Error(
+        `[emit] ${kind} "${row.id}" is attributed to wilaya ${String(row.wilaya)}, but its id ` +
+          `decodes to ${String(wilayaFromId(row.id))}. The generated row encoding drops the ` +
+          "wilaya column and recovers it from the id prefix, so the two must agree. Fix the id " +
+          "format or restore the column — never relax this check.",
+      );
+    }
+  }
+}
+
+/**
+ * `name.en` for a row, emitted only when it differs from `name.fr`.
+ *
+ * Measured: an `en` column on every row costs 3,020 B gzip on COMMUNES, to
+ * carry one exonym in the whole dataset — and that one is a WILAYA (Alger →
+ * Algiers), so the commune and daira tables pay it for nothing at all. The
+ * column is therefore optional and trailing: `r[n] ?? r[fr]` in the mapper.
+ * Generated, not hardcoded, so an override added to `data/raw/en-overrides.json`
+ * for a daira or a commune tomorrow simply starts emitting a sixth element.
+ */
+function tsEnColumn(name: LocalizedName): string {
+  return name.en === name.fr ? "" : `, ${tsString(name.en)}`;
+}
+
 function emitDairas(model: Model): string {
   const distinctDairaNames = new Set(model.dairas.map((d) => d.name.fr)).size;
+  assertWilayaDerivable(model.dairas, "daira");
   const rows = model.dairas.map(
     (daira) =>
-      `  { id: ${tsString(daira.id)}, wilaya: ${daira.wilaya}, name: ${tsName(daira.name)}, ` +
-      `communeCount: ${daira.communeCount} },`,
+      `  [${tsString(daira.id)}, ${tsString(daira.name.ar)}, ${tsString(daira.name.fr)}, ` +
+      `${daira.communeCount}${tsEnColumn(daira.name)}],`,
   );
   return [
     BANNER,
@@ -1574,6 +1624,22 @@ function emitDairas(model: Model): string {
     `// prefix is not decoration: there are only ${String(distinctDairaNames)} distinct daira names for ${String(model.dairas.length)}`,
     "// daïras. The ids are stable by promise, and a consumer who puts one in a",
     "// database column needs to know it is ours, not the government's.",
+    "//",
+    "// ── Row tuples, not object literals ───────────────────────────────────────",
+    "//",
+    "// The rows below are positional and are mapped to `Daira` records by",
+    "// `dairaRecords()` on first call. Columns:",
+    "//",
+    '//   [0] id             "01-aoulef"   library-assigned, verbatim',
+    '//   [1] name.ar        "أولف"',
+    '//   [2] name.fr        "Aoulef"',
+    "//   [3] communeCount   4",
+    "//   [4] name.en        present ONLY when it differs from name.fr",
+    "//",
+    "// `wilaya` is not a column: it is `Number(id.slice(0, 2))`, which is where it",
+    "// came from — an id is built as `<wilaya code>-<slug(nom_fr)>`. The generator",
+    "// re-reads that derivation for every row before writing this file.",
+    "// See ADR-026 for the five encodings that were measured and why this won.",
     "",
     'import type { WilayaCode } from "./codes";',
     "",
@@ -1587,21 +1653,66 @@ function emitDairas(model: Model): string {
     "  readonly communeCount: number;",
     "}",
     "",
-    "export const DAIRAS = [",
+    "/** One daïra, positionally. See the header for what each column is. */",
+    "type DairaRow = readonly [id: string, ar: string, fr: string, communeCount: number, en?: string];",
+    "",
+    // Annotated, NOT `as const`. `as const` on 558 rows would hand tsc 558
+    // distinct literal tuple types to union, which is what made `asof-records.ts`
+    // hit TS2590 on the object-literal form; and the literal types bought
+    // nothing, because every public surface re-types these to `Daira`. Only
+    // `generated/wilayas.ts` keeps `as const`, where `NameOf<C>` needs it.
+    "const ROWS: readonly DairaRow[] = [",
     ...rows,
-    "] as const;",
+    "];",
+    "",
+    "let records: readonly Daira[] | undefined;",
+    "",
+    "/**",
+    " * The 558 daïra records, mapped from `ROWS` on first call and memoized.",
+    " *",
+    " * **Nothing calls this at module scope.** A top-level statement that names",
+    " * `ROWS` executes on import and no bundler may drop it, which is the exact",
+    " * defect `api.ts` documents at length: one `Object.freeze(DAIRAS)` there cost",
+    " * every consumer of the root entry the whole table. The array is built where",
+    " * it is first asked for and the same reference is returned to every caller.",
+    " *",
+    " * @returns All 558 daïras, in dataset order. Not frozen here — the accessor",
+    " *   that hands it to a consumer freezes it.",
+    " */",
+    "export function dairaRecords(): readonly Daira[] {",
+    "  if (records === undefined) {",
+    "    records = ROWS.map(([id, ar, fr, communeCount, en]) => ({",
+    "      id,",
+    "      wilaya: Number(id.slice(0, 2)) as WilayaCode,",
+    "      name: { ar, fr, en: en ?? fr },",
+    "      communeCount,",
+    "    }));",
+    "  }",
+    "  return records;",
+    "}",
+    "",
+    "/**",
+    " * Whether the records have been materialized.",
+    " *",
+    " * Read by `tests/import-purity.test.ts` and `benchmarks/child-source.mjs`,",
+    " * exported from this module only and re-exported by nothing, exactly like",
+    " * `__indexState`. A lazy structure nobody reports on can never be caught",
+    " * being built at import time.",
+    " */",
+    "export function __dairaDataState(): Record<string, boolean> {",
+    "  return { records: records !== undefined };",
+    "}",
     "",
   ].join("\n");
 }
 
 function emitCommunes(model: Model): string {
+  assertWilayaDerivable(model.communes, "commune");
   const rows = model.communes.map((commune) => {
-    const postalCode =
-      commune.postalCode === null ? "null" : `${tsString(commune.postalCode)} as PostalCode`;
+    const postalCode = commune.postalCode === null ? "null" : tsString(commune.postalCode);
     return (
-      `  { id: ${tsString(commune.id)}, wilaya: ${commune.wilaya}, ` +
-      `daira: ${tsString(commune.daira)}, name: ${tsName(commune.name)}, ` +
-      `postalCode: ${postalCode} },`
+      `  [${tsString(commune.id)}, ${tsString(commune.daira)}, ${tsString(commune.name.ar)}, ` +
+      `${tsString(commune.name.fr)}, ${postalCode}${tsEnColumn(commune.name)}],`
     );
   });
   const missingRows = model.communes
@@ -1615,6 +1726,26 @@ function emitCommunes(model: Model): string {
     "// An id is `<wilaya code>-<slug(daira nom_fr)>-<slug(commune nom_fr)>`, e.g.",
     '// "16-baraki-baraki". The wilaya prefix is not decoration: 38 commune names are',
     "// shared across wilayas (`Sidi Ameur` in 32 and 64, `Souk El Had` in 35 and 48).",
+    "//",
+    "// ── Row tuples, not object literals ───────────────────────────────────────",
+    "//",
+    "// The rows below are positional and are mapped to `Commune` records by",
+    "// `communeRecords()` on first call. Columns:",
+    "//",
+    '//   [0] id           "01-aoulef-tit"   library-assigned, verbatim',
+    '//   [1] daira        "01-aoulef"       the parent daïra id, verbatim',
+    '//   [2] name.ar      "تيت"',
+    '//   [3] name.fr      "Tit"',
+    '//   [4] postalCode   "01031" or null',
+    "//   [5] name.en      present ONLY when it differs from name.fr",
+    "//",
+    "// `wilaya` is not a column: it is `Number(id.slice(0, 2))`, which is where it",
+    "// came from. The generator re-reads that derivation for every row before",
+    "// writing this file. Both id strings are emitted VERBATIM rather than",
+    "// recomposed from their parts — `daira` is a prefix of `id`, and dropping the",
+    "// duplication measured 1.1 kB gzip, which is not worth a commune id that no",
+    "// longer appears in this file as a string a human or a grep can find.",
+    "// See ADR-026 for all five encodings that were measured.",
     "",
     'import type { WilayaCode } from "./codes";',
     'import type { PostalCode } from "../types";',
@@ -1632,9 +1763,64 @@ function emitCommunes(model: Model): string {
     "  readonly postalCode: PostalCode | null;",
     "}",
     "",
-    "export const COMMUNES = [",
+    "/** One commune, positionally. See the header for what each column is. */",
+    "type CommuneRow = readonly [",
+    "  id: string,",
+    "  daira: string,",
+    "  ar: string,",
+    "  fr: string,",
+    "  postalCode: string | null,",
+    "  en?: string,",
+    "];",
+    "",
+    // Annotated, NOT `as const` -- see the note in `emitDairas`. On 1541 rows the
+    // literal-type union is also what made `tsc` slow enough to notice.
+    "const ROWS: readonly CommuneRow[] = [",
     ...rows,
-    "] as const;",
+    "];",
+    "",
+    "let records: readonly Commune[] | undefined;",
+    "",
+    "/**",
+    " * The 1541 commune records, mapped from `ROWS` on first call and memoized.",
+    " *",
+    " * **Nothing calls this at module scope**, and that is the whole reason the",
+    " * root entry can hand out `getWilayas` for 3 kB. A top-level statement that",
+    " * names `ROWS` executes on import and no bundler may drop it; `sideEffects:",
+    " * false` permits dropping an unused MODULE, not an unused STATEMENT. See the",
+    " * long note at the top of `api.ts` for the 64 kB version of this mistake.",
+    " *",
+    " * The mapping itself is work the object-literal form did at parse time — it",
+    " * has not disappeared, it has moved to whoever first asks for a commune. The",
+    " * cost is in `pnpm bench` and in ADR-026.",
+    " *",
+    " * @returns All 1541 communes, in dataset order. Not frozen here — the",
+    " *   accessor that hands it to a consumer freezes it.",
+    " */",
+    "export function communeRecords(): readonly Commune[] {",
+    "  if (records === undefined) {",
+    "    records = ROWS.map(([id, daira, ar, fr, postalCode, en]) => ({",
+    "      id,",
+    "      wilaya: Number(id.slice(0, 2)) as WilayaCode,",
+    "      daira,",
+    "      name: { ar, fr, en: en ?? fr },",
+    "      postalCode: postalCode as PostalCode | null,",
+    "    }));",
+    "  }",
+    "  return records;",
+    "}",
+    "",
+    "/**",
+    " * Whether the records have been materialized.",
+    " *",
+    " * Read by `tests/import-purity.test.ts` and `benchmarks/child-source.mjs`,",
+    " * exported from this module only and re-exported by nothing, exactly like",
+    " * `__indexState`. A lazy structure nobody reports on can never be caught",
+    " * being built at import time.",
+    " */",
+    "export function __communeDataState(): Record<string, boolean> {",
+    "  return { records: records !== undefined };",
+    "}",
     "",
     "/**",
     " * The communes that have no postal code, in document order.",

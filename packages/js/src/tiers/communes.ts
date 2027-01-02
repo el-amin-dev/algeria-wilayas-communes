@@ -19,13 +19,30 @@
  * @module
  */
 
-import { COMMUNES } from "../generated/communes";
+import { communeRecords } from "../generated/communes";
 
 import type { WilayaCode } from "../generated/codes";
 import type { Commune } from "../types";
 
-// See `tiers/wilayas.ts` for the full argument.
-Object.freeze(COMMUNES);
+// ---------------------------------------------------------------------------
+// There is no top-level statement with an effect in this module, and the
+// `Object.freeze` that used to be here has moved into `getCommunes`.
+//
+// `tiers/wilayas.ts` still freezes at module scope and is right to: `WILAYAS` is
+// an array that already exists once the module has been evaluated, so freezing
+// it costs one property-descriptor flip. The commune records no longer exist
+// until something asks for them — they are mapped from row tuples by
+// `communeRecords()` — so a module-scope `Object.freeze(communeRecords())` would
+// MATERIALIZE all 1541 records on import, to protect an array nobody has asked
+// for yet. That is precisely the import-time work `index.ts`'s lazy invariant
+// forbids, and `pnpm bench:import` would catch it.
+//
+// Freezing where the array is handed out is identical from any observer's
+// position: it cannot be reached without calling the accessor that freezes it,
+// and re-freezing an already-frozen array is O(1). The byte argument for a
+// module-scope freeze never applied here anyway — this entry ships the commune
+// table unconditionally, so there were never bytes to save, only time.
+// ---------------------------------------------------------------------------
 
 /**
  * Shared empty result for the plural lookups.
@@ -51,7 +68,7 @@ let communeIndex: Map<string, Commune> | undefined;
 function communeIdx(): Map<string, Commune> {
   if (communeIndex === undefined) {
     const m = new Map<string, Commune>();
-    for (const c of COMMUNES) m.set(c.id, c);
+    for (const c of communeRecords()) m.set(c.id, c);
     communeIndex = m;
   }
   return communeIndex;
@@ -70,7 +87,7 @@ let postalIndex: Map<string, readonly Commune[]> | undefined;
 function postalIdx(): Map<string, readonly Commune[]> {
   if (postalIndex === undefined) {
     const m = new Map<string, Commune[]>();
-    for (const c of COMMUNES) {
+    for (const c of communeRecords()) {
       if (c.postalCode === null) continue;
       const bucket = m.get(c.postalCode);
       if (bucket === undefined) m.set(c.postalCode, [c]);
@@ -88,7 +105,7 @@ let communesOfWilayaIndex: Map<WilayaCode, readonly Commune[]> | undefined;
 function communesOfWilayaIdx(): Map<WilayaCode, readonly Commune[]> {
   if (communesOfWilayaIndex === undefined) {
     const m = new Map<WilayaCode, Commune[]>();
-    for (const c of COMMUNES) {
+    for (const c of communeRecords()) {
       const bucket = m.get(c.wilaya);
       if (bucket === undefined) m.set(c.wilaya, [c]);
       else bucket.push(c);
@@ -106,7 +123,10 @@ function communesOfWilayaIdx(): Map<WilayaCode, readonly Commune[]> {
 /**
  * Every commune, in dataset order.
  *
- * Returns the frozen generated array directly: zero allocation, zero copy.
+ * Returns the memoized record array directly: zero copy, and the same reference
+ * on every call. The **first** call maps 1541 row tuples to records; every call
+ * after it is a field read. See `generated/communes.ts` for why the rows are
+ * tuples and ADR-026 for what that first call costs.
  *
  * @returns All 1541 communes. Frozen, never copied. 27 of them have
  *   `postalCode === null`; their ids are listed in
@@ -125,7 +145,7 @@ function communesOfWilayaIdx(): Map<WilayaCode, readonly Commune[]> {
  * @since 2.0.0
  */
 export function getCommunes(): readonly Commune[] {
-  return COMMUNES;
+  return Object.freeze(communeRecords());
 }
 
 /**

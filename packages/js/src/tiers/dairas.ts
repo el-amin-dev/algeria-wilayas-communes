@@ -16,15 +16,18 @@
  * @module
  */
 
-import { DAIRAS } from "../generated/dairas";
+import { dairaRecords } from "../generated/dairas";
 
 import type { WilayaCode } from "../generated/codes";
 import type { Daira } from "../types";
 
-// See `tiers/wilayas.ts` for the full argument: shallow, O(1), allocates
-// nothing, and closes v1's "the caller can corrupt the shared array" hole that
-// an erased `readonly` cannot.
-Object.freeze(DAIRAS);
+// The `Object.freeze` that used to stand here has moved into `getDairas`. It
+// still closes v1's "the caller can corrupt the shared array" hole that an
+// erased `readonly` cannot — see `tiers/wilayas.ts` for that argument, which is
+// unchanged. What changed is that the 558 records no longer exist until
+// `dairaRecords()` maps them from row tuples, so freezing at module scope would
+// build them on import to protect an array nobody has asked for.
+// `tiers/communes.ts` carries the full note.
 
 /**
  * Shared empty result for the plural lookup.
@@ -51,7 +54,7 @@ let dairaIndex: Map<string, Daira> | undefined;
 function dairaIdx(): Map<string, Daira> {
   if (dairaIndex === undefined) {
     const m = new Map<string, Daira>();
-    for (const d of DAIRAS) m.set(d.id, d);
+    for (const d of dairaRecords()) m.set(d.id, d);
     dairaIndex = m;
   }
   return dairaIndex;
@@ -63,7 +66,7 @@ let dairasOfWilayaIndex: Map<WilayaCode, readonly Daira[]> | undefined;
 function dairasOfWilayaIdx(): Map<WilayaCode, readonly Daira[]> {
   if (dairasOfWilayaIndex === undefined) {
     const m = new Map<WilayaCode, Daira[]>();
-    for (const d of DAIRAS) {
+    for (const d of dairaRecords()) {
       const bucket = m.get(d.wilaya);
       if (bucket === undefined) m.set(d.wilaya, [d]);
       else bucket.push(d);
@@ -87,7 +90,8 @@ function dairasOfWilayaIdx(): Map<WilayaCode, readonly Daira[]> {
  * record carries its parent as `wilaya: WilayaCode` — join with `getWilaya`
  * rather than expecting a denormalized name.
  *
- * @returns All 558 daïras. Frozen, never copied.
+ * @returns All 558 daïras. Frozen, never copied. The **first** call maps 558
+ *   row tuples to records; every call after it is a field read.
  *
  * @example
  * ```ts
@@ -101,7 +105,7 @@ function dairasOfWilayaIdx(): Map<WilayaCode, readonly Daira[]> {
  * @since 2.0.0
  */
 export function getDairas(): readonly Daira[] {
-  return DAIRAS;
+  return Object.freeze(dairaRecords());
 }
 
 /**

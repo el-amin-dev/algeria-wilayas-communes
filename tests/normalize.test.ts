@@ -22,11 +22,18 @@
 
 import { describe, expect, it } from "vitest";
 
-import { COMMUNES } from "../packages/js/src/generated/communes";
-import { DAIRAS } from "../packages/js/src/generated/dairas";
+import { communeRecords } from "../packages/js/src/generated/communes";
+import { dairaRecords } from "../packages/js/src/generated/dairas";
 import { EN_OVERRIDES, SEARCH_KEYS, SEARCH_REFS } from "../packages/js/src/generated/search-keys";
 import { WILAYAS } from "../packages/js/src/generated/wilayas";
 import { normalize } from "../packages/js/src/normalize";
+
+// The generated modules hand out row tuples and map them to records on first
+// call (ADR-026). Materializing both here, once, keeps every assertion below
+// reading against the RECORDS a consumer gets -- the encoding is an
+// implementation detail of the generator, not something these tests assert.
+const COMMUNES = communeRecords();
+const DAIRAS = dairaRecords();
 
 // ── The worked examples ─────────────────────────────────────────────────────
 

@@ -28,8 +28,8 @@
  * runs before even the cache is consulted.
  */
 
-import { COMMUNES } from "./generated/communes";
-import { DAIRAS } from "./generated/dairas";
+import { communeRecords } from "./generated/communes";
+import { dairaRecords } from "./generated/dairas";
 import { assertMappingAvailable, legacyOf } from "./asof";
 
 import type { Commune, Daira } from "./types";
@@ -55,11 +55,12 @@ export function dairas58(): readonly Daira[] {
   assertMappingAvailable();
   if (dairas58Value === undefined) {
     const out: Daira[] = [];
-    for (const generated of DAIRAS) {
-      // Widened to `Daira` before the spread. `DAIRAS` is an `as const` tuple of
-      // 558 distinct literal object types, and spreading that union directly
-      // makes tsc give up with TS2590 ("union type too complex to represent").
-      const d: Daira = generated;
+    // No widening step any more. `DAIRAS` used to be an `as const` tuple of 558
+    // distinct literal object types and spreading that union directly made tsc
+    // give up with TS2590 ("union type too complex to represent"), so every
+    // record had to be assigned to a `Daira` first. `dairaRecords()` returns
+    // `readonly Daira[]` outright — one of the quieter wins of the row encoding.
+    for (const d of dairaRecords()) {
       const parent = legacyOf(d.wilaya);
       out.push(parent === d.wilaya ? d : { ...d, wilaya: parent });
     }
@@ -89,9 +90,7 @@ export function communes58(): readonly Commune[] {
   assertMappingAvailable();
   if (communes58Value === undefined) {
     const out: Commune[] = [];
-    for (const generated of COMMUNES) {
-      // Widened to `Commune` before the spread — see `dairas58` for why.
-      const c: Commune = generated;
+    for (const c of communeRecords()) {
       const parent = legacyOf(c.wilaya);
       out.push(parent === c.wilaya ? c : { ...c, wilaya: parent });
     }

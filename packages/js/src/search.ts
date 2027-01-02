@@ -42,8 +42,8 @@
  * again through its Arabic key is one result, not two.
  */
 
-import { COMMUNES } from "./generated/communes";
-import { DAIRAS } from "./generated/dairas";
+import { communeRecords } from "./generated/communes";
+import { dairaRecords } from "./generated/dairas";
 import { EN_OVERRIDES, SEARCH_KEYS, SEARCH_REFS } from "./generated/search-keys";
 import { wilayaIdx, wilayaList } from "./indexes";
 import { normalize } from "./normalize";
@@ -549,8 +549,8 @@ function wilayaCodeOfRef(ref: number): WilayaCode | undefined {
   const index = ref >>> 3;
   const kind = (ref >>> 1) & 3;
   if (kind === KIND_WILAYA) return wilayaList()[index]?.code;
-  if (kind === KIND_DAIRA) return DAIRAS[index]?.wilaya;
-  return COMMUNES[index]?.wilaya;
+  if (kind === KIND_DAIRA) return dairaRecords()[index]?.wilaya;
+  return communeRecords()[index]?.wilaya;
 }
 
 /**
@@ -626,7 +626,7 @@ function emit(ref: number, key: string, score: number, matched: MatchedLang, ctx
   }
 
   if (kind === KIND_DAIRA) {
-    const item = DAIRAS[index];
+    const item = dairaRecords()[index];
     /* v8 ignore next -- unreachable: `index` comes from a build-emitted packed ref. */
     if (item === undefined) return;
     const owner = wilayaIdx().get(item.wilaya);
@@ -638,7 +638,7 @@ function emit(ref: number, key: string, score: number, matched: MatchedLang, ctx
     return;
   }
 
-  const item = COMMUNES[index];
+  const item = communeRecords()[index];
   /* v8 ignore next -- unreachable: `index` comes from a build-emitted packed ref. */
   if (item === undefined) return;
   const owner = wilayaIdx().get(item.wilaya);

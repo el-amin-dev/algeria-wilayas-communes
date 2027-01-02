@@ -101,7 +101,9 @@ console.log("   entry       median ms   structures built");
  * `tests/import-purity.test.ts`: adding a lazy structure means updating this
  * number, and that is the intended friction.
  */
-const EXPECTED_STATE_KEYS = 32;
+// 32 until ADR-026; the two generated data modules each added one, for the
+// memoized record array they map from their row tuples.
+const EXPECTED_STATE_KEYS = 34;
 
 const sourceMs = {};
 for (const entry of ENTRIES) {

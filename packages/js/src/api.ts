@@ -32,8 +32,8 @@
 
 import { wilaya58, wilayas58, wantsLegacyView } from "./asof";
 import { commune58, communes58, dairas58 } from "./asof-records";
-import { COMMUNES } from "./generated/communes";
-import { DAIRAS } from "./generated/dairas";
+import { communeRecords } from "./generated/communes";
+import { dairaRecords } from "./generated/dairas";
 import { WILAYAS } from "./generated/wilayas";
 import {
   communeIdx,
@@ -74,8 +74,16 @@ import type { Commune, Daira, NameOf, Wilaya, WilayaTree } from "./types";
 // return site is identical from any observer's position: the array cannot be
 // reached without calling the accessor that freezes it first, and re-freezing an
 // already-frozen object is O(1) -- V8 reads the map's integrity level and
-// returns. The tier entry points keep their module-scope freeze, because there
-// the data is unconditionally part of the bundle and there is nothing to save.
+// returns.
+//
+// Since the row encoding (ADR-026) there is a second, independent reason, and it
+// applies to the tier entries too: `communeRecords()` MAPS 1541 row tuples to
+// records, so naming the array at module scope no longer merely keeps bytes in
+// the bundle, it does the work. `tiers/communes.ts` and `tiers/dairas.ts`
+// therefore dropped their module-scope freeze as well, even though those entries
+// ship the data unconditionally and had no bytes to save. `WILAYAS` below is
+// still an `as const` literal that exists the moment the module is evaluated, so
+// freezing it here costs exactly one property-descriptor flip.
 //
 // The 1541 records and their nested `name` objects are deliberately NOT
 // deep-frozen — that would be ~6000 `Object.freeze` calls, exactly the
@@ -165,7 +173,7 @@ export function getWilayas(opts?: AsOfOptions): readonly Wilaya[] {
  */
 export function getDairas(opts?: AsOfOptions): readonly Daira[] {
   if (wantsLegacyView(opts)) return dairas58();
-  return Object.freeze(DAIRAS);
+  return Object.freeze(dairaRecords());
 }
 
 /**
@@ -201,7 +209,7 @@ export function getDairas(opts?: AsOfOptions): readonly Daira[] {
  */
 export function getCommunes(opts?: AsOfOptions): readonly Commune[] {
   if (wantsLegacyView(opts)) return communes58();
-  return Object.freeze(COMMUNES);
+  return Object.freeze(communeRecords());
 }
 
 /**

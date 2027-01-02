@@ -42,8 +42,8 @@
  * `dist/` entirely.
  */
 
-import { COMMUNES } from "./generated/communes";
-import { DAIRAS } from "./generated/dairas";
+import { communeRecords } from "./generated/communes";
+import { dairaRecords } from "./generated/dairas";
 import { WILAYAS } from "./generated/wilayas";
 import { normalize } from "./normalize";
 import { REFORM } from "./reform";
@@ -164,7 +164,7 @@ let postalIndex: Map<string, readonly Commune[]> | undefined;
 export function postalIdx(): Map<string, readonly Commune[]> {
   if (postalIndex === undefined) {
     const m = new Map<string, Commune[]>();
-    for (const c of COMMUNES) {
+    for (const c of communeRecords()) {
       if (c.postalCode === null) continue;
       const bucket = m.get(c.postalCode);
       if (bucket === undefined) m.set(c.postalCode, [c]);
@@ -201,7 +201,7 @@ let communeIndex: Map<string, Commune> | undefined;
 export function communeIdx(): Map<string, Commune> {
   if (communeIndex === undefined) {
     const m = new Map<string, Commune>();
-    for (const c of COMMUNES) m.set(c.id, c);
+    for (const c of communeRecords()) m.set(c.id, c);
     communeIndex = m;
   }
   return communeIndex;
@@ -225,7 +225,7 @@ let dairaIndex: Map<string, Daira> | undefined;
 export function dairaIdx(): Map<string, Daira> {
   if (dairaIndex === undefined) {
     const m = new Map<string, Daira>();
-    for (const d of DAIRAS) m.set(d.id, d);
+    for (const d of dairaRecords()) m.set(d.id, d);
     dairaIndex = m;
   }
   return dairaIndex;
@@ -259,7 +259,7 @@ export function nameIdx(): Map<string, readonly Commune[]> {
       if (bucket === undefined) m.set(key, [c]);
       else bucket.push(c);
     };
-    for (const c of COMMUNES) {
+    for (const c of communeRecords()) {
       add(normalize(c.name.fr), c);
       add(normalize(c.name.ar), c);
     }
@@ -291,7 +291,7 @@ let communesOfWilayaIndex: Map<WilayaCode, readonly Commune[]> | undefined;
 export function communesOfWilayaIdx(): Map<WilayaCode, readonly Commune[]> {
   if (communesOfWilayaIndex === undefined) {
     const m = new Map<WilayaCode, Commune[]>();
-    for (const c of COMMUNES) {
+    for (const c of communeRecords()) {
       const bucket = m.get(c.wilaya);
       if (bucket === undefined) m.set(c.wilaya, [c]);
       else bucket.push(c);
@@ -336,7 +336,7 @@ let dairasOfWilayaIndex: Map<WilayaCode, readonly Daira[]> | undefined;
 export function dairasOfWilayaIdx(): Map<WilayaCode, readonly Daira[]> {
   if (dairasOfWilayaIndex === undefined) {
     const m = new Map<WilayaCode, Daira[]>();
-    for (const d of DAIRAS) {
+    for (const d of dairaRecords()) {
       const bucket = m.get(d.wilaya);
       if (bucket === undefined) m.set(d.wilaya, [d]);
       else bucket.push(d);

@@ -36,17 +36,23 @@ export default [
     gzip: true,
   },
   {
+    // 12.89 kB, from 16.18. ADR-026: the 558 daïras are row tuples now, and the
+    // `wilaya` column and the `en` name are derived by the row mapper rather
+    // than emitted per record.
     name: "/dairas",
     path: "packages/js/dist/dairas.mjs",
     import: "*",
-    limit: "18 kB",
+    limit: "14 kB",
     gzip: true,
   },
   {
+    // 50.92 kB, from 64.31 — the largest single cut in the package, and the
+    // subject of ADR-026. The commune table is the one place where dropping the
+    // repeated object keys is worth a hand-written row mapper.
     name: "/communes",
     path: "packages/js/dist/communes.mjs",
     import: "*",
-    limit: "70 kB",
+    limit: "55 kB",
     gzip: true,
   },
   {
@@ -54,12 +60,15 @@ export default [
     // PEER and `tsup.config.ts` marks it external, so it is never in the
     // tarball — but it IS a devDependency, so size-limit resolves and bundles it
     // unless told not to. Without this the row reports 136 kB for a file that
-    // ships 48 kB, and the budget measures the wrong artifact entirely.
+    // ships 39 kB, and the budget measures the wrong artifact entirely.
+    //
+    // 38.95 kB, from 48.87. The whole cut is ADR-026's: this entry carries the
+    // commune tier so that `addressSchema` can validate commune membership.
     name: "/zod",
     path: "packages/js/dist/zod.mjs",
     import: "*",
     ignore: ["zod"],
-    limit: "53 kB",
+    limit: "42 kB",
     gzip: true,
   },
   {
@@ -67,8 +76,9 @@ export default [
     // reports the same shape of problem: `addressSchema` validates commune
     // membership, so `src/zod.ts` imports the commune tier, so a consumer who
     // wants nothing but the five-digit postal regex still downloads the entire
-    // 1541-record table. Measured at ~48.8 kB against ~48.9 kB for the whole
-    // module -- importing one schema saves essentially nothing.
+    // 1541-record table. Measured at 38.8 kB against 38.95 kB for the whole
+    // module -- importing one schema saves essentially nothing. ADR-026 made the
+    // table a fifth smaller; it did not make this row's point any less true.
     //
     // Recorded rather than fixed. Splitting `addressSchema` into its own entry
     // would fix it and adds a permanent public subpath, which is a decision for
@@ -77,21 +87,26 @@ export default [
     path: "packages/js/dist/zod.mjs",
     import: "{ postalCodeSchema }",
     ignore: ["zod"],
-    limit: "53 kB",
+    limit: "42 kB",
     gzip: true,
   },
   {
+    // 51.09 kB, from 64.26. The v1 projections are built over the same two
+    // generated tables, so ADR-026 lands here untouched by anything in /legacy.
     name: "/legacy",
     path: "packages/js/dist/legacy.mjs",
     import: "*",
-    limit: "70 kB",
+    limit: "55 kB",
     gzip: true,
   },
   {
+    // 83.67 kB, from 96.77. The root carries both tables plus the 4336-key
+    // search corpus, which ADR-026 does not touch -- so this row moved by
+    // exactly what the two data tables saved and not a byte more.
     name: "root, full API",
     path: "packages/js/dist/index.mjs",
     import: "*",
-    limit: "105 kB",
+    limit: "90 kB",
     gzip: true,
   },
   {

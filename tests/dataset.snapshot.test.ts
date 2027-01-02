@@ -26,9 +26,19 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
-import { COMMUNES, COMMUNES_MISSING_POSTAL_CODE } from "../packages/js/src/generated/communes";
-import { DAIRAS } from "../packages/js/src/generated/dairas";
+import {
+  COMMUNES_MISSING_POSTAL_CODE,
+  communeRecords,
+} from "../packages/js/src/generated/communes";
+import { dairaRecords } from "../packages/js/src/generated/dairas";
 import { WILAYAS } from "../packages/js/src/generated/wilayas";
+
+// The generated modules hand out row tuples and map them to records on first
+// call (ADR-026). Materializing both here, once, keeps every assertion below
+// reading against the RECORDS a consumer gets -- the encoding is an
+// implementation detail of the generator, not something these tests assert.
+const COMMUNES = communeRecords();
+const DAIRAS = dairaRecords();
 
 /** Tuple form: stable field order, stable record order, no whitespace, no keys. */
 function digest(value: unknown): string {

@@ -14,8 +14,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { WILAYA_CODES } from "../packages/js/src/generated/codes";
-import { COMMUNES, COMMUNES_MISSING_POSTAL_CODE } from "../packages/js/src/generated/communes";
-import { DAIRAS } from "../packages/js/src/generated/dairas";
+import {
+  COMMUNES_MISSING_POSTAL_CODE,
+  communeRecords,
+} from "../packages/js/src/generated/communes";
+import { dairaRecords } from "../packages/js/src/generated/dairas";
 import {
   COMMUNE_COUNT,
   DAIRA_COUNT,
@@ -27,6 +30,15 @@ import {
   WILAYA_COUNT,
 } from "../packages/js/src/generated/meta";
 import { WILAYAS } from "../packages/js/src/generated/wilayas";
+
+import type { Commune } from "../packages/js/src/generated/communes";
+
+// The generated modules hand out row tuples and map them to records on first
+// call (ADR-026). Materializing both here, once, keeps every assertion below
+// reading against the RECORDS a consumer gets -- the encoding is an
+// implementation detail of the generator, not something these tests assert.
+const COMMUNES = communeRecords();
+const DAIRAS = dairaRecords();
 
 const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -95,7 +107,7 @@ describe("postal codes", () => {
     expect(unlisted).toEqual([]);
 
     // Reverse: every listed id belongs to a commune whose postalCode is null.
-    const byId = new Map<string, (typeof COMMUNES)[number]>();
+    const byId = new Map<string, Commune>();
     for (const c of COMMUNES) byId.set(c.id, c);
     const wrong: string[] = [];
     for (const id of COMMUNES_MISSING_POSTAL_CODE) {

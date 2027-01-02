@@ -53,6 +53,14 @@ const STATE_MODULES = [
   ["asof-records", "asof-records.ts", "__asOfRecordsState"],
   ["reform", "reform.ts", "__reformState"],
   ["legacy", "legacy/project.ts", "__legacyState"],
+  // The generated data modules own lazy state too, since the row encoding
+  // (ADR-026): `communeRecords()` maps 1541 row tuples to records on first call
+  // and memoizes them. That makes "the records have been materialized" the
+  // single most important thing this gate can report -- it is the structure the
+  // `root, getWilayas only` budget is really measuring, and a module-scope
+  // statement naming the rows anywhere would light it up here.
+  ["data:communes", "generated/communes.ts", "__communeDataState"],
+  ["data:dairas", "generated/dairas.ts", "__dairaDataState"],
   ["tier:wilayas", "tiers/wilayas.ts", "__wilayaTierState"],
   ["tier:dairas", "tiers/dairas.ts", "__dairaTierState"],
   ["tier:communes", "tiers/communes.ts", "__communeTierState"],

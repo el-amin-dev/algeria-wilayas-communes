@@ -282,7 +282,15 @@ like.
 Deferred because this session's subject is packaging, and any of the three touches
 `scripts/build-data.ts` — the byte-gated emitter behind sessions 2 and 3 — and re-opens every
 integrity assertion and the `--check` output contract. **Whichever is chosen needs its own session
-and its own ADR.** What is not acceptable is repeating the original claim: it is exactly the kind of
+and its own ADR.**
+
+> **Taken, 2027-01-02 — see ADR-026.** The tuple encoding shipped, in a slightly stronger form than
+> the one measured here (`-20.6 %` rather than `-12.5 %`, by also dropping the `wilaya` and
+> `name.en` columns). The prediction above held on bytes within 3 %. It was wrong about the cold
+> path only in direction of magnitude: the first call does get slower, by about 1 ms, and the
+> module evaluation it replaces gets about 5.5 ms faster, so the regression this ADR resolved to
+> publish no longer exists. The `46,896 B` and `41,043 B` figures are session 4's run and are kept
+> as the record of what this decision was made on. What is not acceptable is repeating the original claim: it is exactly the kind of
 assertion a sceptical reader benchmarks and catches, which the spec itself warns about for the warm
 path.
 
@@ -1205,6 +1213,144 @@ process invariant that buys nothing here, because the tag is what publishes.
   would create a worse inconsistency than the one it fixed. Left as is, flagged here.
 - `claude-init check`'s version-drift check reads the JavaScript manifest, which is now honest
   about what is published.
+
+---
+
+## ADR-026 — The generated tables are row tuples, and the cold path got faster as a side effect
+
+**Status:** accepted (unreleased) — takes the remedy ADR-008 measured and deferred
+
+ADR-008 closed with "whichever is chosen needs its own session and its own ADR". This is it. The
+object literals in `generated/communes.ts` and `generated/dairas.ts` are gone; both files now hold
+positional row tuples and a hand-written mapper that turns them into records on first call.
+
+**What was measured.** Five encodings, each as a standalone esbuild bundle, minified, gzip -9,
+Node v22.22.1, esbuild 0.28.2. COMMUNES only, 1541 rows:
+
+| encoding | min+gzip | vs today |
+|---|---|---|
+| object literal — what v3.0.0 ships | 47,687 B | — |
+| `JSON.parse('…')` | 48,515 B | +1.7 % |
+| **A** `[id, wilaya, daira, ar, fr, en, postal]` — ADR-008's proposal | 42,448 B | −11.0 % |
+| **G** `[id, daira, ar, fr, postal, en?]` — **chosen** | 37,882 B | **−20.6 %** |
+| **F** `[id, dairaLen, ar, fr, postal, en?]`, `daira` sliced out of `id` | 36,778 B | −22.9 % |
+| **C** `[daira, slug, ar, fr, postal, en?]`, `id` recomposed | 35,329 B | −25.9 % |
+
+ADR-008 predicted 41,043 B for encoding A against 46,896 B for the literal; this run reproduces
+both within 3 % and the same ordering. `JSON.parse` is still the worst of the three on bytes, as
+ADR-008 said.
+
+**Why G and not C, which is 2.5 kB smaller.** Two columns are dropped in all of A→G: `wilaya`,
+which is the first two characters of the id because that is where it came from, and `name.en`,
+which equals `name.fr` for every daira and every commune — the dataset's one English exonym is
+`Alger` → `Algiers`, and that is a *wilaya*, so the other 2099 records were carrying a third name
+column to serve nobody. Those two cost 1,129 B and 3,020 B respectively.
+
+The remaining 2.5 kB is the `daira` string repeated inside the `id` string, and F and C spend the
+commune id to get it:
+
+- **C** stops emitting the id at all and recomposes it as `daira + "-" + slug`. The literal
+  `"19-ain-azel-ain-lahdjar"` then appears nowhere in the file — which breaks
+  `benchmarks/treeshake-fixture/sentinels.mjs`, where ADR-006's canonical commune id is pinned
+  **as a byte sentinel** searched for in built bundles. Weakening a working leak detector to save
+  2.5 kB is the wrong trade, and "grep the generated file for an id" is a thing a maintainer does.
+- **F** keeps the id and stores `daira.length` instead of the string, slicing the prefix back out.
+  It saves 1.1 kB more than G and costs an opaque integer column plus 1541 freshly allocated
+  substrings where G hands every commune one of 558 interned literals.
+
+So G: both identifier strings verbatim, nothing derived but arithmetic on the id's own documented
+prefix. The generator re-reads that derivation for every row it emits
+(`assertWilayaDerivable`) and throws rather than shipping records attributed to wilaya `NaN`.
+DAIRAS took the same treatment — `[id, ar, fr, communeCount, en?]`, 14,315 B → 10,637 B, −25.7 %.
+
+**What it cost, and the surprise.** The expectation going in was a real trade: mapping 1541 rows to
+objects is work the object-literal form did at parse time, so the first call had to get slower.
+It did. It is also, measured, nowhere near what the module evaluation it replaced was costing.
+Fresh process per sample, 25 samples, median, the module in isolation (0.85 ms harness baseline
+subtracted):
+
+| | module evaluation | first call | total |
+|---|---|---|---|
+| COMMUNES, object literals | 9.98 ms | 0 | **9.98 ms** |
+| COMMUNES, row tuples | 4.55 ms | 0.99 ms | **5.54 ms** (−44 %) |
+| DAIRAS, object literals | 3.96 ms | 0 | **3.96 ms** |
+| DAIRAS, row tuples | 2.12 ms | 0.54 ms | **2.66 ms** (−33 %) |
+
+ADR-008's finding explains this: V8 compiles object literals far more slowly than it does anything
+else here, so removing 1541 × 5 property keys from the parse is worth more than a `.map()` costs.
+The tuple form lands much closer to `JSON.parse`'s 1.3 ms without giving up types or portability.
+
+End to end, `pnpm bench`, same checkout before and after (15 fresh processes per cell; the v1
+column is the frozen v1.0.0 fixture and is reproduced only to show the comparison flipping):
+
+| op | v2 import before → after | v2 first before → after | **v2 total** | v1 total |
+|---|---|---|---|---|
+| `getWilayas()` | 16.52 → **9.24** | 0.24 → 0.27 | 16.76 → **9.52** | 13.60 |
+| `getCommunes()` | 17.69 → **9.00** | 0.11 → 1.08 | 17.80 → **10.09** | 19.90 |
+| `getAll()` | 18.10 → **8.96** | 1.46 → 3.81 | 19.56 → **12.77** | 16.86 |
+| `findByPostalCode()` | 18.71 → **8.96** | 0.62 → 1.77 | 19.33 → **10.73** | 18.67 |
+| `findCommune()` | 18.00 → **9.96** | 1.38 → 3.28 | 19.38 → **13.24** | 19.43 |
+
+The first-call column is the honest cost and it rose in every row, by 0.03 ms (`getWilayas`, which
+is noise — that call reaches no commune) to 2.35 ms. The import column paid for it eight times
+over. **ADR-008's headline regression is gone**: v2's
+cold total now beats the v1 fixture in every row, where ADR-008 had to publish it as slower in
+every row. That was never the goal of this change — it is a by-product of emitting fewer object
+literals — and it is the one claim here most worth re-measuring before it is published, because
+"we made the cold path 1.6-1.8x faster by changing the data encoding" is exactly the sort of
+sentence a sceptical reader benchmarks.
+
+**The warm path does not move, and one run said otherwise.** Every warm figure is within noise of
+the pre-change run — `findByPostalCode` 0.069 µs, `findCommune` 92.2 µs before and 92.7 µs after —
+which is expected, since the records are identical objects once materialized and every index is
+built over them exactly as before. One of three runs reported `findCommune` at 114.8 µs, a 24 %
+regression that did not reproduce in either other run. It is recorded here rather than dropped
+because a single `pnpm bench` run is not enough evidence to publish a warm number from, in either
+direction, and the next person to see a 20 % swing on this row should know it has been seen before.
+
+**Size budgets, all lowered in this commit.** `pnpm size`, 8/8:
+
+| row | before | after | budget |
+|---|---|---|---|
+| `/wilayas` | 2.35 kB | 2.35 kB | 2.6 kB (untouched — see below) |
+| `/dairas` | 16.18 kB | **12.89 kB** | 18 → 14 kB |
+| `/communes` | 64.31 kB | **50.92 kB** | 70 → 55 kB |
+| `/zod` | 48.74 kB | **38.95 kB** | 53 → 42 kB |
+| `/zod, postalCodeSchema only` | 48.62 kB | **38.80 kB** | 53 → 42 kB |
+| `/legacy` | 64.27 kB | **51.09 kB** | 70 → 55 kB |
+| root, full API | 96.77 kB | **83.67 kB** | 105 → 90 kB |
+| root, `getWilayas` only | 3.06 kB | 3.06 kB | 3.4 kB (the regression guard — never raised) |
+
+**`generated/wilayas.ts` keeps its `as const` object literals, deliberately.** `NameOf<C>` in
+`types.ts` resolves through `(typeof import("./generated/wilayas"))["WILAYAS"][number]`, so those
+literal types are load-bearing public API. 69 records cost 2.36 kB; there is no win here worth
+losing them for, and the row above proves the encoding change did not touch that entry.
+
+Dropping `as const` from the other two was a second, quieter win. `asof-records.ts` had to assign
+each record to a widened `Daira` / `Commune` before spreading it, because spreading a union of 558
+literal object types made tsc give up with TS2590. `dairaRecords()` returns `readonly Daira[]`
+outright, so that workaround is deleted rather than documented.
+
+**Consequences, stated rather than discovered later:**
+
+- **The records are now a lazy structure, and they are gated as one.** `communeRecords()` and
+  `dairaRecords()` memoize behind a module-scope `let`, reported by `__communeDataState()` /
+  `__dairaDataState()`, pinned in `tests/import-purity.test.ts` and in
+  `benchmarks/child-source.mjs`; `EXPECTED_STATE_KEYS` went 32 → 34. This is the most consequential
+  entry in that gate, not another line on a list: it is what the `root, getWilayas only` budget has
+  been a proxy for all along.
+- **Both tier entries dropped their module-scope `Object.freeze`.** `api.ts` explains at length why
+  a module-scope statement that NAMES the array cannot be dropped by any bundler; the tiers were
+  exempt from that argument because they ship the data unconditionally and had no bytes to save.
+  Under this encoding they are not exempt any more — the same statement now *materializes* 1541
+  records on import. Both freeze where the array is handed out instead, which `tests/entries.test.ts`
+  already asserted and `pnpm bench:import` now proves. `tiers/wilayas.ts` keeps its freeze and is
+  right to: `WILAYAS` exists the moment the module is evaluated.
+- **The published size table in `packages/js/README.md` is wrong and this change did not fix it.**
+  It predates the tree-shaking fix as well, claiming 64.73 kB for `getWilayas`-only against a real
+  3.06 kB, and the paragraph under it ("tree-shaking will not save you at the root", "that 27x
+  gap") argues from the defect rather than the fix. Six of its seven rows moved again here. It
+  needs rewriting as prose, not patching as numbers, and that belongs with the README pass.
 
 ---
 
