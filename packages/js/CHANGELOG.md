@@ -1,5 +1,61 @@
 # algeria-wilayas-communes
 
+## 3.0.0
+
+### Major Changes
+
+- **Ten of the eleven new wilaya codes were wrong, and fourteen communes were in
+  the wrong wilaya.** Both are corrected against the *Journal Officiel* itself.
+  Only wilaya 59 Aflou was ever right.
+
+  If you store wilaya codes 60–69, daïra or commune ids carrying those prefixes,
+  or you joined on `(wilaya, commune)` for wilayas 28, 32, 68 or 69, **your data
+  needs migrating.** Codes 1–59 are untouched. `docs/MIGRATION.md` has the
+  permutation table and a ready map in both languages.
+
+  | was | is | wilaya | | was | is | wilaya |
+  |---|---|---|---|---|---|---|
+  | 63 | **60** | Barika | | 69 | **66** | Messaad |
+  | 62 | **61** | El Kantara | | 66 | **67** | Ksar El Boukhari |
+  | 65 | **62** | Bir El Ater | | 64 | **68** | Bou Saâda |
+  | 61 | **63** | El Aricha | | 60 | **69** | El Abiodh Sidi Cheikh |
+  | 67 | **64** | Ksar Chellala | | | | |
+  | 68 | **65** | Aïn Oussara | | | | |
+
+  Two instruments settle this, and v2 cited only the first:
+
+  - **Loi 26-06** (*JO* n°25, 5 April 2026) creates the eleven wilayas and lists
+    each one's communes. It names and numbers none of them.
+  - **Décret présidentiel 26-206** (*JO* n°40), art. 1, names and numbers them.
+    It is the only instrument that does.
+
+  The fourteen misplaced communes were two perfectly balanced swaps — four
+  traded between 28 and 68, three between 32 and 69 — so every count stayed
+  correct and no gate fired. `shared/fixtures/loi-26-06-membership.json` now
+  holds the law's own commune list for all twenty-one wilayas it enumerates, and
+  a test asserts membership by name against it.
+
+- **The daïra count is 558, from 566.** A consequence of the above, not a
+  decision: eight daïra entries were double-counted because they appeared to
+  straddle a wilaya boundary they never actually straddled. `DAIRA_COUNT`,
+  `data/dairas.json`, the CSV and SQL exports and every documented figure follow.
+  The 545 distinct daïra names are unchanged.
+
+- `DATA_VERSION` is `3.0.0`, `LAST_VERIFIED` is `2027-01-02` — the date the data
+  was first checked against the *Journal Officiel* rather than a transcription of
+  it — and `SOURCE_LAW` now names both instruments.
+
+### Patch Changes
+
+- Fourteen documented counts were wrong and are now generated from
+  `shared/facts.json`, so prose cannot drift from data again. Among them
+  `llms.txt` said "1493 carry a postal code and 27 do not", which does not sum to
+  1541; `packages/js/README.md` claimed `findByPostalCode("19046")` returns three
+  communes when it returns two.
+
+- The 58 → 69 parent mapping remains unfilled and `asOf`/`resolve*` still throw
+  (ADR-005). An inference about a text is not a sentence in it.
+
 ## 2.0.0
 
 ### Minor Changes

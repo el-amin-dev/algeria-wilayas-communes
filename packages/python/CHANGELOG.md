@@ -5,6 +5,35 @@ same 1541 records on PyPI and on npm. Changes that affect only the JavaScript
 surface are listed in `packages/js/CHANGELOG.md`; this file records the Python
 package's own API and packaging changes.
 
+## 3.0.0
+
+### Major Changes
+
+- **Data correction, shared with the npm package: ten wilaya codes and fourteen
+  commune placements were wrong.** See `packages/js/CHANGELOG.md` for the full
+  permutation table and `docs/MIGRATION.md` for a migration map; the Python
+  constants follow the same data.
+
+  - `DAIRA_COUNT` is **558**, from 566.
+  - `DATA_VERSION` is `"3.0.0"`, `LAST_VERIFIED` is `"2027-01-02"`, and
+    `SOURCE_LAW` now names décret présidentiel 26-206 alongside Loi 26-06 — the
+    decree is the only instrument that numbers the new wilayas, and v2 cited
+    only the law.
+
+  Anything you store keyed on wilaya codes 60–69, or joined on
+  `(wilaya, commune)` for wilayas 28, 32, 68 or 69, needs migrating. Codes 1–59
+  are untouched.
+
+### Patch Changes
+
+- `README.md` said "1493 + 30 = 1541" in one paragraph while its own table three
+  lines above said 27 and 38, and the paragraph beneath said 17. Every
+  documented count is now generated from `shared/facts.json`.
+
+- The cross-language provenance test caught `DATA_VERSION`, `SOURCE_LAW` and
+  `LAST_VERIFIED` still carrying their 2.0.0 values; these three are
+  hand-maintained on the Python side and now match the JavaScript package.
+
 ## 2.0.0
 
 ### Major Changes
