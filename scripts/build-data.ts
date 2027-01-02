@@ -1555,6 +1555,16 @@ function emitWilayas(model: Model): string {
 }
 
 /** The wilaya code a row's id encodes — exactly what the row mapper reads back. */
+/**
+ * The wilaya derivation, as the generated files spell it.
+ *
+ * Emitted from this one constant into both generated modules and quoted in both
+ * of their headers, so the four copies that used to be written out by hand
+ * cannot drift apart. `wilayaFromId` below must stay equivalent to it; that is
+ * what `assertWilayaDerivable` checks, row by row, at build time.
+ */
+const WILAYA_FROM_ID = "Number(id.slice(0, 2))";
+
 function wilayaFromId(id: string): number {
   return Number(id.slice(0, 2));
 }
@@ -1636,7 +1646,7 @@ function emitDairas(model: Model): string {
     "//   [3] communeCount   4",
     "//   [4] name.en        present ONLY when it differs from name.fr",
     "//",
-    "// `wilaya` is not a column: it is `Number(id.slice(0, 2))`, which is where it",
+    `// \`wilaya\` is not a column: it is \`${WILAYA_FROM_ID}\`, which is where it`,
     "// came from — an id is built as `<wilaya code>-<slug(nom_fr)>`. The generator",
     "// re-reads that derivation for every row before writing this file.",
     "// See ADR-026 for the five encodings that were measured and why this won.",
@@ -1683,7 +1693,7 @@ function emitDairas(model: Model): string {
     "  if (records === undefined) {",
     "    records = ROWS.map(([id, ar, fr, communeCount, en]) => ({",
     "      id,",
-    "      wilaya: Number(id.slice(0, 2)) as WilayaCode,",
+    `      wilaya: ${WILAYA_FROM_ID} as WilayaCode,`,
     "      name: { ar, fr, en: en ?? fr },",
     "      communeCount,",
     "    }));",
@@ -1739,7 +1749,7 @@ function emitCommunes(model: Model): string {
     '//   [4] postalCode   "01031" or null',
     "//   [5] name.en      present ONLY when it differs from name.fr",
     "//",
-    "// `wilaya` is not a column: it is `Number(id.slice(0, 2))`, which is where it",
+    `// \`wilaya\` is not a column: it is \`${WILAYA_FROM_ID}\`, which is where it`,
     "// came from. The generator re-reads that derivation for every row before",
     "// writing this file. Both id strings are emitted VERBATIM rather than",
     "// recomposed from their parts — `daira` is a prefix of `id`, and dropping the",
@@ -1801,7 +1811,7 @@ function emitCommunes(model: Model): string {
     "  if (records === undefined) {",
     "    records = ROWS.map(([id, daira, ar, fr, postalCode, en]) => ({",
     "      id,",
-    "      wilaya: Number(id.slice(0, 2)) as WilayaCode,",
+    `      wilaya: ${WILAYA_FROM_ID} as WilayaCode,`,
     "      daira,",
     "      name: { ar, fr, en: en ?? fr },",
     "      postalCode: postalCode as PostalCode | null,",

@@ -93,7 +93,7 @@ Warm path — `tinybench`, microseconds per call:
 | **`findByPostalCode`** | **19.572** | **0.065** | **301.1x faster** |
 | `findCommune` | 103.618 | 91.425 | 1.1x faster |
 
-`getCommunes` is the one row that got **slower**, by 8 nanoseconds a call. It is printed because this table is committed to printing regressions, not because anyone should act on it: it is the cost of handing back a memoized array behind one extra check, it is within the run-to-run spread of the cheap rows, and it is five thousand times smaller than the `findByPostalCode` win on the row below.
+`getCommunes` is the one row that got **slower**, by 8 nanoseconds a call. It is printed because this table is committed to printing regressions, not because anyone should act on it: it is the cost of handing back a memoized array behind one extra check, it is within the run-to-run spread of the cheap rows, and it is roughly two and a half thousand times smaller than the `findByPostalCode` win on the row below.
 
 What v2 actually buys, in order of size:
 

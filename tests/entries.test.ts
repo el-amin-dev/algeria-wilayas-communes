@@ -142,7 +142,9 @@ describe("the narrow entries freeze the arrays they hand out", () => {
   // and until a review pointed it out, nothing asserted any of them. This is the
   // sole mechanism closing v1's defect where `getCommunes().length = 0`
   // permanently corrupted the dataset for every other consumer in the process --
-  // `readonly` is erased at run time and cannot close it.
+  // `readonly` is erased at run time and cannot close it. Since ADR-026 only
+  // `tiers/wilayas.ts` still freezes at module scope; the commune and daira tiers
+  // freeze at the hand-out, which is what these cases actually pin.
   it.each([
     ["getWilayas", () => wilayasEntry.getWilayas()],
     ["getDairas", () => dairasEntry.getDairas()],

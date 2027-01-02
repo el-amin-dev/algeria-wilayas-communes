@@ -82,8 +82,8 @@ CONTROL_CEILING_MS = 0.05
 #: On an idle machine it lands near 0.06 us and barely moves. It is the canary
 #: for the whole warm column: a busy machine pushes it to 0.2 us, and when it
 #: has tripled, so has everything measured through it - no code change can do
-#: that to a `return None`. Earned the hard way: a run during another agent's
-#: test suite printed a warm column that looked like a 50% regression.
+#: that to a `return None`. Earned the hard way: a run that overlapped a
+#: concurrent test suite printed a warm column that looked like a 50% regression.
 WARM_CONTROL_CEILING_US = 0.12
 
 

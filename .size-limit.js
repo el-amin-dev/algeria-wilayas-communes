@@ -28,7 +28,7 @@
 export default [
   {
     // The metadata-split payoff, and the headline number of this session:
-    // a wilaya <select> costs 2.36 kB gzip instead of the root's 96.9 kB.
+    // a wilaya <select> costs 2.35 kB gzip instead of the root's 83.67 kB.
     name: "/wilayas",
     path: "packages/js/dist/wilayas.mjs",
     import: "*",

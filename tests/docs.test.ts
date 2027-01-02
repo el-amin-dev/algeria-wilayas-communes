@@ -392,20 +392,38 @@ describe("the Python README publishes no JavaScript-measured number", () => {
   // about a wheel on CPython. Copying them across is the easiest possible way
   // to publish a false number, because both files are being written from the
   // same notes.
-  const jsOnly = [
-    "2.36 kB",
-    "16.66 kB",
-    "64.8 kB",
-    "48.93 kB",
-    "96.92 kB",
-    "5.847",
-    "188.6",
-    "gzip",
-  ];
+  // DERIVED, not listed. This was a hardcoded list of the figures current in
+  // v2, and the v3 README rewrite orphaned six of its eight entries: they
+  // forbade strings that existed nowhere, while every *current* JS figure went
+  // unguarded. A denylist of literals cannot survive the rewrite of the file it
+  // describes, so the figures are read back out of that file instead.
+  const jsFigures = (): string[] => {
+    const js = read(JS_README);
+    const out = new Set<string>(["gzip"]);
+    // Every gzip size in the entry-point table, and the two in the badge.
+    for (const m of js.matchAll(/\*{0,2}([\d.]+)\s*kB/g)) out.add(`${m[1] as string} kB`);
+    for (const m of js.matchAll(/gzip-([\d.]+)%20kB%20%C2%B7%20([\d.]+)%20kB/g)) {
+      out.add(`${m[1] as string} kB`);
+      out.add(`${m[2] as string} kB`);
+    }
+    // Raw byte counts from the Vite tree-shaking paragraph: "3720 B", "81 096 B".
+    for (const m of js.matchAll(/\*{0,2}([\d\u00a0 ]{3,})\s*B\b/g)) {
+      const digits = (m[1] as string).replace(/[\u00a0 ]/g, "");
+      if (digits.length >= 3) out.add(digits);
+    }
+    return [...out];
+  };
+
+  it("derives a non-trivial list of figures from the JS README", () => {
+    const figures = jsFigures();
+    // Seven table rows + badge + Vite byte counts, minus duplicates.
+    expect(figures.length, "the JS README's size table stopped parsing").toBeGreaterThanOrEqual(8);
+    expect(figures, "the /wilayas row should be among them").toContain("2.35 kB");
+  });
 
   it("none of the JS figures appear", () => {
     const text = read(PY_README);
-    for (const n of jsOnly) {
+    for (const n of jsFigures()) {
       expect(text, `packages/python/README.md leaks the JS-measured "${n}"`).not.toContain(n);
     }
   });
@@ -972,30 +990,68 @@ describe("the facts gate reaches past prose, into metadata and generated headers
   };
   const { wilayas, dairas, communes } = facts.counts;
 
+  // `dataset.jsonld` deliberately says "most other sources still describe
+  // Algeria as having 58 wilayas, which was correct only until April 2026" --
+  // a TRUE sentence about the past, and the reason this gate cannot simply
+  // compare every number it finds. The carve-out is per clause and deliberately
+  // narrow, and the tests below assert that it stays narrow: if it ever
+  // swallowed the live claims too, `checked` would fall to zero and fail.
+  const HISTORICAL = /still describe|was correct only|until April|formerly|before the 2026/i;
+  const clauseAround = (text: string, at: number): string => {
+    const start = text.lastIndexOf(".", at - 1) + 1;
+    const end = text.indexOf(".", at);
+    return text.slice(start, end === -1 ? text.length : end);
+  };
+
   it.each([
     ["packages/python/pyproject.toml", /^description = "(.*)"$/m],
     ["dataset.jsonld", /"name": "(Algeria administrative divisions[^"]*)"/],
+    // dataset.jsonld's `description` carries the counts too, in different
+    // wording ("daira entries"), which is why one search-and-replace fixed the
+    // name and missed this. It was unguarded until the review caught it.
+    ["dataset.jsonld", /"description": "([^"]*)"/],
   ])("%s states the current counts, not a superseded one", (file, pattern) => {
     const text = pattern.exec(read(file))?.[1] ?? "";
     expect(text, `${file}: no description matched`).not.toBe("");
     const found = [...text.matchAll(/(\d[\d ,]*) (wilayas|daïras|daïra entries|communes)/g)];
     expect(found.length, `${file} should state all three counts`).toBeGreaterThanOrEqual(3);
+    let checked = 0;
     for (const m of found) {
       const digits = m[1] ?? "";
       const unit = m[2] ?? "";
+      if (HISTORICAL.test(clauseAround(text, m.index))) continue;
       const want = unit === "wilayas" ? wilayas : unit === "communes" ? communes : dairas;
       expect(Number(digits.replace(/[ ,]/g, "")), `${file}: "${digits} ${unit}"`).toBe(want);
+      checked++;
     }
+    expect(checked, `${file}: every count was written off as historical`).toBeGreaterThanOrEqual(3);
   });
 
-  it("dataset.jsonld does not contradict its own numberOfItems", () => {
-    const doc = JSON.parse(read("dataset.jsonld")) as Record<string, unknown>;
-    const json = JSON.stringify(doc);
-    for (const n of [566, 591]) {
-      expect(json, `dataset.jsonld still carries the superseded count ${n}`).not.toMatch(
-        new RegExp(`\\b${n}\\b`),
-      );
+  it("dataset.jsonld agrees with facts.json wherever it states a count", () => {
+    // Positively, not as a denylist. The first version of this test forbade
+    // exactly 566 and 591 -- the two values that had been wrong -- so a future
+    // drift to any third value would have passed it.
+    const json = read("dataset.jsonld");
+    const units: Record<string, number> = {
+      wilayas: wilayas,
+      daïras: dairas,
+      "daïra entries": dairas,
+      communes: communes,
+    };
+    let seen = 0;
+    for (const m of json.matchAll(/(\d[\d  ,]*) (wilayas|daïras|daïra entries|communes)/g)) {
+      const unit = m[2] as string;
+      const digits = (m[1] as string).replace(/[  ,]/g, "");
+      if (HISTORICAL.test(clauseAround(json, m.index))) continue;
+      expect(Number(digits), `dataset.jsonld: "${digits} ${unit}"`).toBe(units[unit]);
+      seen++;
     }
+    expect(seen, "dataset.jsonld stopped stating any live count").toBeGreaterThanOrEqual(5);
+
+    // numberOfItems is the machine-readable sibling those sentences must match.
+    const doc = JSON.parse(json) as { variableMeasured?: { value?: number }[] };
+    const values = (doc.variableMeasured ?? []).map((v) => v.value);
+    expect(values, "numberOfItems no longer carries the daira count").toContain(dairas);
   });
 
   it("the generated commune header's shared-name examples are true of the data", () => {

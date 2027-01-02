@@ -57,7 +57,16 @@ _PACKAGE = "algeria_wilayas_communes"
 #: ``importlib.resources``. ``__file__`` is absolute for imported modules on
 #: every version this package supports (3.9+), but ``abspath`` is kept because
 #: it is free and the failure it prevents is silent.
-_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+#:
+#: Read through ``globals().get`` rather than directly: a namespace package or an
+#: exotic frozen loader can omit ``__file__`` entirely, and ``abspath(None)``
+#: would then raise a ``TypeError`` *at import* — before the fallback that exists
+#: precisely for those loaders could run. Empty means "no fast path", and
+#: :func:`load` goes straight to :func:`_load_via_resources`.
+_MODULE_FILE = globals().get("__file__")
+_DATA_DIR = (
+    os.path.join(os.path.dirname(os.path.abspath(_MODULE_FILE)), "data") if _MODULE_FILE else ""
+)
 
 #: How to fix the one failure every contributor hits on a fresh checkout.
 _MISSING_DATA_HINT = (
@@ -121,6 +130,10 @@ def load(filename: str) -> Any:
             a fresh checkout fails on the first call with no indication that a
             one-line symlink is all that is missing.
     """
+    if not _DATA_DIR:
+        # No `__file__`: there is no filesystem path to try. See `_MODULE_FILE`.
+        return _load_via_resources(filename)
+
     path = os.path.join(_DATA_DIR, *filename.split("/"))
     try:
         with open(path, encoding="utf-8") as handle:

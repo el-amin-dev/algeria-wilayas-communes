@@ -17,8 +17,10 @@
  *
  * Nothing in the import path of this module builds an index. The only top-level
  * statements with an effect in the whole library are `Object.freeze` calls: the
- * one on `WILAYAS` in `api.ts`, the ones in the tier entry points, and the ones
- * that seal `REFORM` in `reform.ts`. All are constant-time and allocate nothing;
+ * one on `WILAYAS` in `api.ts`, the one in `tiers/wilayas.ts`, and the ones
+ * that seal `REFORM` in `reform.ts`. The commune and daira tiers dropped theirs
+ * in ADR-026: under the row encoding a module-scope freeze would materialize the
+ * records on import, so both freeze at the hand-out instead. All are constant-time and allocate nothing;
  * the invariant forbids index construction on the import path, not a freeze.
  *
  * `DAIRAS` and `COMMUNES` are frozen in `getDairas`/`getCommunes` instead, not at

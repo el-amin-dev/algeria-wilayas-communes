@@ -290,9 +290,10 @@ and its own ADR.**
 > path only in direction of magnitude: the first call does get slower, by about 1 ms, and the
 > module evaluation it replaces gets about 5.5 ms faster, so the regression this ADR resolved to
 > publish no longer exists. The `46,896 B` and `41,043 B` figures are session 4's run and are kept
-> as the record of what this decision was made on. What is not acceptable is repeating the original claim: it is exactly the kind of
-assertion a sceptical reader benchmarks and catches, which the spec itself warns about for the warm
-path.
+> as the record of what this decision was made on.
+
+What is not acceptable is repeating the original claim: it is exactly the kind of assertion a
+sceptical reader benchmarks and catches, which the spec itself warns about for the warm path.
 
 ---
 
@@ -1323,7 +1324,7 @@ direction, and the next person to see a 20 % swing on this row should know it ha
 
 **`generated/wilayas.ts` keeps its `as const` object literals, deliberately.** `NameOf<C>` in
 `types.ts` resolves through `(typeof import("./generated/wilayas"))["WILAYAS"][number]`, so those
-literal types are load-bearing public API. 69 records cost 2.36 kB; there is no win here worth
+literal types are load-bearing public API. 69 records cost 2.35 kB; there is no win here worth
 losing them for, and the row above proves the encoding change did not touch that entry.
 
 Dropping `as const` from the other two was a second, quieter win. `asof-records.ts` had to assign
@@ -1346,11 +1347,13 @@ outright, so that workaround is deleted rather than documented.
   records on import. Both freeze where the array is handed out instead, which `tests/entries.test.ts`
   already asserted and `pnpm bench:import` now proves. `tiers/wilayas.ts` keeps its freeze and is
   right to: `WILAYAS` exists the moment the module is evaluated.
-- **The published size table in `packages/js/README.md` is wrong and this change did not fix it.**
-  It predates the tree-shaking fix as well, claiming 64.73 kB for `getWilayas`-only against a real
-  3.06 kB, and the paragraph under it ("tree-shaking will not save you at the root", "that 27x
-  gap") argues from the defect rather than the fix. Six of its seven rows moved again here. It
-  needs rewriting as prose, not patching as numbers, and that belongs with the README pass.
+- **The published size table in `packages/js/README.md` was wrong, and is now fixed in this same
+  wave.** It predated the tree-shaking fix as well, claiming 64.73 kB for `getWilayas`-only against
+  a real 3.06 kB, and the paragraph under it ("tree-shaking will not save you at the root", "that
+  27x gap") argued from the defect rather than the fix — it was steering readers away from an entry
+  point that works. Six of its seven rows moved again here. Because the argument changed and not
+  only the figures, it was rewritten as prose rather than patched as numbers, and the table is now
+  gated against the budgets `size-limit` enforces, which had never checked the prose.
 
 ---
 
@@ -1413,7 +1416,8 @@ which 12.3 ms is Python's own startup and not ours to give back.
 so no warm call ever reaches this code. Every warm difference measured was inside the spread
 of a 0.057 µs control. **No row is slower**, so Wave 1d has no Python regression to publish.
 
-Verified rather than assumed, and re-verified independently of the agent that made the change:
+Verified rather than assumed, and then verified a second time from scratch rather than carried over
+from the first measurement:
 a genuinely zipped copy of the package loads 69/558/1541 and resolves postal `19018`, with
 `importlib.resources` present in `sys.modules` confirming the fallback is what ran; and on a
 normal filesystem install, after `find_by_postal_code`, `get_wilaya_tree` and `get_communes`,

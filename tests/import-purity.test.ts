@@ -185,9 +185,10 @@ describe("import-time purity", () => {
   });
 
   it("builds no index when the generated data modules are imported", async () => {
-    // `Object.freeze(WILAYAS)` in api.ts is the only top-level statement with an
-    // effect in the whole library. Freezing an already materialized array is not
-    // index construction.
+    // The generated modules hold declarations only. Freezing an already
+    // materialized array is not index construction, which is why the freezes that
+    // do remain at module scope -- `WILAYAS` in api.ts, `tiers/wilayas.ts`, and
+    // the seals on `REFORM` in reform.ts -- do not violate this invariant.
     await import("../packages/js/src/generated/communes");
     await import("../packages/js/src/generated/wilayas");
     const { __indexState } = await import("../packages/js/src/indexes");
@@ -211,6 +212,10 @@ describe("import-time purity", () => {
     // is hard-wired to false: asking for the records does materialize them.
     expect(communes.communeRecords()).toHaveLength(1541);
     expect(communes.__communeDataState()["records"]).toBe(true);
+    // Both hooks, not just the commune one: a daira hook wired to a constant
+    // `false` would otherwise satisfy every assertion above it.
+    expect(dairas.dairaRecords()).toHaveLength(558);
+    expect(dairas.__dairaDataState()["records"]).toBe(true);
   });
 
   it("materializes no record when only the entry point is imported", async () => {
