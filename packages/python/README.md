@@ -100,6 +100,39 @@ Returns `WilayaTree | None`. This is the counterpart of JavaScript's `byWilaya(c
 
 **Do not reach for `by_wilaya` for this.** In Python `by_wilaya` is a *deprecated v1 shim* that returns a plain `dict` with French keys — while in JavaScript `byWilaya` is the v2 tree accessor. Same name, two different things, which is exactly why `get_wilaya_tree` exists.
 
+## From the terminal
+
+The package installs a CLI as well as a library — nine commands, no project and no import:
+
+```bash
+python -m algeria_wilayas_communes search "سطيف"
+python -m algeria_wilayas_communes postal 19018          # -> Ain Lahdjar
+python -m algeria_wilayas_communes wilaya 19             # -> 20 daïras, 60 communes
+python -m algeria_wilayas_communes communes 19 --json | jq '.[].name.fr'
+```
+
+`pip install` also puts an `algeria-wilayas-communes` script on your PATH, named to match the npm
+package's `bin` exactly, so the same command works in both ecosystems.
+
+Every command takes `--json`. Exit codes are meaningful: **0** found, **1** not found, **2** usage
+error. `--help` lists everything.
+
+**The `--json` output is byte-identical to the npm CLI's**, not merely equivalent — same bytes, same
+key order, same number formatting, unescaped Arabic. Both suites assert it against one shared
+fixture, `shared/fixtures/cli.json`, so it is checked on every command in CI rather than claimed
+here:
+
+```bash
+diff <(npx algeria-wilayas-communes postal 19018 --json) \
+     <(python -m algeria_wilayas_communes postal 19018 --json)
+```
+
+Getting that far needed more than `json.dumps`. Key order follows the JavaScript object rather than
+the dataclass; an integral search score prints as `1`, not `1.0`; a wilaya code is parsed with
+JavaScript's `Number()` rules, so `wilaya 0x13` finds Setif in both and `wilaya 1_9` is a usage
+error in both. `shared/contract/cli.md` explains each decision and records the only two things the
+two CLIs are allowed to differ on.
+
 ## API
 
 `WilayaLike = Union[int, str]` — a wilaya may be given as `19` or as `"19"`.
@@ -107,11 +140,11 @@ Returns `WilayaTree | None`. This is the counterpart of JavaScript's `byWilaya(c
 | Callable | Signature |
 |---|---|
 | `get_wilayas` | `get_wilayas(*, as_of: str = "69") -> tuple[Wilaya, ...]` |
-| `get_dairas` | `get_dairas() -> tuple[Daira, ...]` |
-| `get_communes` | `get_communes() -> tuple[Commune, ...]` |
-| `get_wilaya` | `get_wilaya(code: WilayaLike) -> Wilaya \| None` |
+| `get_dairas` | `get_dairas(*, as_of: str = "69") -> tuple[Daira, ...]` |
+| `get_communes` | `get_communes(*, as_of: str = "69") -> tuple[Commune, ...]` |
+| `get_wilaya` | `get_wilaya(code: WilayaLike, *, as_of: str = "69") -> Wilaya \| None` |
 | `get_daira` | `get_daira(daira_id: str) -> Daira \| None` |
-| `get_commune` | `get_commune(commune_id: str) -> Commune \| None` |
+| `get_commune` | `get_commune(commune_id: str, *, as_of: str = "69") -> Commune \| None` |
 | `get_dairas_of_wilaya` | `get_dairas_of_wilaya(code: WilayaLike) -> tuple[Daira, ...]` |
 | `get_communes_of_wilaya` | `get_communes_of_wilaya(code: WilayaLike) -> tuple[Commune, ...]` |
 | `find_by_postal_code` | `find_by_postal_code(code: str) -> tuple[Commune, ...]` |
@@ -886,6 +919,19 @@ resolve_current_wilaya(19)  # raises — which wilayas came out of 19 Setif
 if REFORM.mapping_complete:  # branch on this; do not catch the exception
     ...
 ```
+
+**Five accessors take `as_of`**, not `get_wilayas` alone: `get_dairas`, `get_communes`,
+`get_wilaya` and `get_commune` too — the same five that take `asOf` in the npm package.
+
+The check runs **before** the lookup, which matters more than it looks:
+
+```python
+get_wilaya(70, as_of="58")  # raises ReformMappingUnavailableError — NOT None
+```
+
+70 is not a wilaya, so the tempting implementation returns `None` and never reaches the option. That
+would answer "no such wilaya" to a question the library simply cannot answer, which is the one wrong
+answer this whole design exists to prevent.
 
 A wrong parent wilaya would be invisible in your data and wrong in your reports. An exception is not the friendly answer; it is the correct one.
 

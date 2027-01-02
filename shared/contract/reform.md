@@ -73,6 +73,17 @@ Today it is `false`.
 | `getWilayas(asOf: "69")` | all 69 — the default, never throws |
 | `getWilayas(asOf: <anything else>)` | throws `TypeError` |
 
+The `asOf` rows are **not** `getWilayas` alone. Five accessors take it in both languages —
+`getWilayas`, `getDairas`, `getCommunes`, `getWilaya`, `getCommune`, and their `get_wilayas`,
+`get_dairas`, `get_communes`, `get_wilaya`, `get_commune` counterparts — and every one behaves
+exactly as the three rows above.
+
+**The check precedes the lookup.** `getWilaya(70, { asOf: "58" })` throws
+`ReformMappingUnavailableError`; it does **not** return `undefined` because 70 is not a wilaya. A
+port that validates the code first and the option second turns "this library cannot answer you"
+into "no such wilaya", which is the one wrong answer this ADR exists to prevent. Python raises in
+the same order, and `python -m algeria_wilayas_communes` inherits it.
+
 Throwing rather than returning a silent empty answer is the point: a `null` the
 caller cannot explain is worse than the missing data itself. The error message
 names the file to fill and the flag to branch on, so a developer who hits it
