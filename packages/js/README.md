@@ -3,7 +3,7 @@
 Algeria's administrative divisions — wilayas, daïras and communes — as a typed, zero-dependency npm package with Arabic, French and English names and postal codes.
 
 [![npm](https://img.shields.io/npm/v/algeria-wilayas-communes)](https://www.npmjs.com/package/algeria-wilayas-communes)
-[![gzip](https://img.shields.io/badge/gzip-2.35%20kB%20%C2%B7%2083.67%20kB-blue)](#bundle-size-and-performance)
+[![gzip](https://img.shields.io/badge/gzip-2.35%20kB%20%C2%B7%2084.67%20kB-blue)](#bundle-size-and-performance)
 [![dependencies](https://img.shields.io/badge/dependencies-0-blue)](#bundle-size-and-performance)
 [![types](https://img.shields.io/badge/types-included-blue)](#api)
 [![license](https://img.shields.io/badge/license-CC0--1.0-blue)](https://github.com/el-amin-dev/algeria-wilayas-communes/blob/main/LICENSE)
@@ -55,12 +55,14 @@ Measured on this checkout with `size-limit` (minified + gzipped, all dependencie
 | `algeria-wilayas-communes/communes` | 50.92 kB |
 | `algeria-wilayas-communes/zod` | 38.95 kB |
 | `algeria-wilayas-communes/legacy` | 51.09 kB |
-| `algeria-wilayas-communes` (root, full API) | 83.67 kB |
+| `algeria-wilayas-communes` (root, full API) | 84.67 kB |
 | `algeria-wilayas-communes` (root, `getWilayas` only) | **3.06 kB** |
 
 **Tree-shaking does now save you at the root.** Through v2, importing nothing but `getWilayas` from the root cost **64.73 kB** — a module-scope `Object.freeze(COMMUNES)` named the array on the import path, and a statement that names an array cannot be dropped however unused the export is. `sideEffects: false` does not help: it lets a bundler drop an unused *module*, and that module was very much used. Freezing at the hand-out instead is indistinguishable from any observer's position, because the array cannot be reached without calling the accessor that freezes it first.
 
-The row is now **3.06 kB**, a 21x drop, and a real Vite production build of a wilaya `<select>` confirms it: **3720 B** gzip importing `getWilayas` from the root, **2403 B** from `/wilayas`, against an **81 096 B** full-API control — 21.8x and 33.7x smaller. `pnpm treeshake:proof` asserts those bundles do not contain commune data by searching the built output for sentinel strings, so this table cannot quietly stop being true.
+The row is now **3.06 kB**, a 21x drop, and a real Vite production build of a wilaya `<select>` confirms it: **3720 B** gzip importing `getWilayas` from the root, **2403 B** from `/wilayas`, against an **83 146 B** full-API control — 22.4x and 34.6x smaller. `pnpm treeshake:proof` asserts those bundles do not contain commune data by searching the built output for sentinel strings, so this table cannot quietly stop being true.
+
+The root full-API row and the control both grew when `createDataset` landed: +1.00 kB in the table above, of which 0.29 kB is the three new `search` options, 0.64 kB is `createDataset` and `formatName`, and 0.07 kB is copying a view's options instead of aliasing the caller's objects. The two `getWilayas` figures did not move by a byte — 3.06 kB and 3720 B before and after — and the proof now also greps both of those bundles for string literals that exist only inside the new code, because a few hundred bytes of it would hide inside a rounded 3.06.
 
 **The subpaths still earn their place.** 3.06 kB against 2.35 kB is a 30 % difference, and `/wilayas` cannot accidentally grow a commune import later. But you are no longer choosing between 2.36 kB and 64.73 kB, and the root is no longer a trap.
 
@@ -126,6 +128,8 @@ Two invariants hold across the whole surface:
 | `findByPostalCode` | `(code: string) => readonly Commune[]` |
 | `findCommunesByName` | `(name: string) => readonly Commune[]` |
 | `search` | `(query: string, opts?: SearchOptions) => readonly SearchResult[]` |
+| `createDataset` | `(options?: DatasetOptions) => Dataset` — a configured **view**, not a copy |
+| `formatName` | `(record: NamedRecord, opts?: FormatNameOptions) => string` |
 | `isWilayaCode` | `(n: unknown) => n is WilayaCode` |
 | `assertWilayaCode` | `(n: unknown) => asserts n is WilayaCode` |
 | `isPostalCode` | `(v: unknown) => v is PostalCode` |
@@ -140,7 +144,7 @@ Two invariants hold across the whole surface:
 
 `getAll` and `findCommune` are the only two deprecated names at the root. `getWilayas`, `getDairas`, `getCommunes`, `byWilaya` and `findByPostalCode` survive from v1 by name but are v2's, returning v2 shapes. **The root ships no default export**, deliberately — see [Migrating from v1](#migrating-from-v1).
 
-Types exported from the root: `Wilaya`, `Daira`, `Commune`, `WilayaTree`, `DairaSubtree`, `WilayaCode`, `PostalCode`, `NameOf`, `AsOf`, `AsOfOptions`, `SearchKind`, `SearchOptions`, `SearchResult`, `Reform`, `ReformConfidence`, `ReformNewWilaya`, plus the eight v1 type names (`Algeria`, `Country`, `CommuneFlat`, `DairaFlat`, `WilayaFlat`, and `V1Commune` / `V1Daira` / `V1Wilaya`, aliased because the unqualified names belong to v2).
+Types exported from the root: `Wilaya`, `Daira`, `Commune`, `WilayaTree`, `DairaSubtree`, `WilayaCode`, `PostalCode`, `NameOf`, `AsOf`, `AsOfOptions`, `SearchKind`, `SearchOptions`, `SearchResult`, `MatchedLang`, `Dataset`, `DatasetOptions`, `FormatNameOptions`, `NamedRecord`, `Reform`, `ReformConfidence`, `ReformNewWilaya`, plus the eight v1 type names (`Algeria`, `Country`, `CommuneFlat`, `DairaFlat`, `WilayaFlat`, and `V1Commune` / `V1Daira` / `V1Wilaya`, aliased because the unqualified names belong to v2).
 
 ### `search`
 
@@ -148,15 +152,56 @@ Types exported from the root: `Wilaya`, `Daira`, `Commune`, `WilayaTree`, `Daira
 search(query: string, opts?: SearchOptions): readonly SearchResult[]
 
 interface SearchOptions {
-  lang?: "ar" | "fr" | "en";       // omit to search every layer
+  lang?: "ar" | "fr" | "en";        // omit to search every layer
   limit?: number;                   // default 20; short-circuits the scan, not a top-N
   wilaya?: WilayaCode;              // candidate reduction, not a post-filter
   fuzzy?: boolean;                  // default false; runs only as a last resort
   kinds?: readonly SearchKind[];    // "wilaya" | "daira" | "commune"
+  fields?: readonly MatchedLang[];  // set-valued `lang`; wins over it; [] returns []
+  boost?: {                         // per-kind multiplier, clamped into [0, 1]
+    wilaya?: number;
+    daira?: number;
+    commune?: number;
+  };
+  threshold?: number;               // minimum score; also SKIPS tiers it rules out
 }
 ```
 
 Results are ranked and carry the owning wilaya, because that is what disambiguates repeated names. The score bands are published and do not overlap, so you can threshold on them: **exact `1.0`**, **prefix `0.7`–`0.9`**, **substring `0.4`–`0.6`**, **fuzzy `0.25`–`0.35`**.
+
+`fields` is the option `lang` cannot be: `{ fields: ["fr", "en"] }` matches the French keys and the exonym table but not the Arabic ones. Note that `"en"` necessarily brings `"fr"` with it — `en` is not a third key layer, it is a one-entry exonym table *over* the French keys — and `fields: []` returns `[]`, because no layer was named.
+
+`threshold` is not a trailing `.filter()`. Because the bands do not overlap, a floor above a tier's ceiling proves that tier cannot produce a qualifying result, so it is never entered: `search("setif")` costs 2173 key comparisons, `search("setif", { threshold: 0.7 })` costs 5, and a floor above `1.0` returns `[]` before an index is built. The floor is applied as each result is collected, so `limit` counts only rows that passed.
+
+`boost` has a cost worth knowing before you reach for it. Unboosted, the non-overlapping bands are what make `limit` *correct* and not merely fast: a result the scan never reached could not have outranked one already in hand. A per-kind factor makes the bands overlap across kinds, so with a boost the scan can stop before reaching a record that would have ranked higher. What you get back is still correctly ordered; it is the selection that is no longer guaranteed. A factor above `1` also cannot lift a result past `1.0`, so to prefer a kind, de-boost the others or use `kinds`.
+
+### `createDataset`
+
+```ts
+const dz = createDataset({
+  lang: "ar",                                   // what `dz.formatName` prints
+  fallback: "fr",                               // when `lang`'s name is absent
+  include: ["commune"],                         // the view's default `kinds`
+  threshold: 0.7,                               // the view's default floor
+  searchWeights: { commune: 1 },                // the view's default `boost`
+  normalizer: (q) => q.replace(/^commune de /i, ""),
+});
+
+dz.formatName(dz.getWilaya(19)!);   // → "سطيف"
+dz.search("commune de setif");      // the prefix is stripped, `include` and the floor applied
+dz.search("setif", { kinds: ["wilaya"] });  // a per-call option always wins
+```
+
+It solves repetition, not capability — every option can be passed per call, and an application that searches in three places was passing the same floor three times. Four things about it are worth stating before you assume otherwise:
+
+- **It is not a second dataset.** No data is copied and no index is rebuilt. The eleven accessors on the returned object *are* the root functions, by reference, so a view and the root share one commune index and building ten views allocates ten small frozen objects.
+- **A consumer who never calls it ships none of it.** `import { getWilayas }` from the root is 3.06 kB with or without it, and `pnpm treeshake:proof` greps a real Vite bundle for string literals that exist only inside `createDataset` and `formatName`.
+- **`lang` is display only.** It is not the search layer — a user of an Arabic UI still pastes a French name out of an address. Use `lang` or `fields` per call for that.
+- **`include` governs search only.** `getCommunes()` on an `{ include: ["wilaya"] }` view still returns all 1541 communes, and no option makes a bundle smaller; the subpaths below are the byte lever.
+
+`normalizer` composes *in front of* the library's own fold rather than replacing it, because the corpus keys were folded at build time with that same function. Use it to strip a prefix your users type and the dataset does not carry, or to map a local spelling; whatever it returns is folded again, so it need not lowercase or strip accents.
+
+`formatName(record, { lang, fallback })` prints a record's name with a two-step fallback and then `""`. On the shipped data the fallback never fires — all 2168 records carry all three names — so it is there for rows that came back out of your own database. It throws a `TypeError` on a record with no `name` object at all, which is the one place this library prefers an error to a blank: `formatName(commune.name)` instead of `formatName(commune)` would otherwise render an empty label that nothing catches.
 
 ### Subpaths
 

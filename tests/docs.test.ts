@@ -805,6 +805,15 @@ describe("every documented count comes from shared/facts.json", () => {
 
     ["duplicate search keys", /\b(\d+) of the 4336 keys are duplicates/g, searchKeys.duplicates],
 
+    // The only commune-count pattern here, and a deliberately narrow one. The
+    // tier counts are not pinned by a bold-number pattern for the reason set
+    // out below -- a pattern that cannot tell "**58 wilayas**", stated as
+    // history, from a current count would force the history out of the docs --
+    // but "returns all N communes" is a statement about what an accessor does
+    // TODAY and cannot be read as history. It gates ADR-028's claim that an
+    // `include`-scoped view still hands back the whole table.
+    ["communes", /returns all (\d+) communes/g, counts.communes],
+
     ["distinct daira names", /only (\d+) distinct daira names/g, searchKeys.distinctDairaNames],
     [
       "distinct daira names",
@@ -907,8 +916,16 @@ describe("every documented count comes from shared/facts.json", () => {
    * catch -- find out why before editing it.
    */
   const PINNED_CLAIM_COUNTS: Record<string, number> = {
-    "packages/js/README.md": 12,
-    "packages/python/README.md": 13,
+    // 12 -> 14: ADR-028 added two, both in the `createDataset` section -- the
+    // 1541 communes an `include`-scoped view still returns from `getCommunes`
+    // (which also needed a CLAIMS pattern of its own, added above),
+    // and the 2168 records that all carry all three names, which is why
+    // `formatName`'s fallback never fires on the shipped data.
+    "packages/js/README.md": 14,
+    // 13 -> 15: ADR-028's `create_dataset` section, the same two claims its
+    // TypeScript twin added -- the 1541 communes an `include`-scoped view still
+    // returns, and the 2168 records that all carry all three names.
+    "packages/python/README.md": 15,
     "README.md": 3,
     "llms.txt": 4,
     "packages/mcp/README.md": 0,

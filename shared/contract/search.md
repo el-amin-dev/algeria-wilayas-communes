@@ -162,6 +162,87 @@ sorted range and filters, which is already cheap.
 - `limit: 0` returns empty; a negative or NaN limit falls back to 20.
 - `fuzzy` is checked for strict `true`.
 
+## `fields`, `boost` and `threshold`
+
+Three options added after v3.0.0. The defaults are "absent", and absent behaves
+exactly as the four tiers above describe — every row of
+`shared/fixtures/search.json` is a statement about a call that passes none of
+them, and that is the precondition for all of this.
+
+### `fields` — the set-valued `lang`
+
+`fields` names the name layers to match on, where `lang` names one. `["fr",
+"en"]` matches the French keys and the exonym table but not the Arabic ones,
+which `lang` cannot express at all.
+
+- When both are given, **`fields` wins**. Intersecting two language filters would
+  turn a typo in one of them into an empty dataset.
+- **`"en"` necessarily includes `"fr"`.** The `en` layer is not a third key
+  layer, it is the one-entry exonym table over the French keys, so
+  `fields: ["ar", "en"]` searches the Arabic keys, the French keys and the
+  override table. There is no English-only key set to ask for.
+- **`fields: []` returns empty**, and before any index is built. No layer was
+  named, so nothing can match; the same convention `kinds: []` already follows.
+  Falling back to "all layers" would make an empty list mean its opposite.
+
+### `boost` — per-kind score multipliers
+
+A factor per kind, applied as each result is collected and clamped into
+`[0, 1]`. Absent is the same as `1` everywhere.
+
+- A factor above `1` **cannot lift a result past `1.0`**, the published band
+  ceiling. To prefer a kind, de-boost the others or use `kinds`.
+- `0` is a real factor, not "unset": the result is still returned, scored `0`.
+- A factor that is not a finite number `>= 0` is **ignored**, not clamped and not
+  raised on — the rule `kinds` already applies to an unrecognised kind. Both
+  languages ignore `true` as a factor; Python needs an explicit `bool` check to
+  do it, because `bool` is an `int` subclass, where TypeScript gets it from
+  `Number.isFinite(true)` being `false`. The *behaviour* is the same, so this is
+  an implementation note and not a divergence.
+- A `boost` that is not a mapping at all is ignored the same way, container and
+  values being two separate checks: `boost=[1, 2]` must not raise.
+- **A boost suspends the cross-tier guarantee that makes `limit` safe.**
+  Unboosted, the four bands do not overlap, so a result the scan never reached
+  could not have outranked one already collected. A de-boosted exact hit can sit
+  below a full-price substring hit, so with a boost the scan can stop before
+  reaching a record that would have ranked higher. The order of what was
+  collected stays correct; the selection does not.
+
+### `threshold` — a floor that prunes the scan
+
+The minimum score a result must reach, default `0`, applied to the **boosted**
+score as each result is collected — so `limit` counts only results that passed,
+and a floor never hands back a truncated list filtered down to three rows.
+
+It is a genuine candidate reduction rather than a trailing filter. The bands are
+published and do not overlap, so a floor above a tier's ceiling proves that tier
+can emit nothing qualifying and the tier is not entered:
+
+| tier | band ceiling |
+|---|---|
+| exact | 1.0 |
+| prefix | 0.9 — a bound, never attained; reaching it needs `len(query) == len(key)`, which exact intercepts |
+| substring | 0.6 |
+| fuzzy | 0.35 |
+
+- `threshold: 0.7` runs the exact and prefix tiers only.
+- A floor above `1.0` returns empty **before any index is built**.
+- The prune is computed against the **largest boost in play**, so a boost can
+  never smuggle a result past a tier the floor skipped. Taking the maximum over
+  all three kinds rather than only the admitted ones is the conservative
+  direction: it can make the prune less aggressive, never unsound.
+- A non-finite floor is ignored. A NaN floor compares false against every score,
+  so the alternative is an empty result with no error.
+
+Both implementations hold the three ceilings as **literals**, not as
+`PREFIX_BASE + PREFIX_SPAN`. In JavaScript the derived form is a module-scope
+initializer no bundler folds away, and it cost a tree-shaking budget 31 B gzip;
+in both languages it is also not the number it looks like, since `0.7 + 0.2` is
+`0.8999999999999999`. Neither rounding changes a decision — no prefix or
+substring hit can reach its own ceiling — but a constant should be the value it
+is written as. The arithmetic moved into a test that pins each ceiling from
+outside, by the work a floor either side of it provokes.
+
 ## One deliberate divergence: string wilaya codes
 
 Python accepts `wilaya=19` **and** `wilaya="19"`, and coerces; JavaScript

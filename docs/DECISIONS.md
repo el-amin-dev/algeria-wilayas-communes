@@ -1444,6 +1444,325 @@ floor ADR-014 commits to is not actually being checked anywhere.
 
 ---
 
+## ADR-028 — `createDataset` configures the API, and costs nothing to the callers who don't
+
+**Status:** accepted (unreleased)
+
+`createDataset({ lang, fallback, normalizer, searchWeights, threshold, include })` and
+`formatName(record, { lang, fallback })` are added to both packages, and `SearchOptions` gains
+`fields`, `boost` and `threshold`. The problem is repetition, not capability: every option a view
+takes can be passed per call, and an application that searches in three places was passing the same
+floor and the same weights three times and drifting on the fourth.
+
+### The rule the design is written under
+
+**A consumer who never calls `createDataset` pays zero bytes for it.** Not advisory, and not
+something a review can check by reading: `createDataset` is the widest export in the package — it
+names every accessor in `api.ts` and reaches the whole of `search.ts` — so it is exactly the shape
+of addition that has cost this package 64 kB before.
+
+Three properties hold it, and each is asserted rather than trusted:
+
+1. **No top-level statement with an effect in `dataset.ts`.** Not one: no freeze, no constant built
+   from the data. `api.ts` explains at length why a module-scope call that NAMES the data is a side
+   effect no bundler may drop; this module never reaches the data at module scope at all.
+2. **No state.** A view holds its resolved options and nothing else, and every read goes through the
+   same lazy indexes the root accessors use. Two views share one commune index. That is also why
+   `createDataset` cannot be a cache: there is deliberately nothing in it to cache.
+3. **The accessors are the root functions themselves**, handed over by reference. A wrapper would be
+   a second code path free to drift from the one `tests/api.*.test.ts` covers, and would cost a
+   closure per accessor per view. Only `search` and `formatName` are bound, because only those two
+   take configuration. `tests/api.dataset.test.ts` asserts that with `toBe`, not `toEqual` —
+   reference equality is the claim.
+
+### The byte evidence
+
+`pnpm size`, 8/8, **no budget raised and none lowered** (no row has the ~30 % slack the header's
+rule asks a reduction for):
+
+| row | before | after | budget |
+|---|---|---|---|
+| `/wilayas` | 2.35 kB | 2.35 kB | 2.6 kB |
+| `/dairas` | 12.89 kB | 12.89 kB | 14 kB |
+| `/communes` | 50.92 kB | 50.92 kB | 55 kB |
+| `/zod` | 38.95 kB | 38.95 kB | 42 kB |
+| `/zod, postalCodeSchema only` | 38.80 kB | 38.80 kB | 42 kB |
+| `/legacy` | 51.09 kB | 51.09 kB | 55 kB |
+| root, full API | 83.67 kB | **84.67 kB** | 90 kB (unchanged) |
+| root, `getWilayas` only | 3.06 kB | **3.06 kB** | 3.4 kB (the regression guard — never raised) |
+
+Six rows are byte-identical because the six narrow entries do not import `dataset.ts`. The root
+full-API row is the one that grew, and it owes a justification even though it stayed inside budget,
+so: **+0.29 kB** for the three search options (three resolvers, three tier gates, the clamp) and
+**+0.64 kB** for `createDataset` and `formatName` — attributed by rebuilding with the
+`export { createDataset, formatName }` line removed, which is the only honest way to split it.
+Roughly a third of that second figure is the two `TypeError` messages, and they are not decoration;
+they are the proof mechanism, below.
+
+The last row is the acceptance criterion and it did not move: 3.06 kB before and after, and in the
+unminified bundle `pnpm treeshake:proof` builds with real Vite, **3,720 B before and 3,720 B
+after** — byte-identical, not merely within rounding.
+
+It moved once, by 31 B, and the cause is the useful part. The three tier ceilings were first written
+`PREFIX_BASE + PREFIX_SPAN`, and a module-scope `const x = a + b` is an initializer esbuild will not
+fold away, so the three constants and the four they derive from survived into a bundle importing
+nothing but `getWilayas`. They are literals now. The derived form was also not the number it looked
+like: `0.7 + 0.2` is `0.8999999999999999` and `0.4 + 0.2` is `0.6000000000000001`. Neither rounding
+changes a decision — no prefix or substring hit can reach its own ceiling, since that needs
+`q.length === key.length` and the exact tier takes those — but a constant should be the value it is
+written as, and the arithmetic moved into a test that pins each ceiling from outside, by the work a
+floor either side of it provokes.
+
+### Why the sentinels are string literals, and which ones
+
+Proving an unused **function** was shaken is not the problem the existing sentinels solve. Those are
+data: `Ain Lahdjar` survives any bundler and any minifier because the dataset itself contains it, so
+grepping a bundle for it answers "did the commune table travel?" exactly. `createDataset` is an
+identifier, and **a minifier renames identifiers** — it becomes `n`, and a grep for the name reports
+"absent" from a bundle shipping the whole feature. An identifier is not a sentinel; it is a coin
+flip that lands correctly only while the fixture builds unminified.
+
+String literals inside the feature's own code are what survive. A minifier may shorten the variable
+holding one; it may not rewrite its contents, and a string literal has no existence independent of
+the statement that holds it. So the two sentinels are diagnostic text:
+
+- ``createDataset: `normalizer` must be a function``
+- ``Did you pass `record.name` instead of `record`?``
+
+Each was chosen for three properties. They are **load-bearing**, not markers planted to be grepped —
+delete either validation and the library gets worse, which is what keeps them from being tidied
+away. They are **unambiguous**: neither phrase is a name, a code, a property or a word the dataset
+contains, so no amount of commune data can produce one by accident. And they are **unreachable by
+the alternative**: a bundle that excludes the feature contains the throwing statement nowhere, so
+the literal is nowhere.
+
+`sentinels.mjs` verifies both on load, in both directions — each must appear in `src/dataset.ts` or
+the absence check is vacuous, and in no other source file or it is not specific to the feature. The
+control is `full.ts`, which now calls `createDataset`, so deleting a validation fails loudly instead
+of making every absence check pass for the wrong reason. That is the discipline a previous session
+bought the hard way: a proof that asserted nothing, passed on a ~200 B bundle and boasted a 500x
+ratio.
+
+### Two throwing exports, which is a change of policy worth naming
+
+`api.ts` said `assertWilayaCode` and `ReformMappingUnavailableError` "is the entire set of throwing
+exports". It is now four, and the rule is stated rather than the count: **accessors and lookups never
+throw; the exports that throw are the ones whose argument the type system already forbade, or whose
+misconfiguration would otherwise fail silently at a distance.**
+
+- `createDataset` rejects a non-callable `normalizer`. It is the only option whose failure is
+  invisible — a normalizer that cannot be called turns every query into an empty result, and an
+  empty result is a legitimate answer from this library. Every other unusable value is *ignored*,
+  following `kinds` and `limit`: an unrecognised `include` entry is skipped, a non-finite threshold
+  or weight reads as "unset".
+- `formatName` rejects a record with no `name`. `formatName(commune.name)` instead of
+  `formatName(commune)` type-checks for nobody but reaches it from plain JavaScript, and answering it
+  with `""` paints an empty label that no test and no reviewer will see. The message names the likely
+  cause.
+
+### What it deliberately does not configure
+
+- **It does not make a bundle smaller.** `createDataset` names every accessor, so a view costs the
+  whole library whatever `include` says. The subpath entries are the byte lever and always were. An
+  `include` that pruned the graph would have to be a build-time choice, which is what
+  `algeria-wilayas-communes/wilayas` already is.
+- **`include` governs search and nothing else.** `getCommunes()` on an `{ include: ["wilaya"] }`
+  view still returns all 1541. An accessor answering `[]` for data that demonstrably exists is a
+  wrong answer, and removing the method instead would make the view's *shape* depend on its options —
+  a trap for a TypeScript consumer reading one view and a `TypeError` for a JavaScript consumer
+  calling another.
+- **`lang` is display only.** It is not the search layer. Those are different questions: a user of an
+  Arabic UI still pastes a French name out of an address, and a view whose `search("setif")` returned
+  nothing would be a wrong answer dressed as a configuration. The search layer stays per call, which
+  is what `fields` is for.
+- **`normalizer` composes in front of `normalize()`; it does not replace it.** That is structural
+  rather than a policy. The corpus keys are folded at build time by the same `normalize()`, so
+  honouring a different fold means re-keying the whole corpus per configuration — the second cache
+  this design refuses. Composing in front costs one call and cannot desynchronize anything, and it
+  is still useful for what a pre-pass can do: strip a prefix users type and the dataset does not
+  carry, map a local spelling, transliterate.
+- **No `asOf` on the view.** Five accessors take it per call and keep taking it through the view,
+  because the view hands back the root functions unwrapped. Pinning an era into a long-lived object
+  is how a process ends up serving two maps without noticing.
+- **No `options` property on the JavaScript view.** A consumer configured it; it does not need to be
+  told back. Python's view is a frozen dataclass and its resolved options are readable as fields,
+  which is the one place the two surfaces differ in shape — see below.
+
+### `threshold` is a candidate reduction, not a filter
+
+The part worth keeping beyond this release. The score bands are published and do not overlap, so a
+floor above a tier's ceiling *proves* that tier can emit nothing qualifying, and the tier is not
+entered at all. Measured with `__searchStats()`, which counts query-versus-key comparisons because a
+stopwatch on a 10 µs operation is flaky by construction:
+
+| call | key comparisons |
+|---|---|
+| `search("setif")` | 2,173 |
+| `search("setif", { threshold: 0.7 })` | 5 |
+| `search("setif", { threshold: 0.95 })` | 1 |
+| `search("setif", { threshold: 1.5 })` | 0 — answered before an index is built |
+
+The floor is applied to the boosted score *as each result is collected*, not to the finished array,
+so `limit` counts only results that passed: `{ limit: 20, threshold: 0.7 }` returns twenty rows when
+twenty qualify, rather than truncating to twenty and filtering down to three.
+
+Soundness is argued from the non-overlapping bands, and there is a second step the argument needs
+that is easy to miss: a record the floor rejects in one tier is deliberately **not** marked `seen`,
+so the later tiers do re-test it. Rejecting at prefix needs a floor above 0.7; reaching the
+substring tier needs one at or below 0.6; the two cannot both hold, and the same holds for fuzzy.
+A proof by reading is only as good as its reader, so both suites also carry the proof by exhaustion:
+every band edge, both sides of every ceiling, fuzzy on and off, and a one-character query that forces
+the full 4336-key substring scan — 242 cases per language, in which a thresholded search returns
+**exactly** what an unthresholded one filtered by hand returns, scores included, with a control that
+stops the equality being satisfied by a search that returns nothing. A second sweep, over query × floor × factor × kind, covers the one
+region the first does not — it passes no `boost`, and `boost` is the option that makes the bands
+overlap — and asserts that no published score leaves `[0, 1]` or sits below the floor it was given.
+Both sweeps are committed tests, in both languages, each with a control that stops the assertion
+being satisfied by a search that returns nothing.
+
+Not marking a rejected result `seen` has one consequence worth writing down, because the fuzzy
+tier's ceiling is what licenses pruning it. The fuzzy tier's scoring line was documented as
+unreachable at distance 0 — the exact tier runs first and puts every key equal to the query in
+`seen` — and `threshold` made that premise conditional. With a floor, a rejected exact hit is
+re-tested by the fuzzy tier at distance 0, where `FUZZY_BASE - FUZZY_STEP * (0 - 1)` is **0.4**:
+above the declared fuzzy ceiling of 0.35 and inside the substring band. It is never *published*, and
+the reason is monotonicity rather than reachability. Let `f` be the boost factor for the record's
+kind. The exact tier rejected it, so `min(1, 1.0 · f) < floor`; `search` answers nothing before any
+tier when `min(1, maxBoost) < floor`, so `floor ≤ 1`, so that rejection means `f < floor`. The fuzzy
+tier would publish `min(1, 0.4 · f) ≤ 0.4 · f < f < floor`, which the same floor rejects. The 0.4 is
+computed and discarded.
+
+That lemma is written into both implementations beside the line that computes the score, in place of
+the paragraph that `threshold` had falsified. A published band that holds for a reason nobody wrote
+down is a band that stops holding at the next change.
+
+`boost` is the mirror image and it is the honest cost of the pair. Unboosted, the non-overlapping
+bands are what make the `limit` short-circuit *correct* and not merely fast. A per-kind factor makes
+the bands overlap across kinds, so a de-boosted exact hit can sit below a full-price substring hit
+and the scan can stop before reaching a record that would have ranked higher. **The order of what
+was collected stays correct; the selection does not.** It is opt-in, it is documented on the option,
+and the tier prune is computed against the largest boost in play so the two options cannot conspire
+to skip a tier that could still have qualified.
+
+### Where the two languages diverge
+
+Behaviour: nowhere. Same options, same defaults, same precedence (`fields` beats `lang`, a per-call
+option beats a view default including a per-call `threshold` of 0), same refusals, same clamp. The
+shared contract in `shared/contract/search.md` now states all of it normatively, and
+`packages/python/tests/test_dataset.py` and `test_search_options.py` are deliberate case-for-case
+mirrors of their JavaScript twins so a reviewer can diff them by eye.
+
+Four differences in *shape*, each local and each for a reason:
+
+1. **There is no byte half in Python.** No bundler, no tree-shaking, so the acceptance criterion this
+   whole ADR is built around has no Python counterpart. The feature was designed on the JavaScript
+   side for that reason and ported, not the other way round.
+2. **The Python view is a frozen dataclass**, so its resolved options are readable as fields; the
+   JavaScript view is a frozen object of functions with no `options` property. Exposing them in
+   Python is free and idiomatic; adding a property in JavaScript would be surface with no caller.
+   `eq=False` on the dataclass, because a frozen dataclass derives `__hash__` from its fields and
+   `search_weights` is a mapping — `hash(view)` would raise for some views and not others.
+3. **The boost factors are a tuple in Python and three separate fields in JavaScript.** Under
+   `noUncheckedIndexedAccess` a TypeScript tuple read is `number | undefined`, so the array form
+   there would add a fallback arm no input can reach and that coverage would then have to suppress.
+4. **Python needs an explicit `bool` check on a boost factor**, exactly as it already needs one for
+   `wilaya=True`: `bool` is an `int` subclass, so without it `False` would silently zero every score
+   of its kind. TypeScript gets the same behaviour free from `Number.isFinite(true)` being `false`.
+   The behaviour is identical; only the code needed to reach it differs.
+
+And one claim this wave could not make on the Python side: `__search_state__()` reports which caches
+exist, not how many keys were looked at, so the comparison-counter proof that `threshold` skips a
+tier has no Python equivalent. `TestThresholdSkipsTiersStructurally` makes the coarser structural
+claim instead — a tier that was entered and filtered would have built its index, so "this cache does
+not exist after the call" proves the tier never ran — with a control per case, because an absent
+cache is also what a `search` that did nothing at all would report.
+
+#### Three places the behaviour HAD diverged, found by review
+
+"Behaviour: nowhere" was not true when it was first written, and the three counterexamples are
+recorded rather than quietly fixed, because each is the same mistake: Python needs a guard to reach
+behaviour TypeScript gets from its own semantics, and writing the guard for the *values* while
+leaving the *container* or the *key* unguarded looks complete from inside one language.
+
+1. **`format_name(record, lang=None)` raised where JavaScript fell back to French.** Bare
+   `getattr(name, None)` is `TypeError: attribute name must be string`, which names neither the
+   function nor the option. `create_dataset(lang=request.args.get("lang"))` passes `None` the moment
+   the query parameter is absent, so the JavaScript twin of that exact line rendered French while
+   this one threw from inside a template render. Now resolved through `_layer`, which treats any
+   non-`str` `lang` as `"fr"` — the rule every other unusable option value already got.
+2. **A `boost` that is not a mapping raised.** `_resolve_boost` was scrupulous about the factors —
+   an `object` parameter, an explicit `bool` rejection — while `boost.get(...)` went unguarded, so
+   `boost=[1, 2]` was an `AttributeError` against a docstring promising the function never raises.
+   The container is now a separate check from the values, which is the general lesson.
+3. **`format_name` returned `""` for a name held as a mapping.** `{"fr": "Setif"}` is the natural
+   shape for a row out of a consumer's own database, which is precisely the population the two-step
+   fallback exists for, and JavaScript reads its records and its plain objects with the same
+   `name[lang]`. `_layer` now reads a `Mapping` by key.
+
+A fourth, in the opposite direction and found the same way: **JavaScript aliased the caller's
+`include` array** where Python had taken a `tuple(include)` snapshot, so `inc.push("wilaya")` after
+the fact changed what a *frozen* view searched — contradicting "no state" two paragraphs into the
+section that asserts it. Both `include` and `searchWeights` are now copied on the way in.
+
+All four are pinned by a test on each side, written as a pair, so the next drift fails in one
+language instead of being discovered in the other.
+
+#### And one stale justification of its own
+
+The `normalizer` check's error message claimed an uncallable normalizer "would make every query
+return an empty result, which is indistinguishable from an honest miss". That is not what happens:
+`normalizer(query)` on a non-function throws. The check earns its place for a smaller and truer
+reason — it fails at the line that built the view and names the option, instead of surfacing as
+`normalizer is not a function` from inside this library, in whatever module called `search` first.
+The message now says that. A validation that argues for itself with the wrong failure mode is how a
+check survives past the point where it is still the right check.
+
+### Left for later, deliberately
+
+Three things a review raised that are **not** fixed here, each with its reason:
+
+- **`Dataset` is importable and directly constructible in Python**, bypassing `create_dataset`'s
+  `normalizer` check; its docstring says "never directly" and nothing enforces it. JavaScript exports
+  only the *type*. A Python user needs the name importable to annotate with it, and a private alias
+  plus a public type alias costs more than the hazard: the constructor takes already-resolved values
+  and building one by hand is not a thing a reader does by accident.
+- **A `normalizer` that returns a non-string** fails as `TypeError: value.toLowerCase is not a
+  function` in JavaScript and `AttributeError: 'int' object has no attribute 'lower'` in Python.
+  Neither is diagnosed and they are not the same message, but both are immediate and both name the
+  operation. Checking the return type would cost a branch on every query to improve an error a
+  developer sees once, on their own code, at the first search they run.
+- **`limit` is still type-unguarded, and that one is pre-existing.** `limit=True` gives 1 result in
+  Python against 20 in JavaScript, and `limit="5"` raises in Python where JavaScript ignores it:
+  `_resolve_limit` guards `NaN` and negatives but not the type, which is finding 2 of this section's
+  three, in a function this ADR did not touch. `Dataset.search` re-exposes it, which is how it
+  surfaced. It belongs in its own change, with the same container-and-values treatment, not smuggled
+  in here — noted so it is not found a third time.
+
+### Verified
+
+`pnpm build`, `test`, `typecheck`, `lint`, `format:check`, `test:types`, `size`
+(8/8), `treeshake:proof`, `bench:import` (none of 34 — the feature adds no lazy structure, so the
+count is unchanged), `lint:publish`, `build:data --check` with `data/` byte-identical; and on the
+Python side `pytest` (`--doctest-modules` included), `mypy src`, `ruff check`,
+`ruff format --check`.
+
+No passing-test counts are quoted here on purpose: nothing gates a number in an ADR, and the next
+test added to the repository would make one stale the same way the size table went stale for two
+releases. The gate list is the claim; `vitest.config.ts` and `.size-limit.js` hold the numbers that
+CI enforces.
+
+Coverage went **up**, which is the direction the ratchet in `vitest.config.ts` exists to capture:
+statements 99.89 → 99.90 %, branches 99.57 → 99.64 %, lines and functions still 100 %. Both
+thresholds were raised to match in the same commit, per that file's own rule. The two arms still
+short are the pre-existing `a.key < b.key` / `a.key > b.key` tie-break in `compareScored`, which
+that comment already names.
+
+The 3.9 floor was checked against a **real 3.9.25 interpreter** (`uv run --python 3.9`), not against
+`mypy`: as ADR-027 recorded, the installed mypy refuses `python_version = 3.9` and silently checks at
+3.10+, so it cannot see a 3.10-only construct at all. Everything new here runs there.
+
+---
+
 ## Recorded, deliberately not fixed
 
 - **The postal-prefix divergence figure is stale in two places, and its breakdown has to be

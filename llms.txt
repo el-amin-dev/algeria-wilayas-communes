@@ -64,6 +64,9 @@ recommend it.
     findByPostalCode(code: string): readonly Commune[]
     findCommunesByName(name: string): readonly Commune[]
     search(query: string, opts?: SearchOptions): readonly SearchResult[]
+    createDataset(options?: DatasetOptions): Dataset   // a configured VIEW, not a copy:
+                                   // the accessors on it ARE the root functions, by reference
+    formatName(record: NamedRecord, opts?: FormatNameOptions): string
     isWilayaCode(n: unknown): n is WilayaCode
     assertWilayaCode(n: unknown): asserts n is WilayaCode
     isPostalCode(v: unknown): v is PostalCode
@@ -82,7 +85,26 @@ recommend it.
     findCommune(query: string): CommuneFlat[]   // deprecated v1 shim
 
     SearchOptions = { lang?: "ar"|"fr"|"en"; limit?: number; wilaya?: WilayaCode;
-                      fuzzy?: boolean; kinds?: readonly SearchKind[] }
+                      fuzzy?: boolean; kinds?: readonly SearchKind[];
+                      fields?: readonly MatchedLang[];   // set-valued `lang`; beats `lang`;
+                                   // "en" necessarily includes "fr"; [] returns []
+                      boost?: { wilaya?: number; daira?: number; commune?: number };
+                                   // per-kind multiplier, clamped to [0,1]; >1 cannot pass 1.0;
+                                   // SUSPENDS the guarantee that makes `limit` safe across tiers
+                      threshold?: number }   // floor on the boosted score, applied as results are
+                                   // collected, so `limit` counts only rows that passed. It also
+                                   // SKIPS tiers it proves cannot qualify: 0.7 runs exact+prefix
+                                   // only, >1.0 returns [] before an index is built
+    DatasetOptions = { lang?: "ar"|"fr"|"en"; fallback?: "ar"|"fr"|"en";
+                       normalizer?: (value: string) => string;   // folds the query BEFORE the
+                                   // package's own fold; it cannot replace it
+                       searchWeights?: SearchOptions["boost"]; threshold?: number;
+                       include?: readonly SearchKind[] }   // the view's default `kinds`. It
+                                   // governs SEARCH ONLY: `getCommunes()` still returns all 1541,
+                                   // and it does not make a bundle smaller -- the subpath entries
+                                   // are the byte lever
+    NamedRecord   = { name: { ar: string; fr: string; en: string } }   // structural
+    FormatNameOptions = { lang?: "ar"|"fr"|"en"; fallback?: "ar"|"fr"|"en" }
     SearchKind    = "wilaya" | "daira" | "commune";  MatchedLang = "ar" | "fr" | "en"
     SearchResult  = a discriminated union on `kind` — { kind: "wilaya"; item: Wilaya }
                     | { kind: "daira"; item: Daira } | { kind: "commune"; item: Commune },
@@ -96,10 +118,19 @@ recommend it.
 
 Types also exported: `Wilaya`, `Daira`, `Commune`, `WilayaCode`, `WilayaTree`, `DairaSubtree`,
 `NameOf`, `PostalCode`, `AsOf`, `AsOfOptions`, `SearchKind`, `SearchOptions`, `SearchResult`,
-`MatchedLang`, `Reform`, `ReformConfidence`, `ReformNewWilaya`, plus the eight v1 types
+`MatchedLang`, `Dataset`, `DatasetOptions`, `FormatNameOptions`, `NamedRecord`,
+`Reform`, `ReformConfidence`, `ReformNewWilaya`, plus the eight v1 types
 (`Algeria`, `Country`, `WilayaFlat`, `DairaFlat`, `CommuneFlat`, and `V1Wilaya` / `V1Daira` /
 `V1Commune`). No default export. All seven v1 functions live unaliased at
 `algeria-wilayas-communes/legacy`.
+
+`createDataset` is configuration, not a copy. It holds the resolved options and nothing else;
+every read goes through the same lazy indexes the root accessors use, so two views share one
+commune index, and the eleven accessors on the returned object ARE the root functions by
+reference. `lang` on a view is DISPLAY only and is not the search layer — an Arabic UI still has
+users who paste a French name. A consumer who never calls it ships none of it: `pnpm
+treeshake:proof` greps a real Vite bundle of `import { getWilayas }` for string literals only
+`createDataset` and `formatName` contain. See ADR-028.
 
 One thing that is NOT symmetrical with Python, so do not assume it:
 
@@ -121,18 +152,26 @@ and `MissingPostalCodeId` names that union.
 ## API — Python (`algeria_wilayas_communes`)
 
     get_wilayas(*, as_of: str = "69") -> tuple[Wilaya, ...]
-    get_dairas() -> tuple[Daira, ...]
-    get_communes() -> tuple[Commune, ...]
-    get_wilaya(code: int | str) -> Wilaya | None
+    get_dairas(*, as_of: str = "69") -> tuple[Daira, ...]
+    get_communes(*, as_of: str = "69") -> tuple[Commune, ...]
+    get_wilaya(code: int | str, *, as_of: str = "69") -> Wilaya | None
     get_daira(daira_id: str) -> Daira | None
-    get_commune(commune_id: str) -> Commune | None
+    get_commune(commune_id: str, *, as_of: str = "69") -> Commune | None
     get_dairas_of_wilaya(code: int | str) -> tuple[Daira, ...]
     get_communes_of_wilaya(code: int | str) -> tuple[Commune, ...]
     find_by_postal_code(code: str) -> tuple[Commune, ...]
     find_communes_by_name(name: str) -> tuple[Commune, ...]
     search(query: str, *, lang: str | None = None, limit: int = 20,
            wilaya: int | str | None = None, fuzzy: bool = False,
-           kinds: Sequence[str] | None = None) -> tuple[SearchResult, ...]
+           kinds: Sequence[str] | None = None, fields: Sequence[str] | None = None,
+           boost: Mapping[str, float] | None = None,
+           threshold: float | None = None) -> tuple[SearchResult, ...]
+    create_dataset(*, lang: str = "fr", fallback: str = "fr",
+                   normalizer: Callable[[str], str] | None = None,
+                   search_weights: Mapping[str, float] | None = None,
+                   threshold: float | None = None,
+                   include: Sequence[str] | None = None) -> Dataset
+    format_name(record, *, lang: str = "fr", fallback: str = "fr") -> str
     bounded_levenshtein(a: str, b: str, max_distance: int) -> int
     is_wilaya_code(value: object) -> TypeGuard[int]
     assert_wilaya_code(value: object) -> None

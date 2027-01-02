@@ -54,6 +54,7 @@ from ._constants import (
     SOURCE_LAW,
     WILAYA_COUNT,
 )
+from ._dataset import Dataset, NamedRecord, create_dataset, format_name
 from ._guards import assert_wilaya_code, is_postal_code, is_wilaya_code
 from ._models import Commune, Daira, DairaSubtree, Name, Wilaya, WilayaTree
 from ._reform import (
@@ -69,7 +70,8 @@ __version__ = "1.0.0"
 
 # Sorted, per the lint rule. The surface is: the four record types, the ten
 # accessors, search, the three guards, the reform API, the provenance
-# constants, and the three deprecated v1 shims (see .legacy for all seven).
+# constants, the two customizability exports (ADR-028), and the three deprecated
+# v1 shims (see .legacy for all seven).
 __all__ = [
     "COMMUNES_MISSING_POSTAL_CODE",
     "COMMUNE_COUNT",
@@ -84,7 +86,9 @@ __all__ = [
     "Commune",
     "Daira",
     "DairaSubtree",
+    "Dataset",
     "Name",
+    "NamedRecord",
     "Reform",
     "ReformMappingUnavailableError",
     "ReformNewWilaya",
@@ -94,9 +98,11 @@ __all__ = [
     "assert_wilaya_code",
     "bounded_levenshtein",
     "by_wilaya",
+    "create_dataset",
     "find_by_postal_code",
     "find_commune",
     "find_communes_by_name",
+    "format_name",
     "get_all",
     "get_commune",
     "get_communes",

@@ -100,9 +100,29 @@ export default [
     gzip: true,
   },
   {
-    // 83.67 kB, from 96.77. The root carries both tables plus the 4336-key
-    // search corpus, which ADR-026 does not touch -- so this row moved by
-    // exactly what the two data tables saved and not a byte more.
+    // 84.67 kB, from 83.67 under ADR-026, which was itself down from 96.77. The
+    // root carries both tables plus the 4336-key search corpus, which ADR-026
+    // did not touch.
+    //
+    // THIS ROW GREW, and the budget did not. The rule in the header says a row
+    // that comes in over gets investigated and a raise needs a justification; a
+    // row that grows *inside* its budget still owes one, so here it is, split
+    // because the two halves of ADR-028 cost very differently:
+    //
+    //   +0.29 kB  `fields`, `boost` and `threshold` in search.ts -- three
+    //             resolvers, three tier gates and the clamp.
+    //   +0.64 kB  `createDataset` and `formatName`, of which roughly a third is
+    //             the two TypeError messages. Those are not decoration: they are
+    //             the only marker a bundler cannot rename, which is what the
+    //             tree-shaking proof greps for. See ADR-028.
+    //   +0.07 kB  the review fixes: copying `include` and `searchWeights` on the
+    //             way into a view instead of aliasing the caller's objects, and
+    //             two error messages that now state the right failure mode. A
+    //             frozen view that a later `push` could reconfigure was worth
+    //             more than 70 bytes.
+    //
+    // Measured by building with the `export { createDataset, formatName }` line
+    // removed from index.ts, which is the only honest way to attribute it.
     name: "root, full API",
     path: "packages/js/dist/index.mjs",
     import: "*",
@@ -135,6 +155,20 @@ export default [
     // A wilaya <select> imported from the root now costs 3.06 kB instead of
     // 64.06. `/wilayas` at 2.35 kB is still smaller and still the right import
     // for that one job; the gap is no longer 27x.
+    //
+    // ADR-028 added `createDataset` to the root -- the widest export in the
+    // package, reaching every accessor and the whole of search.ts -- and this
+    // row did not move: 3.06 kB before and after, and 3,720 B before and after
+    // in the unminified fixture `pnpm treeshake:proof` builds. That is the
+    // feature's acceptance criterion, and this row is half of its proof; the
+    // other half is the two sentinel strings that proof greps for, since 3.06
+    // rounds the same whether or not a few hundred bytes of code sneaked in.
+    //
+    // It did move once, by 31 B, and the cause is worth keeping: the three tier
+    // ceilings were written `PREFIX_BASE + PREFIX_SPAN`, and a module-scope
+    // `const x = a + b` is an initializer esbuild will not fold, so the three
+    // constants and the four they derive from survived into a bundle that
+    // imports nothing but `getWilayas`. They are literals now.
     name: "root, getWilayas only",
     path: "packages/js/dist/index.mjs",
     import: "{ getWilayas }",

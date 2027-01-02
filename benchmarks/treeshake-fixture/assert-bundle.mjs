@@ -16,7 +16,13 @@
  * 3. the wilaya sentinels are **present** in it;
  * 4. the `full` control bundle **contains** the commune sentinels;
  * 5. all of 1–3 again for `getWilayas` imported from the package ROOT, which is
- *    what people actually write and which cost 64 kB until v3.
+ *    what people actually write and which cost 64 kB until v3;
+ * 6. the `createDataset` / `formatName` sentinels are **absent** from both
+ *    wilayas-only bundles and **present** in the control. That is assertion
+ *    2's shape applied to a FEATURE rather than to data, and it needs a
+ *    different kind of sentinel for a reason `sentinels.mjs` sets out: an
+ *    identifier is renamed by any minifier, so the marker has to be a string
+ *    literal the feature's own code holds.
  *
  * **Assertions 1's floor, 3 and 4 are not optional, and 1's floor and 3 were
  * missing from the first version of this file.** An upper bound plus an absence
@@ -39,6 +45,7 @@ import { gzipSync } from "node:zlib";
 import {
   COMMUNE_ONLY_SENTINELS,
   DAIRA_ONLY_SENTINELS,
+  DATASET_ONLY_SENTINELS,
   WILAYA_PRESENT_SENTINELS,
 } from "./sentinels.mjs";
 
@@ -172,6 +179,19 @@ console.log(
 );
 for (const s of dairaLeaked) failures.push(`daira data leaked into wilayas-only: found "${s}"`);
 
+const datasetLeaked = DATASET_ONLY_SENTINELS.filter((s) => only.js.includes(s));
+console.log(
+  datasetLeaked.length === 0
+    ? `  createDataset absent from wilayas-only: ${String(DATASET_ONLY_SENTINELS.length)} sentinels  OK`
+    : `  CUSTOMIZABILITY CODE LEAKED into wilayas-only: ${datasetLeaked.join(", ")}`,
+);
+for (const s of datasetLeaked) {
+  failures.push(
+    `createDataset / formatName code leaked into wilayas-only: found "${s}". The ` +
+      "subpath entries must not import src/dataset.ts at all.",
+  );
+}
+
 // --- Entry C: the same function, imported from the root ---------------------
 //
 // Identical assertions to entry A, and deliberately not folded into a loop with
@@ -237,12 +257,38 @@ for (const s of rootDairaLeaked) {
   failures.push(`daira data leaked into the root getWilayas bundle: found "${s}"`);
 }
 
+// THE acceptance criterion for ADR-028: a consumer who never calls
+// `createDataset` pays zero bytes for it. `createDataset` is exported from the
+// root and reaches every accessor in `api.ts` plus the whole of `search.ts`, so
+// this is the one entry where it could plausibly be dragged in -- and the byte
+// ceiling above cannot see it, because the feature is a few hundred bytes of
+// code against a 3.7 kB bundle. This check is what names it.
+const rootDatasetLeaked = DATASET_ONLY_SENTINELS.filter((s) => root.js.includes(s));
+console.log(
+  rootDatasetLeaked.length === 0
+    ? `  createDataset absent from root bundle: ${String(DATASET_ONLY_SENTINELS.length)} sentinels  OK`
+    : `  CUSTOMIZABILITY CODE LEAKED into root bundle: ${rootDatasetLeaked.join(", ")}`,
+);
+for (const s of rootDatasetLeaked) {
+  failures.push(
+    `createDataset / formatName code leaked into the root getWilayas bundle: found "${s}". ` +
+      "Something made `src/dataset.ts` unshakeable -- most likely a module-scope statement " +
+      "in it, or a module it imports now naming it from one. The feature then costs every " +
+      "consumer who never heard of it, which ADR-028 says it must not.",
+  );
+}
+
 // --- Entry B: the control ---------------------------------------------------
 
 const full = build("full");
-const missing = [...COMMUNE_ONLY_SENTINELS, ...DAIRA_ONLY_SENTINELS].filter(
-  (s) => !full.js.includes(s),
-);
+const missing = [
+  ...COMMUNE_ONLY_SENTINELS,
+  ...DAIRA_ONLY_SENTINELS,
+  // The control for assertion 6. Without this, deleting the `TypeError` that
+  // holds a sentinel -- or deleting `createDataset` outright -- would make every
+  // absence check above pass for the wrong reason.
+  ...DATASET_ONLY_SENTINELS,
+].filter((s) => !full.js.includes(s));
 console.log(
   missing.length === 0
     ? `  sentinels present in full control (${String(full.gzip)} B gzip)  OK`

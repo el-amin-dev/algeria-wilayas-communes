@@ -149,7 +149,9 @@ two CLIs are allowed to differ on.
 | `get_communes_of_wilaya` | `get_communes_of_wilaya(code: WilayaLike) -> tuple[Commune, ...]` |
 | `find_by_postal_code` | `find_by_postal_code(code: str) -> tuple[Commune, ...]` |
 | `find_communes_by_name` | `find_communes_by_name(name: str) -> tuple[Commune, ...]` |
-| `search` | `search(query: str, *, lang: str \| None = None, limit: int = 20, wilaya: int \| str \| None = None, fuzzy: bool = False, kinds: Sequence[str] \| None = None) -> tuple[SearchResult, ...]` |
+| `search` | `search(query: str, *, lang: str \| None = None, limit: int = 20, wilaya: int \| str \| None = None, fuzzy: bool = False, kinds: Sequence[str] \| None = None, fields: Sequence[str] \| None = None, boost: Mapping[str, float] \| None = None, threshold: float \| None = None) -> tuple[SearchResult, ...]` |
+| `create_dataset` | `create_dataset(*, lang: str = "fr", fallback: str = "fr", normalizer: Callable[[str], str] \| None = None, search_weights: Mapping[str, float] \| None = None, threshold: float \| None = None, include: Sequence[str] \| None = None) -> Dataset` |
+| `format_name` | `format_name(record: NamedRecord, *, lang: str = "fr", fallback: str = "fr") -> str` |
 | `bounded_levenshtein` | `bounded_levenshtein(a: str, b: str, max_distance: int) -> int` |
 | `is_wilaya_code` | `is_wilaya_code(value: object) -> TypeGuard[int]` |
 | `assert_wilaya_code` | `assert_wilaya_code(value: object) -> None` |
@@ -215,6 +217,38 @@ search("algier", fuzzy=True)[0].item.name.fr  # 'Alger'
 search("algeirs")  # ()  — fuzzy is off by default
 search("")  # ()  — before any index is built
 ```
+
+`fields`, `boost` and `threshold` are the same three options the npm package grew in the same release, with the same behaviour. `fields` is the set-valued `lang` and wins over it; `"en"` necessarily brings `"fr"` with it, because `en` is a one-entry exonym table over the French keys rather than a third key layer, and `fields=[]` returns `()`. `threshold` is a candidate reduction and not a trailing filter: because the bands do not overlap, a floor above a tier's ceiling proves that tier cannot produce a qualifying result, so it is never entered. The npm package counts 2173 key comparisons for `search("setif")` and 5 with `threshold=0.7`; this package runs the same tiers over the same corpus and skips the same ones, but ships no comparison counter of its own, so read those two numbers as the shape of the saving rather than as a Python measurement. `boost` multiplies per kind and clamps into `[0, 1]`, and it gives up the guarantee that makes `limit` correct: unboosted, a result the scan never reached could not have outranked one already in hand, and a per-kind factor makes the bands overlap across kinds.
+
+```python
+search("setif", threshold=0.7)[0].score  # 1.0   the substring and fuzzy tiers never run
+search("alger", fields=["fr", "en"])[0].item.name.fr  # 'Alger'
+len(
+    search("setif", boost={"commune": 0.0}, threshold=0.1)
+)  # 2 — the wilaya and its daira; the communes scored to zero and were dropped
+```
+
+### `create_dataset()`
+
+```python
+from algeria_wilayas_communes import create_dataset
+
+dz = create_dataset(lang="ar", include=["commune"], threshold=0.7)
+dz.format_name(dz.get_wilaya(19))  # 'سطيف'
+dz.search("setif")  # communes only, nothing under 0.7
+dz.search("setif", kinds=["wilaya"])  # a per-call option always wins
+```
+
+It solves repetition, not capability: every option can be passed per call, and an application that searches in three places was passing the same floor three times. Four things are worth stating before you assume otherwise.
+
+- **It is not a second dataset.** Nothing is copied and no index is rebuilt. The eleven accessors on the returned object *are* the module-level functions, attached as `staticmethod`, so `dz.get_commune is get_commune` and ten views share one index.
+- **`lang` is display only** — not the search layer. A user of an Arabic UI still pastes a French name out of an address; pass `lang` or `fields` per call for that.
+- **`include` governs search only.** `dz.get_communes()` on an `include=["wilaya"]` view still returns all 1541 communes. Returning `()` for data that exists would be a wrong answer, not a configured one.
+- **`normalizer` composes in front of the library's own fold**, it does not replace it, because the corpus keys were folded at build time with that same function. Whatever it returns is folded again, so it need not lowercase or strip accents.
+
+`Dataset` is a frozen dataclass, so a view cannot be reconfigured after the fact — build a second one. `format_name(record, lang=..., fallback=...)` prints a record's name with a two-step fallback and then `""`; on the shipped data the fallback never fires, since all 2168 records carry all three names, so it is there for rows that came back out of your own database. It raises `TypeError` on something that carries no `name` object, which is the one place this package prefers an exception to a blank: `format_name(commune.name)` in place of `format_name(commune)` would otherwise render an empty label that nothing catches.
+
+### Ranking
 
 Every result carries its owning wilaya, because a result that is only a name is undisambiguable. Ranking is **exact > prefix > substring > fuzzy** with non-overlapping score bands, so you can threshold on `score`; ties break deterministically; `limit` stops the scan rather than slicing at the end. The scores and the ordering are identical to the npm package's — the formulas live in [`shared/contract/search.md`](../../shared/contract/search.md).
 
