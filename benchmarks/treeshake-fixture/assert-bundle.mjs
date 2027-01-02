@@ -14,7 +14,9 @@
  * 1. the `wilayas-only` bundle is under its gzip ceiling **and over a floor**;
  * 2. the commune-only sentinels are **absent** from it;
  * 3. the wilaya sentinels are **present** in it;
- * 4. the `full` control bundle **contains** the commune sentinels.
+ * 4. the `full` control bundle **contains** the commune sentinels;
+ * 5. all of 1–3 again for `getWilayas` imported from the package ROOT, which is
+ *    what people actually write and which cost 64 kB until v3.
  *
  * **Assertions 1's floor, 3 and 4 are not optional, and 1's floor and 3 were
  * missing from the first version of this file.** An upper bound plus an absence
@@ -57,6 +59,29 @@ const WILAYAS_ONLY_CEILING = 2_700;
  * bound cannot see.
  */
 const WILAYAS_ONLY_FLOOR = 1_500;
+
+/**
+ * Gzip ceiling and floor for the SAME function imported from the package root.
+ *
+ * Measured at 3,720 B on this checkout, plus ~10 % headroom. Before v3 the same
+ * import was ~64 kB.
+ *
+ * NOTE THE BASELINE. This fixture builds UNMINIFIED (see `vite.config.ts`: the
+ * assertions grep for readable commune names), so these bytes are not the
+ * `.size-limit.js` bytes -- that row reports 3.06 kB for the same import because
+ * it minifies first. Both are real; they answer different questions. Calibrating
+ * this ceiling against the minified figure is a mistake that was made once here
+ * already, and it fails loudly rather than quietly, which is the right way round.
+ *
+ * The root entry carries a little more than the `/wilayas` subpath -- the reform
+ * constant and the `asOf` option check come with it -- which is why both rows
+ * stay: the subpath is still the smaller import, and this one is no longer a 27x
+ * penalty for using the documented name.
+ *
+ * The floor is shared with entry A: whatever else differs, the 69 wilaya records
+ * have to be in there.
+ */
+const ROOT_ONLY_CEILING = 4_100;
 
 const PACKAGE_DIST = join(REPO_ROOT, "packages", "js", "dist", "wilayas.mjs");
 if (!existsSync(PACKAGE_DIST)) {
@@ -135,6 +160,58 @@ console.log(
 );
 for (const s of leaked) failures.push(`commune data leaked into wilayas-only: found "${s}"`);
 
+// --- Entry C: the same function, imported from the root ---------------------
+//
+// Identical assertions to entry A, and deliberately not folded into a loop with
+// it: when this one fails it is usually for a different reason -- something in
+// `api.ts` reaching the commune array -- and a shared failure message would send
+// the next reader to the wrong module.
+
+const root = build("root-wilayas-only");
+const rootWithin = root.gzip < ROOT_ONLY_CEILING && root.gzip > WILAYAS_ONLY_FLOOR;
+console.log(
+  `  root getWilayas bundle: ${String(root.gzip)} B gzip ` +
+    `(floor ${String(WILAYAS_ONLY_FLOOR)}, ceiling ${String(ROOT_ONLY_CEILING)})  ` +
+    `${rootWithin ? "OK" : "OUT OF RANGE"}`,
+);
+if (root.gzip >= ROOT_ONLY_CEILING) {
+  failures.push(
+    `importing { getWilayas } from the package ROOT is ${String(root.gzip)} B gzip, over the ` +
+      `${String(ROOT_ONLY_CEILING)} B ceiling. Something in the graph reachable from ` +
+      `\`getWilayas\` is naming the commune or daira array again -- most likely a module-scope ` +
+      `statement, which runs on import and which no bundler may drop, however \`readonly\` the ` +
+      `binding looks. \`Object.freeze(COMMUNES)\` at module scope in \`api.ts\` is how this ` +
+      `cost 64 kB through v1 and v2.`,
+  );
+}
+if (root.gzip <= WILAYAS_ONLY_FLOOR) {
+  failures.push(
+    `the root getWilayas bundle is only ${String(root.gzip)} B gzip, under the ` +
+      `${String(WILAYAS_ONLY_FLOOR)} B floor -- the 69 wilaya records cannot be in there.`,
+  );
+}
+
+const rootAbsent = WILAYA_PRESENT_SENTINELS.filter((w) => !root.js.includes(w));
+console.log(
+  rootAbsent.length === 0
+    ? `  wilaya data present in root bundle: ${WILAYA_PRESENT_SENTINELS.join(", ")}  OK`
+    : `  WILAYA DATA MISSING from root bundle: ${rootAbsent.join(", ")}`,
+);
+for (const w of rootAbsent) {
+  failures.push(
+    `the root getWilayas bundle does not contain "${w}", so it is not carrying the ` +
+      "wilaya records at all. The absence check below proves nothing until this passes.",
+  );
+}
+
+const rootLeaked = COMMUNE_ONLY_SENTINELS.filter((s) => root.js.includes(s));
+console.log(
+  rootLeaked.length === 0
+    ? `  sentinels absent from root bundle: ${COMMUNE_ONLY_SENTINELS.join(", ")}  OK`
+    : `  COMMUNE DATA LEAKED into root bundle: ${rootLeaked.join(", ")}`,
+);
+for (const s of rootLeaked) failures.push(`commune data leaked into the root getWilayas bundle: found "${s}"`);
+
 // --- Entry B: the control ---------------------------------------------------
 
 const full = build("full");
@@ -152,7 +229,9 @@ for (const s of missing) {
 }
 
 const ratio = (full.gzip / only.gzip).toFixed(1);
+const rootRatio = (full.gzip / root.gzip).toFixed(1);
 console.log(`\n  wilayas-only is ${ratio}x smaller than the full API bundle.`);
+console.log(`  root getWilayas is ${rootRatio}x smaller than the full API bundle.`);
 
 if (failures.length > 0) {
   console.error(`\n✗ tree-shaking proof failed:\n  - ${failures.join("\n  - ")}`);

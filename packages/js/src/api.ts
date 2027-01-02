@@ -30,7 +30,8 @@
  * `readonly` type already expresses the contract.
  */
 
-import { commune58, communes58, dairas58, wilaya58, wilayas58, wantsLegacyView } from "./asof";
+import { wilaya58, wilayas58, wantsLegacyView } from "./asof";
+import { commune58, communes58, dairas58 } from "./asof-records";
 import { COMMUNES } from "./generated/communes";
 import { DAIRAS } from "./generated/dairas";
 import { WILAYAS } from "./generated/wilayas";
@@ -52,25 +53,36 @@ import type { WilayaCode } from "./generated/codes";
 import type { Commune, Daira, NameOf, Wilaya, WilayaTree } from "./types";
 
 // ---------------------------------------------------------------------------
-// The three — and only three — top-level statements with an effect.
+// The one — and only one — top-level statement with an effect.
 //
 // `Object.freeze` on an already-materialized array is not index construction:
-// it allocates nothing, walks nothing and costs three property-descriptor
-// flips. Everything else on the import path stays inert.
+// it allocates nothing, walks nothing and costs one property-descriptor flip.
+// Everything else on the import path stays inert.
 //
 // The freeze exists for plain-JavaScript consumers, who have no `readonly` type
 // to stop them. v1 handed out the live cached array, so
 // `getCommunes().length = 0` permanently corrupted the dataset for every other
-// consumer in the process. That specific defect is closed here.
+// consumer in the process. That specific defect is closed — but now at the two
+// points where those arrays are HANDED OUT, in `getDairas` and `getCommunes`,
+// rather than here.
+//
+// WHY IT MOVED. `Object.freeze(COMMUNES)` at module scope is a statement that
+// runs on import and names the array, so no bundler may drop it -- `sideEffects:
+// false` lets a bundler drop an unused MODULE, and this module is very much
+// used. The effect was that `import { getWilayas }` from the root cost 64 kB of
+// commune records to call a function that never touches one. Freezing at the
+// return site is identical from any observer's position: the array cannot be
+// reached without calling the accessor that freezes it first, and re-freezing an
+// already-frozen object is O(1) -- V8 reads the map's integrity level and
+// returns. The tier entry points keep their module-scope freeze, because there
+// the data is unconditionally part of the bundle and there is nothing to save.
 //
 // The 1541 records and their nested `name` objects are deliberately NOT
-// deep-frozen — that would be ~6000 `Object.freeze` calls on the import path,
-// exactly the import-time work the lazy invariant forbids. See `types.ts` for
-// the residual hole, documented rather than designed away.
+// deep-frozen — that would be ~6000 `Object.freeze` calls, exactly the
+// import-time work the lazy invariant forbids. See `types.ts` for the residual
+// hole, documented rather than designed away.
 // ---------------------------------------------------------------------------
 Object.freeze(WILAYAS);
-Object.freeze(DAIRAS);
-Object.freeze(COMMUNES);
 
 /** Shared empty result for the plural lookups. Typed `readonly`; see `indexes.ts`. */
 // Frozen, not merely typed `readonly`. `readonly` is erased at run time, and this
@@ -153,7 +165,7 @@ export function getWilayas(opts?: AsOfOptions): readonly Wilaya[] {
  */
 export function getDairas(opts?: AsOfOptions): readonly Daira[] {
   if (wantsLegacyView(opts)) return dairas58();
-  return DAIRAS;
+  return Object.freeze(DAIRAS);
 }
 
 /**
@@ -189,7 +201,7 @@ export function getDairas(opts?: AsOfOptions): readonly Daira[] {
  */
 export function getCommunes(opts?: AsOfOptions): readonly Commune[] {
   if (wantsLegacyView(opts)) return communes58();
-  return COMMUNES;
+  return Object.freeze(COMMUNES);
 }
 
 /**

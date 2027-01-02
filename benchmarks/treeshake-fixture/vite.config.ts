@@ -15,7 +15,11 @@ const here = fileURLToPath(new URL(".", import.meta.url));
  * the gate; the visualizer output is documentation.
  */
 export default defineConfig(({ mode }) => {
-  const entry = mode === "full" ? "full" : "wilayas-only";
+  // Three entries: the subpath import, the same function from the root, and the
+  // whole API as a control. `mode` names one of them and nothing else.
+  const ENTRIES = new Set(["full", "wilayas-only", "root-wilayas-only"]);
+  if (!ENTRIES.has(mode)) throw new Error(`unknown fixture entry: ${mode}`);
+  const entry = mode;
   return {
     // The fixture is built twice, once per entry, and each build gets its own
     // outDir. Sharing one would let entry B's chunks satisfy entry A's assertion.

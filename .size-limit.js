@@ -95,24 +95,35 @@ export default [
     gzip: true,
   },
   {
-    // NOT a tree-shaking assertion — read this before "fixing" the number.
+    // 3.06 kB, from 64.06 kB. This row spent two releases asserting that the
+    // cut was impossible, and the note it carried said so: "It does not, and
+    // cannot". It named one real cause and missed the one that actually bound.
     //
-    // The spec expected this row at 3 kB, on the theory that importing only
-    // `getWilayas` from the root would shake the commune table out. It does not,
-    // and cannot: `api.ts`'s `getWilayas(opts?: AsOfOptions)` calls
-    // `wantsLegacyView(opts)` from `asof.ts`, which imports
-    // `generated/communes`. The reference is unconditional in the module graph
-    // even though the call is conditional, so no bundler may drop it.
+    // The cause it named: `api.ts`'s `getWilayas` calls `wantsLegacyView(opts)`,
+    // which lived in `asof.ts` beside `import { COMMUNES }`. True, and fixed by
+    // splitting the three record-level views into `asof-records.ts` — the split
+    // is by DATA DEPENDENCY, not by topic. That alone changed nothing.
     //
-    // Tree-shaking does work here — it removes the 4390-key search corpus and
-    // the reform resolvers, 96.9 kB down to 64.7 kB. It just cannot remove the
-    // communes. That 64.7 kB against `/wilayas`'s 2.36 kB is the entire
-    // justification for the metadata split, measured rather than asserted, and
-    // this row exists to keep the comparison honest as the code changes.
+    // The cause it missed: `api.ts` ran `Object.freeze(COMMUNES)` at module
+    // scope. A top-level statement that names the array executes on import, so
+    // no bundler may drop it; `sideEffects: false` lets a bundler drop an unused
+    // MODULE, and `api.ts` is the most used module in the package. Moving that
+    // freeze into `getCommunes`, where the array is handed out, keeps the
+    // guarantee exactly — the array cannot be reached without calling the
+    // accessor that freezes it, and re-freezing is O(1) — and lets the data go.
+    //
+    // The lesson worth keeping: "no bundler may drop it" was the right
+    // diagnosis of the wrong line. A module-scope call is a side effect even
+    // when it looks like a declaration, and `sideEffects: false` does not make
+    // one disappear.
+    //
+    // A wilaya <select> imported from the root now costs 3.06 kB instead of
+    // 64.06. `/wilayas` at 2.35 kB is still smaller and still the right import
+    // for that one job; the gap is no longer 27x.
     name: "root, getWilayas only",
     path: "packages/js/dist/index.mjs",
     import: "{ getWilayas }",
-    limit: "70 kB",
+    limit: "3.4 kB",
     gzip: true,
   },
 ];

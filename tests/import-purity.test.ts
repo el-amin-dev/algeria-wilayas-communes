@@ -56,7 +56,14 @@ const INDEX_KEYS = [
  * `let … | undefined` in `asof.ts` has to come with a line here or this test
  * goes red.
  */
-const ASOF_KEYS = ["communeIndex", "communes", "dairas", "wilayaIndex", "wilayas"];
+// The five asOf structures are reported by TWO hooks, not one. `asof.ts` holds
+// the wilaya-level pair and `asof-records.ts` the three that need the daira and
+// commune arrays; a single hook covering all five would have to import the
+// records module from `asof.ts`, which would put the 1541 communes back in
+// `getWilayas`'s module graph and undo the split. Both are asserted here, so the
+// split cannot quietly drop a structure from coverage.
+const ASOF_KEYS = ["wilayaIndex", "wilayas"];
+const ASOF_RECORD_KEYS = ["communeIndex", "communes", "dairas"];
 
 /** The two lazy reform maps, pinned so a new one cannot be added untested. */
 const REFORM_KEYS = ["forward", "reverse"];
@@ -92,9 +99,11 @@ describe("import-time purity", () => {
     // consumer who never heard of Loi 26-06.
     await import("../packages/js/src/index");
     const { __asOfState } = await import("../packages/js/src/asof");
-    const state = __asOfState();
+    const { __asOfRecordsState } = await import("../packages/js/src/asof-records");
+    const state = { ...__asOfState(), ...__asOfRecordsState() };
 
-    expect(Object.keys(state).sort()).toEqual(ASOF_KEYS);
+    expect(Object.keys(__asOfState()).sort()).toEqual(ASOF_KEYS);
+    expect(Object.keys(__asOfRecordsState()).sort()).toEqual(ASOF_RECORD_KEYS);
     expect(Object.entries(state).filter(([, built]) => built)).toEqual([]);
   });
 
@@ -111,6 +120,7 @@ describe("import-time purity", () => {
     // must not pay for them.
     const api = await import("../packages/js/src/index");
     const { __asOfState } = await import("../packages/js/src/asof");
+    const { __asOfRecordsState } = await import("../packages/js/src/asof-records");
     const { __indexState } = await import("../packages/js/src/indexes");
     const { __reformState } = await import("../packages/js/src/reform");
     const { __legacyState } = await import("../packages/js/src/legacy/project");
@@ -119,6 +129,7 @@ describe("import-time purity", () => {
     expect(Object.keys(__legacyState()).sort()).toEqual(LEGACY_KEYS);
 
     expect(Object.entries(__asOfState()).filter(([, built]) => built)).toEqual([]);
+    expect(Object.entries(__asOfRecordsState()).filter(([, built]) => built)).toEqual([]);
     expect(Object.entries(__indexState()).filter(([, built]) => built)).toEqual([]);
     expect(Object.entries(__reformState()).filter(([, built]) => built)).toEqual([]);
     expect(Object.entries(__legacyState()).filter(([, built]) => built)).toEqual([]);
@@ -230,8 +241,10 @@ describe("lazy index construction", () => {
     expect(REFORM.newWilayas).toHaveLength(11);
 
     const { __asOfState } = await import("../packages/js/src/asof");
+    const { __asOfRecordsState } = await import("../packages/js/src/asof-records");
     const { __indexState } = await import("../packages/js/src/indexes");
     expect(Object.entries(__asOfState()).filter(([, built]) => built)).toEqual([]);
+    expect(Object.entries(__asOfRecordsState()).filter(([, built]) => built)).toEqual([]);
     expect(Object.entries(__indexState()).filter(([, built]) => built)).toEqual([]);
   });
 
@@ -244,10 +257,12 @@ describe("lazy index construction", () => {
     expect(api.getWilaya(68)?.parentWilaya).toBeNull();
 
     const { __asOfState } = await import("../packages/js/src/asof");
+    const { __asOfRecordsState } = await import("../packages/js/src/asof-records");
     const { __indexState } = await import("../packages/js/src/indexes");
     const state = __indexState();
 
     expect(Object.entries(__asOfState()).filter(([, built]) => built)).toEqual([]);
+    expect(Object.entries(__asOfRecordsState()).filter(([, built]) => built)).toEqual([]);
     expect(state["wilayaList"]).toBe(true);
     expect(state["wilaya"]).toBe(true);
     expect(state["postal"]).toBe(false);
