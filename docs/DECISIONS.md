@@ -1354,6 +1354,92 @@ outright, so that workaround is deleted rather than documented.
 
 ---
 
+## ADR-027 — `importlib.resources` is not on the Python data path's fast route
+
+**Status:** Accepted · **Date:** 2027-01-02 · Refines PY-D2. Companion to ADR-026.
+
+**Context.** Wave 1c asked whether the Python package shares the cold-path problem ADR-008
+records for JavaScript — that inlining the data as source literals moved the cost from
+`JSON.parse` into module evaluation and made it *bigger*. **It does not.** PY-D2's reasoning
+holds: the data stays as `data/*.json`, nothing runs at import, and the first call reads only
+the file it needs. A caller who wants `get_wilayas()` still never parses the commune data.
+That is the answer to the question the wave was sent to ask, and no production code needed to
+change to produce it.
+
+But this project's standard is that a performance claim is measured rather than asserted, and
+the Python side had no measurement at all. `benchmarks/python/` was built to produce one, and
+it indicted something nobody had gone looking for: the **import** column, not the data path.
+Importing the package cost 33.6 ms against a 12.3 ms bare interpreter, and a fifth of that sat
+in a single module the package barely uses. `from importlib.resources import files` pulls in
+`importlib.resources._common`, which imports `tempfile` for `as_file()`, which imports
+`shutil`, which on 3.14 imports the compression modules — `compression.zstd` among them — all
+to resolve one directory path that `os.path` already knows.
+
+**Decision.** `_loader.load()` resolves the data directory from `__file__` with `os.path` and
+reads it with plain `open()`. `os` is imported before any user code runs, so the fast path
+costs nothing. `importlib.resources` is imported *inside* `_load_via_resources()`, reached only
+when the fast path raises `FileNotFoundError` or `NotADirectoryError`.
+
+The fallback is **kept, not deleted.** `importlib.resources` was chosen originally for a real
+reason: a package inside a zip, a `pex` or a frozen executable has a `__file__` that is not a
+filesystem path, and `Traversable` is the API that exists for exactly that. A normally
+installed wheel is a directory; those consumers pay the 7 ms and nobody else does.
+
+The fallback is also what raises the not-found error for every caller, filesystem ones
+included. The fast path cannot distinguish "this file is missing" from "this package is not a
+directory" — both arrive as an `OSError` — and resolving that ambiguity the wrong way would
+report "no dataset" to someone whose dataset is merely in a zip. The `make dev` hint is
+therefore unchanged and still fires from exactly one place. The `except` clause names
+`FileNotFoundError` and `NotADirectoryError` rather than catching `OSError`: a
+`PermissionError` or an `EISDIR` means the file is present and something else is wrong, and
+retrying through a second API would turn a precise diagnosis into a misleading one.
+
+**Consequences.** Median of 15 fresh interpreters per cell, Python 3.14.4, startup excluded:
+
+| op | import | first call | total |
+|---|---|---|---|
+| *(control, imports nothing)* | 33.6 → **25.9** | — | 33.6 → **25.9 ms** |
+| `get_wilayas()` | 33.3 → **25.8** | 3.40 → **0.42** | 36.7 → **26.3 ms** |
+| `get_communes()` | 33.2 → **25.8** | 12.54 → **9.85** | 45.7 → **38.0 ms** |
+| `find_by_postal_code()` | 33.1 → **26.5** | 14.69 → **10.34** | 47.8 → **36.6 ms** |
+| `search()` | 33.2 → **25.8** | 27.44 → **23.20** | 60.6 → **49.0 ms** |
+
+Every first call also got ~3 ms cheaper, because `files()` did its package-spec resolution on
+first use rather than at import, so that work had been sitting in the first-call column too.
+A one-shot script that imports and makes one call went **67.4 → 54.0 ms** of wall time, of
+which 12.3 ms is Python's own startup and not ours to give back.
+
+**Warm timings do not move, in any row, and must not:** `load()` is behind `functools.cache`,
+so no warm call ever reaches this code. Every warm difference measured was inside the spread
+of a 0.057 µs control. **No row is slower**, so Wave 1d has no Python regression to publish.
+
+Verified rather than assumed, and re-verified independently of the agent that made the change:
+a genuinely zipped copy of the package loads 69/558/1541 and resolves postal `19018`, with
+`importlib.resources` present in `sys.modules` confirming the fallback is what ran; and on a
+normal filesystem install, after `find_by_postal_code`, `get_wilaya_tree` and `get_communes`,
+none of `importlib.resources`, `tempfile`, `shutil` or `compression.zstd` is loaded at all.
+
+**Rejected.** Dropping the fallback entirely: 7 ms is not worth silently breaking everyone who
+ships this package in a zip. Inlining the data as `.py` literals, the JavaScript approach:
+rejected again, for PY-D2's reasons and now with ADR-008's and ADR-026's evidence about what
+it actually costs.
+
+**Headroom deliberately left.** The remaining 25.9 ms is mostly unavoidable. `dataclasses`
+costs ~15.9 ms (it imports `inspect`, which imports `dis`, `ast` and `annotationlib`) and the
+entire public API is frozen dataclasses, so it cannot go without an API break. `typing` costs
+~5.2 ms across eight importers, annotation-only in six — but `_api.WilayaLike = Union[int, str]`
+is evaluated at runtime and `_guards.py` imports `TYPE_CHECKING` *from* `typing`, which costs
+the whole module. An eight-file diff for 5 ms against a 12.3 ms interpreter startup; not taken.
+
+**Found while measuring, deliberately not changed here** — each wants its own issue and its own
+test, and none is in `_loader.py`: `get_wilaya_tree(code)` is the only accessor that does not
+memoize, at 51 µs; `get_wilayas()` costs 0.66 µs against 0.15 µs for the other bulk accessors,
+from a function-scope `from ._reform import wilayas_as_of` executed on every call; and the
+installed `mypy` refuses `python_version = 3.9` and silently type-checks at 3.10+, so the 3.9
+floor ADR-014 commits to is not actually being checked anywhere.
+
+---
+
 ## Recorded, deliberately not fixed
 
 - **The postal-prefix divergence figure is stale in two places, and its breakdown has to be
