@@ -731,6 +731,16 @@ describe("every documented count comes from shared/facts.json", () => {
 
   // Every file a reader or a crawler can reach, not just the four on the
   // registries: docs/ is linked from all of them and llms.txt points at it.
+  //
+  // The runbook and shared/contract/ were the gap this list had. Both were in
+  // DOCS_WITH_IDS -- so a dead *id* in them failed the build -- and in neither
+  // was a *count* ever checked. shared/contract/ids.md still read "1493
+  // communes have one, 27 have null" and "38 are shared by more than one
+  // commune" against an actual 48 and 17, and docs/RUNBOOK.md annotated a jq
+  // command with "(27 of them)" while the command itself printed 48 rows. The
+  // contract is the document both language implementations are written
+  // against, and the runbook is what a maintainer copies from, so a stale count
+  // in either is worse than one in a README: it gets executed.
   const FACT_BEARING = [
     ...PUBLISHED_DOCS,
     "packages/mcp/README.md",
@@ -740,6 +750,12 @@ describe("every documented count comes from shared/facts.json", () => {
     "docs/DATA_POLICY.md",
     "docs/MIGRATION.md",
     "docs/DECISIONS.md",
+    "docs/RUNBOOK.md",
+    "shared/contract/ids.md",
+    "shared/contract/normalize.md",
+    "shared/contract/reform.md",
+    "shared/contract/search.md",
+    "shared/contract/slug.md",
     "SUPPORT.md",
     "CONTRIBUTING.md",
   ];

@@ -64,12 +64,17 @@ commune ids distinct, 0 collisions.
 
 ## Postal codes are not ids
 
-1493 communes have one, 27 have `null`. Of the 1476 distinct codes, **38 are
-shared by more than one commune**, so a postal index maps to a **list**. A
-`dict[str, Commune]` would silently drop records depending on insertion order.
+**1493** of the 1541 communes carry a postal code; **48** do not.
+17 of the 1476 distinct codes are shared by more than one commune, so a postal
+index maps to a **list**. A `dict[str, Commune]` would silently drop records
+depending on insertion order.
 
-The 27 without a code cannot be filled — no available source has them. They ship
-as `null` behind an exported list (`COMMUNES_MISSING_POSTAL_CODE`), listed by id
-in [`ground-truth.json`](../fixtures/ground-truth.json). **Never invent one.**
+The 48 communes with no postal code cannot be filled from this project's
+sources. 27 of the 48 are never published — no source available to this project
+has them — and the other **21 were withdrawn**, having shipped a code that
+belongs to a different commune. For a consumer the two causes behave
+identically. They ship as `null` behind an exported list
+(`COMMUNES_MISSING_POSTAL_CODE`), listed by id in
+[`ground-truth.json`](../fixtures/ground-truth.json). **Never invent one.**
 `null` says *published as absent*; a fabricated code says something false about
 a real place, and one of those ends the dataset's credibility permanently.
