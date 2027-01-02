@@ -1165,6 +1165,49 @@ agreeing with counts is not verification. Reading the law is.
 
 ---
 
+## ADR-025 — The tag is the version; the v3 changelog stays hand-written
+
+**Status:** accepted (v3.0.0)
+
+`.changeset/` held only `config.json` and `README.md` when v3 was ready to ship, while
+`packages/js/CHANGELOG.md` already carried a complete, hand-authored `## 3.0.0` section in
+changesets' own output shape. The runbook says changesets "owns the version bump and the
+changelog — neither is edited by hand", so the two disagreed and the disagreement had to be
+settled before an irreversible tag push.
+
+**What the publish path actually does.** Both `publish-npm.yml` and `publish-pypi.yml` trigger on
+`v*` and patch the version **from the tag**: npm runs
+`npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version`, and PyPI rewrites
+`pyproject.toml` and `__version__` the same way. Neither reads the committed version to decide
+what to publish, and neither fails on a mismatch. So a changeset was never required for the
+release to be correct — it is required only for the repo's own bookkeeping.
+
+**Decision.** Keep the hand-authored changelog, bump `packages/js/package.json` in the same
+commit, and do not add a retroactive changeset.
+
+Adding one would make `release.yml` open a `chore: version packages` PR that prepends a **second**
+`## 3.0.0` heading to a changelog that already has one, and `@changesets/changelog-github` would
+re-render carefully authored prose with commit and PR links the existing `2.0.0` entry does not
+carry. Deleting the authored section to let the generator rebuild it trades prose quality for a
+process invariant that buys nothing here, because the tag is what publishes.
+
+**Consequences, stated rather than discovered later:**
+
+- **This is a deviation, and it is bounded to this release.** Routine releases should go back to
+  `pnpm changeset` → version PR → tag. The exception is for a release whose changelog is an
+  argument rather than a list, which a data break is.
+- **A hand-authored changelog means the version bump is hand-authored too.** They are one commit,
+  never two. A bumped version with no changelog entry, or the reverse, is the failure mode this
+  note exists to prevent.
+- **Python's committed version stays behind on purpose.** `pyproject.toml` and `__version__` both
+  read `1.0.0`; the publish workflow patches them from the tag, and the runbook already documents
+  that as intentional. Hand-bumping one of the three Python version strings and not the others
+  would create a worse inconsistency than the one it fixed. Left as is, flagged here.
+- `claude-init check`'s version-drift check reads the JavaScript manifest, which is now honest
+  about what is published.
+
+---
+
 ## Recorded, deliberately not fixed
 
 - **The postal-prefix divergence figure is stale in two places, and its breakdown has to be
