@@ -86,23 +86,25 @@ describe("every record id printed in a document exists", () => {
    * alternative -- skipping ids that "look like examples" -- would have skipped
    * all three real defects.
    */
-  const DELIBERATELY_DEAD: ReadonlyMap<string, { readonly docs: readonly string[]; readonly why: string }> =
-    new Map([
-      [
-        "64-sidi-ameur-sidi-ameur",
-        {
-          docs: ["docs/MIGRATION.md"],
-          why: "The migration note cites the v2 id to say what it became. Naming the dead id IS the note.",
-        },
-      ],
-      [
-        "09--x",
-        {
-          docs: ["shared/contract/ids.md", "shared/contract/slug.md"],
-          why: "Used to show what a malformed id looks like. It never existed and never will.",
-        },
-      ],
-    ]);
+  const DELIBERATELY_DEAD: ReadonlyMap<
+    string,
+    { readonly docs: readonly string[]; readonly why: string }
+  > = new Map([
+    [
+      "64-sidi-ameur-sidi-ameur",
+      {
+        docs: ["docs/MIGRATION.md"],
+        why: "The migration note cites the v2 id to say what it became. Naming the dead id IS the note.",
+      },
+    ],
+    [
+      "09--x",
+      {
+        docs: ["shared/contract/ids.md", "shared/contract/slug.md"],
+        why: "Used to show what a malformed id looks like. It never existed and never will.",
+      },
+    ],
+  ]);
 
   // Only ids inside backticks or a table cell: a bare token can be a filename
   // (`jo25-loi-26-06-art3-...`) or a heading anchor, and neither is a claim
@@ -157,7 +159,8 @@ describe("the gap table lists every commune with no postal code", () => {
     // The spelled-out numeral is what let the wrong figure survive. Any document
     // that states this count must state it in digits.
     const doc = read("docs/DATA_PROVENANCE.md");
-    const spelled = /\b(?:twenty|thirty|forty|fifty)[- ](?:one|two|three|four|five|six|seven|eight|nine)? ?rows\b/i;
+    const spelled =
+      /\b(?:twenty|thirty|forty|fifty)[- ](?:one|two|three|four|five|six|seven|eight|nine)? ?rows\b/i;
     expect(spelled.test(doc), "write the row count in digits, not words").toBe(false);
   });
 });
@@ -210,7 +213,9 @@ describe("provenance is quoted, not paraphrased", () => {
 
   it("the published constants are the ones the docs claim", () => {
     expect(DATA_VERSION).toBe("3.0.0");
-    expect(SOURCE_LAW).toBe("Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40");
+    expect(SOURCE_LAW).toBe(
+      "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40",
+    );
     expect(LAST_VERIFIED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
@@ -616,9 +621,10 @@ describe("every documented count comes from shared/facts.json", () => {
       corrections: readonly { readonly postalCodeTo: string | null }[];
     };
     const withdrew = ledger.corrections.filter((entry) => entry.postalCodeTo === null).length;
-    expect(facts.postal.missingWithdrawn, "withdrawn gaps must equal the ledger's null-to rows").toBe(
-      withdrew,
-    );
+    expect(
+      facts.postal.missingWithdrawn,
+      "withdrawn gaps must equal the ledger's null-to rows",
+    ).toBe(withdrew);
     expect(facts.postal.missingNeverPublished).toBe(missing.length - withdrew);
   });
 
@@ -633,37 +639,94 @@ describe("every documented count comes from shared/facts.json", () => {
   /** [what the number means, how a document phrases it, the only right answer] */
   const CLAIMS: readonly (readonly [string, RegExp, number])[] = [
     // --- communes with no postal code ---
-    ["communes with no postal code", /(\d+) of the 1541 communes are published without/g, postal.missing],
-    ["communes with no postal code", /(\d+) of the 1541 communes have `postal_code = None`/g, postal.missing],
+    [
+      "communes with no postal code",
+      /(\d+) of the 1541 communes are published without/g,
+      postal.missing,
+    ],
+    [
+      "communes with no postal code",
+      /(\d+) of the 1541 communes have `postal_code = None`/g,
+      postal.missing,
+    ],
     ["communes with no postal code", /carry a postal code; \*\*(\d+)\*\* do not/g, postal.missing],
     ["communes with no postal code", /and (\d+) do not; the 1493 resolve/g, postal.missing],
-    ["communes with no postal code", /Communes with \*\*no\*\* postal code \| \*\*(\d+)\*\*/g, postal.missing],
-    ["communes with no postal code", /Communes with `code_postal: null` \| \*\*(\d+)\*\*/g, postal.missing],
+    [
+      "communes with no postal code",
+      /Communes with \*\*no\*\* postal code \| \*\*(\d+)\*\*/g,
+      postal.missing,
+    ],
+    [
+      "communes with no postal code",
+      /Communes with `code_postal: null` \| \*\*(\d+)\*\*/g,
+      postal.missing,
+    ],
     ["communes with no postal code", /the other (\d+) are `None`/g, postal.missing],
-    ["communes with no postal code", /== len\(COMMUNES_MISSING_POSTAL_CODE\) == (\d+)/g, postal.missing],
+    [
+      "communes with no postal code",
+      /== len\(COMMUNES_MISSING_POSTAL_CODE\) == (\d+)/g,
+      postal.missing,
+    ],
     ["communes with no postal code", /The (\d+) communes with no postal code/g, postal.missing],
     ["communes with no postal code", /the (\d+) missing postal codes/g, postal.missing],
     ["communes with no postal code", /the (\d+) documented gaps/g, postal.missing],
+    // docs/RUNBOOK.md annotates a jq one-liner with its own row count. That
+    // number sat at 27 while the command beside it printed 48 rows, which is
+    // the worst place for a stale count: the reader runs the command and is
+    // told the output is wrong.
+    ["communes with no postal code", /missing postal code \((\d+) of them\)/g, postal.missing],
 
     // --- codes shared by more than one commune ---
     ["shared postal codes", /(\d+) of the 1476 distinct codes are shared/g, postal.sharedCodes],
     ["shared postal codes", /(\d+) of which are shared by more than/g, postal.sharedCodes],
-    ["shared postal codes", /\*\*(\d+)\*\* codes are used by more than one commune/g, postal.sharedCodes],
-    ["shared postal codes", /Codes shared by more than one commune \| \*\*(\d+)\*\*/g, postal.sharedCodes],
-    ["shared postal codes", /Distinct codes \*\*shared\*\* by more than one commune \| \*\*(\d+)\*\*/g, postal.sharedCodes],
+    [
+      "shared postal codes",
+      /\*\*(\d+)\*\* codes are used by more than one commune/g,
+      postal.sharedCodes,
+    ],
+    [
+      "shared postal codes",
+      /Codes shared by more than one commune \| \*\*(\d+)\*\*/g,
+      postal.sharedCodes,
+    ],
+    [
+      "shared postal codes",
+      /Distinct codes \*\*shared\*\* by more than one commune \| \*\*(\d+)\*\*/g,
+      postal.sharedCodes,
+    ],
     ["shared postal codes", /wrong on (\d+) codes/g, postal.sharedCodes],
     ["shared postal codes", /\((\d+) codes are shared\)/g, postal.sharedCodes],
     ["shared postal codes", /(\d+) codes are shared/g, postal.sharedCodes],
 
     // --- communes that carry a code ---
-    ["communes carrying a postal code", /\*\*(\d+)\*\* of the 1541 communes carry a postal code/g, postal.withCode],
-    ["communes carrying a postal code", /Communes \*\*carrying\*\* a postal code \| \*\*(\d+)\*\*/g, postal.withCode],
-    ["communes carrying a postal code", /Communes with a postal code \| \*\*(\d+)\*\*/g, postal.withCode],
+    [
+      "communes carrying a postal code",
+      /\*\*(\d+)\*\* of the 1541 communes carry a postal code/g,
+      postal.withCode,
+    ],
+    [
+      "communes carrying a postal code",
+      /Communes \*\*carrying\*\* a postal code \| \*\*(\d+)\*\*/g,
+      postal.withCode,
+    ],
+    [
+      "communes carrying a postal code",
+      /Communes with a postal code \| \*\*(\d+)\*\*/g,
+      postal.withCode,
+    ],
     ["communes carrying a postal code", /(\d+) of 1541; the other/g, postal.withCode],
 
     // --- distinct codes ---
-    ["distinct postal codes", /Distinct non-null postal codes \| \*\*(\d+)\*\*/g, postal.distinctCodes],
-    ["distinct postal codes", /\*\*Distinct\*\* non-null postal codes \| \*\*(\d+)\*\*/g, postal.distinctCodes],
+    [
+      "distinct postal codes",
+      /Distinct non-null postal codes \| \*\*(\d+)\*\*/g,
+      postal.distinctCodes,
+    ],
+    [
+      "distinct postal codes",
+      /\*\*Distinct\*\* non-null postal codes \| \*\*(\d+)\*\*/g,
+      postal.distinctCodes,
+    ],
 
     // --- the two causes ---
     ["gaps never published", /(\d+) of the 48 are never published/g, postal.missingNeverPublished],
@@ -716,7 +779,11 @@ describe("every documented count comes from shared/facts.json", () => {
     ["duplicate search keys", /\b(\d+) of the 4336 keys are duplicates/g, searchKeys.duplicates],
 
     ["distinct daira names", /only (\d+) distinct daira names/g, searchKeys.distinctDairaNames],
-    ["distinct daira names", /carry only (\d+) distinct daira names/g, searchKeys.distinctDairaNames],
+    [
+      "distinct daira names",
+      /carry only (\d+) distinct daira names/g,
+      searchKeys.distinctDairaNames,
+    ],
     ["distinct daira names", /over only (\d+) distinct names/g, searchKeys.distinctDairaNames],
 
     // The tier counts are deliberately NOT pinned by a bold-number pattern.

@@ -18,7 +18,8 @@ It regenerates the four flat files (`algeria.json`, `wilayas.json`,
 `data/by-wilaya/`, byte-identically to what is committed today, and it
 additionally emits the generated TypeScript under `packages/js/src/generated/`
 and the shared fixtures under `shared/fixtures/` — none of which any hand-run
-filter updates. It also runs 20 integrity assertions on the way through.
+filter updates. It also runs 26 integrity assertions (A0–A25) on the way
+through.
 
 **A rebuild that produces a diff in `data/` is a bug, not an update.** The
 generator reproduces the published bytes; if it stops doing that, the generator
@@ -62,7 +63,7 @@ jq '.communes[] | select(.nom_fr | ascii_downcase | contains("adrar"))' data/com
 # Find a commune by postal code
 jq '.communes[] | select(.code_postal == "16000")' data/communes.json
 
-# List the communes with a missing postal code (27 of them)
+# List the communes with a missing postal code (48 of them)
 jq -r '.communes[] | select(.code_postal == null) | "\(.wilaya_num)\t\(.nom_fr)"' data/communes.json
 
 # Count communes per wilaya
@@ -194,7 +195,7 @@ That workflow **never publishes and never tags.** There is deliberately no
 workspace member, so changesets cannot see it and could never publish it.
 Letting changesets publish npm on its own would mean a second, divergent path
 for PyPI and would destroy the guarantee that a version number means the same
-1541 records on both registries. See `docs/DECISIONS.md` ADR-015.
+1541 communes on both registries. See `docs/DECISIONS.md` ADR-015.
 
 ### 3. Merge it, then push the tag by hand
 
@@ -348,7 +349,7 @@ those is discovered loudly rather than assumed.
 ```bash
 # Update description
 gh repo edit el-amin-dev/algeria-wilayas-communes \
-  --description "🇩🇿 Algeria administrative divisions — 69 wilayas, daïras & 1541 communes (2025/2026 reform). JSON with Arabic/French/English names + postal codes."
+  --description "🇩🇿 Algeria administrative divisions — 69 wilayas, daïras & 1541 communes (2025/2026 reform). JSON with Arabic/French/English names + postal codes. For jq, JS/TS, Python, Java."
 
 # Add / remove topics
 gh repo edit el-amin-dev/algeria-wilayas-communes --add-topic algeria,wilayas,communes,dairas,postal-code,json,dataset,open-data,dz
@@ -360,10 +361,10 @@ gh repo edit el-amin-dev/algeria-wilayas-communes --add-topic algeria,wilayas,co
 
 | Job | What it proves |
 |---|---|
-| `validate` | Every JSON file parses (jq sweep), `data/algeria.json` and `data/raw/reform.json` match their JSON Schemas, and `shared/validate.py` passes. |
-| `python` | The Python suite on the 3.9 – 3.13 matrix. 3.9 is the declared floor (ADR-014). |
+| `validate` | Every JSON file parses (jq sweep), `data/algeria.json` and `data/raw/reform.json` match their JSON Schemas, `shared/validate.py` passes, and the correction ledger matches `shared/schema/corrections.schema.json` and is applied to the dataset (`node scripts/apply-corrections.mjs --check`). |
+| `python` | The Python suite on the 3.9 – 3.14 matrix. 3.9 is the declared floor (ADR-014). |
 | `cross-language` | Both packages answer identically on the `shared/fixtures/` conformance set. |
-| `node` | Node 22 / 24 matrix. The full gate list, **in the order the job runs them**: `typecheck`, `lint`, `format:check`, `build`, copy `data/` into the package, type tests, tests with coverage, `lint:publish`, `size`, `bench:import`, `treeshake:proof`. |
+| `node` | Node 22 / 24 matrix. The full gate list, **in the order the job runs them**: `build`, build the MCP server, `typecheck`, `lint`, `format:check`, copy `data/` into the package, type tests, tests with coverage, `lint:publish`, `size`, `bench:import`, `treeshake:proof`. |
 | `engines-floor` | Node 18 / 20 matrix. Builds on 22, then re-points Node at the floor and imports the **built artifact** — ESM entry, CJS entry, and the narrow subpaths. |
 | `bun` | The built ESM **and** CJS entries import cleanly under Bun. |
 | `data` | `data/` is byte-identical to what the generator produces, plus `pnpm build:data --check`. |
