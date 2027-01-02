@@ -36,7 +36,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-import { COMMUNE_ONLY_SENTINELS, DAIRA_ONLY_SENTINELS, WILAYA_PRESENT_SENTINELS } from "./sentinels.mjs";
+import {
+  COMMUNE_ONLY_SENTINELS,
+  DAIRA_ONLY_SENTINELS,
+  WILAYA_PRESENT_SENTINELS,
+} from "./sentinels.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const REPO_ROOT = join(HERE, "..", "..");
@@ -218,7 +222,8 @@ console.log(
     ? `  sentinels absent from root bundle: ${COMMUNE_ONLY_SENTINELS.join(", ")}  OK`
     : `  COMMUNE DATA LEAKED into root bundle: ${rootLeaked.join(", ")}`,
 );
-for (const s of rootLeaked) failures.push(`commune data leaked into the root getWilayas bundle: found "${s}"`);
+for (const s of rootLeaked)
+  failures.push(`commune data leaked into the root getWilayas bundle: found "${s}"`);
 
 const rootDairaLeaked = DAIRA_ONLY_SENTINELS.filter((s) => root.js.includes(s));
 console.log(
@@ -235,7 +240,9 @@ for (const s of rootDairaLeaked) {
 // --- Entry B: the control ---------------------------------------------------
 
 const full = build("full");
-const missing = [...COMMUNE_ONLY_SENTINELS, ...DAIRA_ONLY_SENTINELS].filter((s) => !full.js.includes(s));
+const missing = [...COMMUNE_ONLY_SENTINELS, ...DAIRA_ONLY_SENTINELS].filter(
+  (s) => !full.js.includes(s),
+);
 console.log(
   missing.length === 0
     ? `  sentinels present in full control (${String(full.gzip)} B gzip)  OK`

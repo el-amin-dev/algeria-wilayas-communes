@@ -61,8 +61,12 @@ describe("every wilaya Loi 26-06 enumerates holds exactly the communes it lists"
   }
 
   it("covers the ten amended wilayas and the eleven new ones", () => {
-    const codes = Object.keys(lawWilayas).map(Number).sort((a, b) => a - b);
-    expect(codes).toStrictEqual([3, 5, 7, 12, 13, 14, 17, 26, 28, 32, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]);
+    const codes = Object.keys(lawWilayas)
+      .map(Number)
+      .sort((a, b) => a - b);
+    expect(codes).toStrictEqual([
+      3, 5, 7, 12, 13, 14, 17, 26, 28, 32, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
+    ]);
     // The eleven new wilayas hold 108 communes between them -- the figure the
     // reform model publishes, here re-derived from the law's own lists.
     const newTotal = codes
@@ -144,7 +148,9 @@ describe("every wilaya Loi 26-06 enumerates holds exactly the communes it lists"
         if (ours === undefined) continue;
         if (translations[lawName] !== undefined) continue; // declared, justified by meaning
         const mine = similarity(lawName, ours);
-        const closer = shipped.filter((other) => other !== ours && similarity(lawName, other) > mine);
+        const closer = shipped.filter(
+          (other) => other !== ours && similarity(lawName, other) > mine,
+        );
         if (closer.length > 0) {
           offenders.push(
             `wilaya ${code}: "${lawName}" is mapped to "${ours}" (${mine.toFixed(2)}) but ` +
@@ -166,12 +172,16 @@ describe("every wilaya Loi 26-06 enumerates holds exactly the communes it lists"
     for (const [lawName, info] of Object.entries(translations)) {
       if (lawName.startsWith("$")) continue;
       const record = info as { dataset: string; wilaya: number; why: string };
-      expect(aliases[lawName], `${lawName} is declared a translation but is not in the map`).toBe(record.dataset);
+      expect(aliases[lawName], `${lawName} is declared a translation but is not in the map`).toBe(
+        record.dataset,
+      );
       expect(record.why.length, `${lawName} needs a reason`).toBeGreaterThan(20);
 
       const shipped = byWilaya.get(record.wilaya) ?? [];
       const mine = similarity(lawName, record.dataset);
-      const closer = shipped.filter((other) => other !== record.dataset && similarity(lawName, other) > mine);
+      const closer = shipped.filter(
+        (other) => other !== record.dataset && similarity(lawName, other) > mine,
+      );
       expect(
         closer.length,
         `"${lawName}" -> "${record.dataset}" does not need a translation exemption: nothing in ` +
@@ -189,6 +199,8 @@ describe("every wilaya Loi 26-06 enumerates holds exactly the communes it lists"
     // the data -- both worth knowing about.
     expect([...Object.keys(aliases)].filter((name) => !used.has(name))).toStrictEqual([]);
     // An alias that folds to its own key earns nothing and hides intent.
-    expect(Object.entries(aliases).filter(([law, ours]) => fold(law) === fold(ours))).toStrictEqual([]);
+    expect(Object.entries(aliases).filter(([law, ours]) => fold(law) === fold(ours))).toStrictEqual(
+      [],
+    );
   });
 });

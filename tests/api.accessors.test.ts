@@ -415,7 +415,9 @@ describe("provenance constants", () => {
   // when. A constant a consumer can log or assert on answers that in one line.
   it("re-exports the dataset provenance from the public entry", () => {
     expect(DATA_VERSION).toBe("3.0.0");
-    expect(SOURCE_LAW).toBe("Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40");
+    expect(SOURCE_LAW).toBe(
+      "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40",
+    );
     expect(LAST_VERIFIED).toBe("2027-01-02");
   });
 

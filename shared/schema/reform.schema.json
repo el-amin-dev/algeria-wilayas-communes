@@ -11,6 +11,8 @@
     "operationalFrom",
     "previousWilayaCount",
     "currentWilayaCount",
+    "numberingSource",
+    "numberingSourceUrl",
     "newWilayas"
   ],
   "properties": {
@@ -23,6 +25,8 @@
     "operationalFrom": { "$ref": "#/$defs/date" },
     "previousWilayaCount": { "type": "integer", "const": 58 },
     "currentWilayaCount": { "type": "integer", "const": 69 },
+    "numberingSource": { "type": "string", "minLength": 1 },
+    "numberingSourceUrl": { "type": "string", "pattern": "^https://" },
     "newWilayas": {
       "type": "array",
       "minItems": 11,

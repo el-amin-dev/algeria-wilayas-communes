@@ -758,7 +758,10 @@ from algeria_wilayas_communes import (
 
 def test_dataset_is_the_one_we_reviewed():
     assert DATA_VERSION == "3.0.0"
-    assert SOURCE_LAW == "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40"
+    assert (
+        SOURCE_LAW
+        == "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40"
+    )
     assert LAST_VERIFIED == "2027-01-02"
     assert (WILAYA_COUNT, DAIRA_COUNT, COMMUNE_COUNT) == (69, 558, 1541)
     assert POSTAL_CODE_COUNT == 1493

@@ -100,14 +100,17 @@ function locate(name) {
     net.set(m.to, (net.get(m.to) ?? 0) + 1);
   }
   for (const [code, delta] of net) {
-    if (delta !== 0) problems.push(`ledger is unbalanced: wilaya ${code} nets ${delta > 0 ? "+" : ""}${delta}`);
+    if (delta !== 0)
+      problems.push(`ledger is unbalanced: wilaya ${code} nets ${delta > 0 ? "+" : ""}${delta}`);
   }
 }
 
 for (const move of moves) {
   const hits = locate(move.commune);
   if (hits.length !== 1) {
-    problems.push(`${SOURCE}: "${move.commune}" matches ${hits.length} communes, expected exactly 1`);
+    problems.push(
+      `${SOURCE}: "${move.commune}" matches ${hits.length} communes, expected exactly 1`,
+    );
     continue;
   }
   const hit = hits[0];
@@ -136,7 +139,9 @@ if (problems.length > 0) {
   console.log(`apply-membership: nothing to do — all ${moves.length} moves already applied`);
 } else if (checkOnly) {
   for (const { move } of planned) {
-    console.log(`would move ${move.commune} : ${move.from} -> ${move.to}  (${move.article} item ${move.item})`);
+    console.log(
+      `would move ${move.commune} : ${move.from} -> ${move.to}  (${move.article} item ${move.item})`,
+    );
   }
   console.error(`apply-membership --check: ${planned.length} move(s) outstanding`);
   process.exitCode = 1;
@@ -187,7 +192,9 @@ if (problems.length > 0) {
       target.dairas.push(daira);
     }
     daira.communes.push(commune);
-    console.log(`moved ${move.commune} : ${move.from} -> ${move.to}  (${move.article} item ${move.item})`);
+    console.log(
+      `moved ${move.commune} : ${move.from} -> ${move.to}  (${move.article} item ${move.item})`,
+    );
   }
 
   // Drop daïras the moves emptied, then recompute every denormalized counter.
@@ -209,7 +216,8 @@ if (problems.length > 0) {
   for (const [code, expected] of Object.entries(expectedAfter)) {
     if (code.startsWith("$") || code.endsWith("Note")) continue;
     if (code === "dairaTotal") {
-      if (dairaTotal !== expected) after.push(`daira total is ${dairaTotal}, ledger expects ${expected}`);
+      if (dairaTotal !== expected)
+        after.push(`daira total is ${dairaTotal}, ledger expects ${expected}`);
       continue;
     }
     const wilaya = wilayaOf(Number(code));

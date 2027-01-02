@@ -100,7 +100,8 @@ if (problems.length > 0) {
 } else if (planned.length === 0) {
   console.log(`apply-renumbering: nothing to do — all 11 rows already applied`);
 } else if (checkOnly) {
-  for (const { row } of planned) console.log(`would renumber ${row.from} -> ${row.to}  ${row.nom_fr}`);
+  for (const { row } of planned)
+    console.log(`would renumber ${row.from} -> ${row.to}  ${row.nom_fr}`);
   console.error(`apply-renumbering --check: ${planned.length} row(s) outstanding`);
   process.exitCode = 1;
 } else {

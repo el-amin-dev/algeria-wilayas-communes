@@ -193,7 +193,9 @@ describe("names", () => {
 
 describe("provenance", () => {
   it("exports the source law verbatim", () => {
-    expect(SOURCE_LAW).toBe("Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40");
+    expect(SOURCE_LAW).toBe(
+      "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40",
+    );
   });
 
   it("exports LAST_VERIFIED as an ISO date STRING, not a Date", () => {
