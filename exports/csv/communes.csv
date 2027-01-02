@@ -886,6 +886,7 @@ commune_id,code,wilaya_num,wilaya_fr,daira_id,daira_fr,nom_ar,nom_fr,nom_en,code
 28-chellal-chellal,28,28,M'Sila,28-chellal,Chellal,شلال,Chellal,Chellal,28014
 28-chellal-ouled-madhi,28,28,M'Sila,28-chellal,Chellal,أولاد ماضي,Ouled Madhi,Ouled Madhi,28047
 28-chellal-khettouti-sed-el-jir,28,28,M'Sila,28-chellal,Chellal,خطوطي سد الجير,Khettouti Sed-El-Jir,Khettouti Sed-El-Jir,28056
+28-chellal-maarif,28,28,M'Sila,28-chellal,Chellal,معاريف,Maarif,Maarif,28041
 28-magra-belaiba,28,28,M'Sila,28-magra,Magra,بلعايبة,Belaiba,Belaiba,28026
 28-magra-berhoum,28,28,M'Sila,28-magra,Magra,برهوم,Berhoum,Berhoum,28010
 28-magra-dehahna,28,28,M'Sila,28-magra,Magra,دهاهنة,Dehahna,Dehahna,28048
@@ -895,7 +896,7 @@ commune_id,code,wilaya_num,wilaya_fr,daira_id,daira_fr,nom_ar,nom_fr,nom_en,code
 28-sidi-aissa-bouti-sayeh,28,28,M'Sila,28-sidi-aissa,Sidi Aissa,بوطي السايح,Bouti Sayeh,Bouti Sayeh,28042
 28-sidi-aissa-sidi-aissa,28,28,M'Sila,28-sidi-aissa,Sidi Aissa,سيدي عيسى,Sidi Aissa,Sidi Aissa,28002
 28-ain-el-hadjel-ain-el-hadjel,28,28,M'Sila,28-ain-el-hadjel,Ain El Hadjel,عين الحجل,Ain El Hadjel,Ain El Hadjel,28003
-28-djebel-messaad-djebel-messaad,28,28,M'Sila,28-djebel-messaad,Djebel Messaad,جبل مساعد,Djebel Messaad,Djebel Messaad,28024
+28-ain-el-hadjel-sidi-hadjeres,28,28,M'Sila,28-ain-el-hadjel,Ain El Hadjel,سيدي هجرس,Sidi Hadjeres,Sidi Hadjeres,28036
 28-msila-msila,28,28,M'Sila,28-msila,M'sila,المسيلة,M'sila,M'sila,28000
 28-hammam-dalaa-hammam-dalaa,28,28,M'Sila,28-hammam-dalaa,Hammam Dalaa,حمام الضلعة,Hammam Dalaa,Hammam Dalaa,28005
 28-hammam-dalaa-ouanougha,28,28,M'Sila,28-hammam-dalaa,Hammam Dalaa,ونوغة,Ouanougha,Ouanougha,28017
@@ -904,9 +905,8 @@ commune_id,code,wilaya_num,wilaya_fr,daira_id,daira_fr,nom_ar,nom_fr,nom_en,code
 28-ouled-derradj-ouled-derradj,28,28,M'Sila,28-ouled-derradj,Ouled Derradj,أولاد دراج,Ouled Derradj,Ouled Derradj,28022
 28-ouled-derradj-souamaa,28,28,M'Sila,28-ouled-derradj,Ouled Derradj,السوامع,Souamaa,Souamaa,28064
 28-ouled-derradj-ouled-addi-guebala,28,28,M'Sila,28-ouled-derradj,Ouled Derradj,أولاد عدي لقبالة,Ouled Addi Guebala,Ouled Addi Guebala,28021
-28-khoubana-el-houamed,28,28,M'Sila,28-khoubana,Khoubana,الحوامد,El Houamed,El Houamed,
-28-khoubana-khoubana,28,28,M'Sila,28-khoubana,Khoubana,خبانة,Khoubana,Khoubana,28030
-28-khoubana-mcif,28,28,M'Sila,28-khoubana,Khoubana,مسيف,M'cif,M'cif,28029
+28-ouled-derradj-maadid,28,28,M'Sila,28-ouled-derradj,Ouled Derradj,المعاضيد,Maadid,Maadid,28011
+28-ouled-derradj-mtarfa,28,28,M'Sila,28-ouled-derradj,Ouled Derradj,المطارفة,M'tarfa,M'tarfa,01033
 29-oued-el-abtal-oued-el-abtal,29,29,Mascara,29-oued-el-abtal,Oued El Abtal,وادي الأبطال,Oued El Abtal,Oued El Abtal,29016
 29-oued-el-abtal-sidi-abdeldjebar,29,29,Mascara,29-oued-el-abtal,Oued El Abtal,سيدي عبد الجبار,Sidi Abdeldjebar,Sidi Abdeldjebar,29065
 29-oued-el-abtal-ain-ferah,29,29,Mascara,29-oued-el-abtal,Oued El Abtal,عين فراح,Ain Ferah,Ain Ferah,29032
@@ -988,9 +988,9 @@ commune_id,code,wilaya_num,wilaya_fr,daira_id,daira_fr,nom_ar,nom_fr,nom_en,code
 31-boutlelis-ain-kerma,31,31,Oran,31-boutlelis,Boutlelis,عين الكرمة,Ain Kerma,Ain Kerma,31059
 31-boutlelis-boutlelis,31,31,Oran,31-boutlelis,Boutlelis,بوتليليس,Boutlelis,Boutlelis,31016
 31-boutlelis-messerghin,31,31,Oran,31-boutlelis,Boutlelis,مسرغين,Messerghin,Messerghin,31031
-32-labiodh-sidi-cheikh-ain-el-orak,32,32,El Bayadh,32-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,عين العراك,Ain El Orak,Ain El Orak,32019
-32-labiodh-sidi-cheikh-el-bnoud,32,32,El Bayadh,32-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,البنود,El Bnoud,El Bnoud,32025
 32-brezina-krakda,32,32,El Bayadh,32-brezina,Brezina,كراكدة,Krakda,Krakda,32027
+32-brezina-brezina,32,32,El Bayadh,32-brezina,Brezina,بريزينة,Brezina,Brezina,32002
+32-brezina-ghassoul,32,32,El Bayadh,32-brezina,Brezina,الغاسول,Ghassoul,Ghassoul,32017
 32-boualem-sidi-slimane,32,32,El Bayadh,32-boualem,Boualem,سيدي سليمان,Sidi Slimane,Sidi Slimane,30030
 32-boualem-boualem,32,32,El Bayadh,32-boualem,Boualem,بوعلام,Boualem,Boualem,32006
 32-boualem-sidi-tiffour,32,32,El Bayadh,32-boualem,Boualem,سيدي طيفور,Sidi Tiffour,Sidi Tiffour,32032
@@ -1002,7 +1002,7 @@ commune_id,code,wilaya_num,wilaya_fr,daira_id,daira_fr,nom_ar,nom_fr,nom_en,code
 32-el-bayadh-el-bayadh,32,32,El Bayadh,32-el-bayadh,El Bayadh,البيض,El Bayadh,El Bayadh,32000
 32-rogassa-rogassa,32,32,El Bayadh,32-rogassa,Rogassa,رقاصة,Rogassa,Rogassa,32018
 32-rogassa-kef-el-ahmar,32,32,El Bayadh,32-rogassa,Rogassa,الكاف الأحمر,Kef El Ahmar,Kef El Ahmar,32013
-32-chellala-el-mehara,32,32,El Bayadh,32-chellala,Chellala,المحرة,El Mehara,El Mehara,32024
+32-rogassa-cheguig,32,32,El Bayadh,32-rogassa,Rogassa,الشقيق,Cheguig,Cheguig,32022
 33-in-amenas-bordj-omar-driss,33,33,Illizi,33-in-amenas,In Amenas,برج عمر إدريس,Bordj Omar Driss,Bordj Omar Driss,33003
 33-in-amenas-debdeb,33,33,Illizi,33-in-amenas,In Amenas,دبداب,Debdeb,Debdeb,33004
 33-in-amenas-in-amenas,33,33,Illizi,33-in-amenas,In Amenas,إن أمناس,In Amenas,In Amenas,33001
@@ -1510,7 +1510,6 @@ commune_id,code,wilaya_num,wilaya_fr,daira_id,daira_fr,nom_ar,nom_fr,nom_en,code
 67-aziz-aziz,67,67,Ksar El Boukhari,67-aziz,Aziz,عزيز,Aziz,Aziz,26040
 67-aziz-derrag,67,67,Ksar El Boukhari,67-aziz,Aziz,دراق,Derrag,Derrag,26015
 67-aziz-oum-el-djellil,67,67,Ksar El Boukhari,67-aziz,Aziz,أم الجليل,Oum El Djellil,Oum El Djellil,26042
-68-ain-el-hadjel-sidi-hadjeres,68,68,Bou Saada,68-ain-el-hadjel,Ain El Hadjel,سيدي هجرس,Sidi Hadjeres,Sidi Hadjeres,28036
 68-bousaada-bou-saada,68,68,Bou Saada,68-bousaada,Bousaada,بوسعادة,Bou Saada,Bou Saada,28001
 68-bousaada-el-hamel,68,68,Bou Saada,68-bousaada,Bousaada,الهامل,El Hamel,El Hamel,28015
 68-bousaada-oulteme,68,68,Bou Saada,68-bousaada,Bousaada,ولتام,Oulteme,Oulteme,28054
@@ -1530,13 +1529,14 @@ commune_id,code,wilaya_num,wilaya_fr,daira_id,daira_fr,nom_ar,nom_fr,nom_en,code
 68-medjedel-medjedel,68,68,Bou Saada,68-medjedel,Medjedel,امجدل,Medjedel,Medjedel,28016
 68-medjedel-menaa,68,68,Bou Saada,68-medjedel,Medjedel,مناعة,Menaa,Menaa,05012
 68-djebel-messaad-slim,68,68,Bou Saada,68-djebel-messaad,Djebel Messaad,سليم,Slim,Slim,28037
-68-ouled-derradj-maadid,68,68,Bou Saada,68-ouled-derradj,Ouled Derradj,المعاضيد,Maadid,Maadid,28011
-68-ouled-derradj-mtarfa,68,68,Bou Saada,68-ouled-derradj,Ouled Derradj,المطارفة,M'tarfa,M'tarfa,01033
-68-chellal-maarif,68,68,Bou Saada,68-chellal,Chellal,معاريف,Maarif,Maarif,28041
-69-brezina-brezina,69,69,El Abiodh Sidi Cheikh,69-brezina,Brezina,بريزينة,Brezina,Brezina,32002
-69-brezina-ghassoul,69,69,El Abiodh Sidi Cheikh,69-brezina,Brezina,الغاسول,Ghassoul,Ghassoul,32017
+68-djebel-messaad-djebel-messaad,68,68,Bou Saada,68-djebel-messaad,Djebel Messaad,جبل مساعد,Djebel Messaad,Djebel Messaad,28024
+68-khoubana-el-houamed,68,68,Bou Saada,68-khoubana,Khoubana,الحوامد,El Houamed,El Houamed,
+68-khoubana-khoubana,68,68,Bou Saada,68-khoubana,Khoubana,خبانة,Khoubana,Khoubana,28030
+68-khoubana-mcif,68,68,Bou Saada,68-khoubana,Khoubana,مسيف,M'cif,M'cif,28029
 69-labiodh-sidi-cheikh-labiodh-sidi-cheikh,69,69,El Abiodh Sidi Cheikh,69-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,الأبيض سيدي الشيخ,Labiodh Sidi Cheikh,Labiodh Sidi Cheikh,32003
 69-labiodh-sidi-cheikh-arbaouat,69,69,El Abiodh Sidi Cheikh,69-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,اربوات,Arbaouat,Arbaouat,32005
+69-labiodh-sidi-cheikh-ain-el-orak,69,69,El Abiodh Sidi Cheikh,69-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,عين العراك,Ain El Orak,Ain El Orak,32019
+69-labiodh-sidi-cheikh-el-bnoud,69,69,El Abiodh Sidi Cheikh,69-labiodh-sidi-cheikh,Labiodh Sidi Cheikh,البنود,El Bnoud,El Bnoud,32025
 69-boussemghoun-boussemghoun,69,69,El Abiodh Sidi Cheikh,69-boussemghoun,Boussemghoun,بوسمغون,Boussemghoun,Boussemghoun,32014
-69-rogassa-cheguig,69,69,El Abiodh Sidi Cheikh,69-rogassa,Rogassa,الشقيق,Cheguig,Cheguig,32022
 69-chellala-chellala,69,69,El Abiodh Sidi Cheikh,69-chellala,Chellala,شلالة,Chellala,Chellala,32015
+69-chellala-el-mehara,69,69,El Abiodh Sidi Cheikh,69-chellala,Chellala,المحرة,El Mehara,El Mehara,32024

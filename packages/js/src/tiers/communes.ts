@@ -12,7 +12,7 @@
  *
  * - **No `asOf` parameter.** See `tiers/wilayas.ts`.
  * - **No `findCommunesByName`, no `search`.** Name lookup needs the normalized
- *   4352-key corpus in `generated/search-keys.ts` (109 kB) — an order of
+ *   4336-key corpus in `generated/search-keys.ts` (109 kB) — an order of
  *   magnitude more than the commune records themselves. Both live at the root,
  *   which is the entry that already pays for them.
  *

@@ -41,7 +41,7 @@ Commune names are **not** unique on their own: 1541 communes carry only 1500
 distinct French names, so 38 names are shared across wilayas. `Sidi Ameur`
 exists in wilaya 32 **and** 64; `Souk El Had` in 35 **and** 48.
 
-Daira names are worse: 566 (wilaya, daira) pairs carry only 545 distinct names,
+Daira names are worse: 558 (wilaya, daira) pairs carry only 545 distinct names,
 because the 2026 reform split daires across wilaya boundaries — `El Marsa`
 appears under 2, 16 and 21; `Tenes` under 2 and 14; `Ain Bessem` under 10 and 20.
 
@@ -59,7 +59,7 @@ Two consequences that follow directly, and are not negotiable:
 
 `slug()` returns `""` for a name with no Latin letters, which would mint `09-`
 or `09--x`. Assertion **A20** in `scripts/build-data.ts` fails the build rather
-than shipping one. Uniqueness is asserted too: all 566 daira ids and all 1541
+than shipping one. Uniqueness is asserted too: all 558 daira ids and all 1541
 commune ids distinct, 0 collisions.
 
 ## Postal codes are not ids

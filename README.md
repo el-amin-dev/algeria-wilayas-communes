@@ -1,10 +1,10 @@
 # Algeria Wilayas, Daïras & Communes 🇩🇿
 
-Up-to-date administrative divisions of **Algeria** — **69 wilayas**, **566 daïras**, and **1541 communes** — reflecting the **2025/2026 reform (Loi 26-06)**. Every name in **Arabic, French, and English**, with **postal codes** where available.
+Up-to-date administrative divisions of **Algeria** — **69 wilayas**, **558 daïras**, and **1541 communes** — reflecting the **2025/2026 reform (Loi 26-06)**. Every name in **Arabic, French, and English**, with **postal codes** where available.
 
-> 🇫🇷 Découpage administratif de l'Algérie à jour : **69 wilayas**, **566 daïras**, **1541 communes** (réforme 2025/2026, Loi 26-06) — noms en arabe / français / anglais avec **codes postaux**, en JSON.
+> 🇫🇷 Découpage administratif de l'Algérie à jour : **69 wilayas**, **558 daïras**, **1541 communes** (réforme 2025/2026, Loi 26-06) — noms en arabe / français / anglais avec **codes postaux**, en JSON.
 >
-> 🇩🇿 التقسيم الإداري للجزائر محدّث: **69 ولاية**، **566 دائرة**، **1541 بلدية** (إصلاح 2025/2026) — الأسماء بالعربية والفرنسية والإنجليزية مع **الرموز البريدية**، بصيغة JSON.
+> 🇩🇿 التقسيم الإداري للجزائر محدّث: **69 ولاية**، **558 دائرة**، **1541 بلدية** (إصلاح 2025/2026) — الأسماء بالعربية والفرنسية والإنجليزية مع **الرموز البريدية**، بصيغة JSON.
 
 Plain JSON. No framework, no runtime, no lock-in. Use it from **jq, JavaScript/TypeScript, Python, Java**, or anything that reads a file.
 
@@ -30,7 +30,7 @@ The nested file `data/algeria.json` is the single source of truth. Everything el
 |------|-----------|
 | `data/algeria.json` | Full nested tree: **wilaya → daïra → commune** (source of truth) |
 | `data/wilayas.json` | Flat list of the **69 wilayas** |
-| `data/dairas.json` | Flat list of the **566 daïras** |
+| `data/dairas.json` | Flat list of the **558 daïras** |
 | `data/communes.json` | Flat list of the **1541 communes** (with wilaya + daïra + postal code) |
 | `data/by-wilaya/NN.json` | One file per wilaya (`01.json` … `69.json`) — grab just what you need |
 | `exports/csv/*.csv` | The same records as **CSV** — wilayas, daïras, communes |
@@ -106,7 +106,7 @@ More ready-to-copy commands (lookups by postal code, per-wilaya queries, rebuild
 
 ## Good to know
 
-- **Daïra layer:** wilaya → commune reflects the current 69-wilaya structure; daïra → commune membership comes from the pre-2025 structure regrouped under the new wilayas. Where the reform split a daïra across two wilayas, it appears under each — so the daïra count is **566**, not ~548.
+- **Daïra layer:** wilaya → commune reflects the current 69-wilaya structure; daïra → commune membership comes from the pre-2025 structure regrouped under the new wilayas. Where the reform split a daïra across two wilayas, it appears under each — so the daïra count is **558**, not ~548.
 - **No coordinates or GeoJSON**, deliberately for now. The only openly-licensed commune boundaries (geoBoundaries, CC BY-SA 2.0) carry no wilaya attribute, so a join must go through the commune name — and 97 of our communes share a name with another. Matching spatially first removes that ambiguity entirely, but it still covers only 74.5% of wilayas 01–48 and **0% of the eleven new wilayas**, because the upstream wilaya layer is the pre-2019 48-wilaya map. Measure it yourself with `python scripts/geo-feasibility.py`; reasoning in [docs/DECISIONS.md](docs/DECISIONS.md) ADR-020.
 - **Postal codes:** 48 of 1541 communes have `code_postal: null` (small communes missing from the reference data). Corrections welcome.
 - **Corrected, with citations:** 26 communes shipped a postal code and/or daïra belonging to a same-named commune in another wilaya — a name-collision artifact from the upstream corpus. Each correction is cited in [`data/raw/postal-corrections.json`](data/raw/postal-corrections.json) and enforced by the build. Shared postal codes fell from 38 to 17, and Alger, Oran, Annaba, El Tarf, Tissemsilt and Relizane now report the official daïra counts they previously contradicted. All 26 were then independently re-verified: 0 of 26 daira corrections were refuted. 10 rows remain, all postal-code-only (no id impact) — run `node scripts/audit-postal-attribution.mjs`. Reasoning in [docs/DECISIONS.md](docs/DECISIONS.md) ADR-018.
@@ -171,7 +171,7 @@ getCommunesOfWilaya(19).length; // → communes of Setif
 
 ### Is there a list of Algerian communes in Arabic?
 
-Yes — every one of the 69 wilayas, 566 daïras and 1541 communes carries `name.ar` alongside `name.fr` and `name.en`. Search works in Arabic too, including without diacritics:
+Yes — every one of the 69 wilayas, 558 daïras and 1541 communes carries `name.ar` alongside `name.fr` and `name.en`. Search works in Arabic too, including without diacritics:
 
 ```js
 import { search } from "algeria-wilayas-communes";

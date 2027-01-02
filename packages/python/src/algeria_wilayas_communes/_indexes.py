@@ -143,7 +143,7 @@ def wilayas_pre_reform() -> tuple[Wilaya, ...]:
 
     Only **wilaya attribution** is rewritten, which is what makes the 58 map a
     view rather than a second dataset: 59..69 are absent and their daira and
-    commune counts are re-aggregated onto the wilaya mère; the 566 daires and
+    commune counts are re-aggregated onto the wilaya mère; the 558 daires and
     1541 communes are unchanged, in the same order, with the same ids and the
     same postal codes. Daires are never merged.
 
@@ -185,7 +185,7 @@ def is_pre_reform_wilaya(code: int) -> bool:
 
 
 def all_dairas() -> tuple[Daira, ...]:
-    """The 566 daires, in document order.
+    """The 558 daires, in document order.
 
     Built from ``algeria.json`` rather than ``dairas.json``, because
     ``dairas.json`` has **no ``wilaya_ar`` field** while ``communes.json`` does

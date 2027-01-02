@@ -98,7 +98,7 @@ class TestRecordIdentity:
         # Guards against a bundle that loaded but returned nothing: two empty
         # lists compare equal, and the test above would pass while proving
         # nothing at all.
-        assert len(js_ids["dairas"]) == 566
+        assert len(js_ids["dairas"]) == 558
         assert len(js_ids["communes"]) == 1541
 
 

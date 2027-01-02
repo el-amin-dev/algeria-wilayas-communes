@@ -77,7 +77,7 @@ class TestV1Shapes:
 
     def test_counts(self) -> None:
         assert len(legacy.get_wilayas()) == 69
-        assert len(legacy.get_dairas()) == 566
+        assert len(legacy.get_dairas()) == 558
         assert len(legacy.get_communes()) == 1541
 
     def test_rows_are_plain_dicts(self) -> None:

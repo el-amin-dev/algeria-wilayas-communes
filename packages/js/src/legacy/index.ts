@@ -115,17 +115,17 @@ export function getWilayas(): WilayaFlat[] {
 }
 
 /**
- * The flat array of the 566 daïras, each carrying its wilaya.
+ * The flat array of the 558 daïras, each carrying its wilaya.
  *
  * Eight fields per row: there is **no `wilaya_ar`**, unlike the commune rows.
  * That asymmetry is a faithfully reproduced quirk of the published data, not a
  * bug in this layer — see `./types.ts` and `./project.ts`.
  *
- * @returns 566 {@link DairaFlat} rows in document order. Same reference every call.
+ * @returns 558 {@link DairaFlat} rows in document order. Same reference every call.
  *
  * @example
  * ```ts
- * getDairas().length;                                    // → 566
+ * getDairas().length;                                    // → 558
  * getDairas().filter((d) => d.wilaya_num === 19).length; // → 20   (Setif)
  * ```
  */

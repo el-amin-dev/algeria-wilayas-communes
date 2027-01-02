@@ -655,7 +655,7 @@ path. One at a time.
 
 **Context.** `data/algeria.json` inherited its trilingual names and postal codes from the
 community corpus `othmanus/algeria-cities`, joined on commune name. The ids contract already
-establishes why that is dangerous: 1541 communes carry only 1500 distinct French names, and 566
+establishes why that is dangerous: 1541 communes carry only 1500 distinct French names, and 558
 (wilaya, daira) pairs carry only 545 distinct daira names (`shared/contract/ids.md`). A
 name-keyed join against data that ambiguous does not fail loudly — it silently drags a
 homonym's wilaya, daira and postal code across together.
@@ -729,6 +729,10 @@ reporting the split.
 
 **What changed.** 591 → **566** daïras: 25 invented one-commune containers removed. Communes
 **unchanged at 1541** — nothing deleted, 25 records re-parented. Postal codes 1514 → **1493**.
+
+> The 566 above is the figure as of ADR-018. **ADR-024 later took it to 558**, by moving
+> fourteen communes into the wilaya the law puts them in — which collapsed eight daïra entries
+> that had only ever been split because of the misplacement.
 
 The most telling number: **shared postal codes fell from 38 to 17.** More than half of what this
 dataset documented as "codes shared by several communes" was not a feature of Algerian postal
@@ -1060,6 +1064,77 @@ doubt, and is silent on which integer the decree assigns to that pair.
 sessions against a 11/11 agreement between heuristics. That bar was right, and it was finally met
 the only way it could be: by fetching the *Journal Officiel* itself rather than reading about it.
 **A secondary source is not evidence about a legal instrument that is published for free.**
+
+---
+
+## ADR-024 — Fourteen communes sat in the wrong wilaya, and every count said otherwise
+
+**Status:** accepted · **Date:** 2027-01-02 · **Supersedes nothing; completes ADR-023**
+
+**Context.** ADR-023 corrected the *numbers* attached to the eleven new wilayas. It explicitly
+found that every (name → commune set) pairing was already right, on the evidence that all eleven
+commune counts matched their name exactly and summed to the published 108. That evidence was
+sound for what it tested and blind to what it did not.
+
+Reading Loi 26-06's article lists **by name** against the shipped data showed fourteen communes in
+the wrong wilaya, in two swaps:
+
+Stated one wilaya at a time, because this table is about commune membership and **nothing here
+is a claim about which wilaya any new wilaya was carved from** (ADR-005 still stands; the
+resolvers still throw). Each line lists the communes the cited article places in that wilaya and
+which the package held somewhere else:
+
+- **28 M'Sila**, art. 32 — Maadid, M'tarfa, Sidi Hadjeres, Maarif
+- **68 Bou Saâda**, art. 52 bis 19 — Djebel Messaad, El Houamed, Khoubana, M'cif
+- **32 El Bayadh**, art. 36 — Brezina, Ghassoul, Cheguig
+- **69 El Abiodh Sidi Cheikh**, art. 52 bis 20 — Aïn El Orak, El Bnoud, El Meharra
+
+**Why nothing caught it.** Both swaps are *perfectly balanced*. Four communes left 28 and four
+arrived; three left 32 and three arrived. So every count this repository asserts stayed correct:
+each wilaya held exactly the number its article states (24, 15, 23, 7), the national total stayed
+1541, `shared/validate.py` reported "all counts consistent", and the build's own integrity
+assertions passed. **Cardinality cannot detect a permutation.** Neither can a checksum over a
+dataset that is itself the thing in question.
+
+This is the same failure as ADR-023 one level down, and it has the same shape: a check that
+compares the data to *itself* proves internal consistency and nothing about correctness. ADR-022
+made documented counts build outputs; that stops prose from drifting from data, and is silent when
+the data is wrong. The only test that could find this was the one nobody had written — comparing
+each wilaya's commune **names** against the list in the law.
+
+**Decision.**
+
+1. The moves are recorded in `data/raw/commune-membership-corrections.json`, one row per commune,
+   each citing the article and item number that places it. The ledger is the spec; the data is
+   state; `scripts/apply-membership.mjs` reconciles them and `--check` fails if they disagree —
+   the same pattern as ADR-018's corrections and ADR-023's renumbering.
+2. The script gates the ledger as balanced *before* it writes, and asserts each affected wilaya's
+   post-move count against the figure stated in its own article *after*. Both gates earned their
+   keep during development: the post-condition caught a stale-index bug that duplicated three
+   communes while keeping the total plausible at 1545.
+3. **The daïra count becomes 558, from 566.** This is a consequence, not a decision. Loi 26-06
+   defines wilaya → commune and says nothing about daïras; this project's daïra layer comes from
+   the pre-2025 structure, so each commune carries its daïra name with it. A daïra is counted once
+   per wilaya it has communes in. Eight entries were being double-counted *because* of the
+   misplacement — daïras Khoubana, Djebel Messaad, Ouled Derradj, Chellal, Aïn El Hadjel, Brezina,
+   Rogassa, Labiodh Sidi Cheikh and Chellala straddled a boundary they never actually straddled.
+   Once every commune is where the law puts it, those collapse and 558 remains, over the same 545
+   distinct names. For reference, `geoalgeria` gives the official post-reform count as 564.
+4. **Transliteration differences are out of scope and deliberately left.** After the moves, the
+   remaining gap to the law is thirteen spellings — `Bouti Sayah`/`Bouti Sayeh`,
+   `Hammam Dhalaa`/`Hammam Dalaa`, `Aïn El Meleh`/`Ain El Melh`, `El Meharra`/`El Mehara` and so
+   on. Every commune id derives from its French name, so changing a spelling changes an id, and
+   ADR-014 fixed ids as a published contract. The house transliteration is internally consistent;
+   the law's is not always (it prints `Sidi Amar` in art. 36 and `Sidi Ameur` in art. 52 bis 19 for
+   what 1984's text called `Sidi Ameur` in both). **Candidate v4 data break; needs its own ADR.**
+   One inconsistency is worth naming now: wilaya 69 is `El Abiodh Sidi Cheikh` while its own
+   chef-lieu commune is `Labiodh Sidi Cheikh`.
+
+**Consequences.** A second breaking data change in the same release, which is why v3.0.0 carries
+both. Anyone who joined on `(wilaya, commune)` for these four wilayas had fourteen rows wrong and
+no way to know. The lesson is narrow and worth stating plainly: **this project's data was
+validated for consistency and never, until now, against the text it claims to encode.** Counts
+agreeing with counts is not verification. Reading the law is.
 
 ---
 

@@ -128,24 +128,24 @@ export function getWilayas(opts?: AsOfOptions): readonly Wilaya[] {
  * record carries its parent as `wilaya: WilayaCode` — join with
  * {@link getWilaya} rather than expecting a denormalized name.
  *
- * @param opts - Optional. `{ asOf: "58" }` returns the same **566** daïras —
+ * @param opts - Optional. `{ asOf: "58" }` returns the same **558** daïras —
  *   never merged, never dropped — with the `wilaya` attribution of every daïra
  *   under `59`..`69` rewritten to its mère. Merging two same-named daïras under
  *   one mère would assert they are the same daïra, which the dataset does not
- *   claim; there are 566 daïras over only 545 distinct names. `id` never
+ *   claim; there are 558 daïras over only 545 distinct names. `id` never
  *   changes across `asOf`.
- * @returns All 566 daïras. Frozen, never copied.
+ * @returns All 558 daïras. Frozen, never copied.
  * @throws {ReformMappingUnavailableError} for `asOf: "58"` only, while
  *   `REFORM.mappingComplete` is `false`.
  *
  * @example
  * ```ts
- * getDairas().length;                                    // → 566
+ * getDairas().length;                                    // → 558
  * getDairas().filter((d) => d.wilaya === 19).length;     // → 20   (Setif)
  * getDairas().find((d) => d.id === "19-ain-azel")?.name.fr; // → "Ain Azel"
  *
  * if (REFORM.mappingComplete) {
- *   getDairas({ asOf: "58" }).length;                    // → 566  — still 566
+ *   getDairas({ asOf: "58" }).length;                    // → 558  — still 558
  * }
  * ```
  *
@@ -231,7 +231,7 @@ export function getWilaya(code: WilayaCode, opts?: AsOfOptions): Wilaya | undefi
  * One daïra by its library-assigned id.
  *
  * The id **is** the composite `(wilaya, slug)` key — there are only 545 distinct
- * daïra names for 566 daïras, so the wilaya prefix is part of the identity, not
+ * daïra names for 558 daïras, so the wilaya prefix is part of the identity, not
  * decoration. It is passed as one string because that is how it is stored and
  * how it arrives back from a database column; there is no key to assemble at the
  * call site.
@@ -421,7 +421,7 @@ export function getCommunesOfWilaya(code: WilayaCode): readonly Commune[] {
  *
  * @param code - A wilaya code, `1`..`69`.
  * @returns The wilaya's daïras, or an empty array. Never `undefined`. The union
- *   over all 69 codes is exactly 566 daïras.
+ *   over all 69 codes is exactly 558 daïras.
  *
  * @example
  * ```ts

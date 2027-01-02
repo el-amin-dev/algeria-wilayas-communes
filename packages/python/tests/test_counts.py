@@ -121,7 +121,7 @@ def test_commune_wilaya_name_pairs_are_unique(ground_truth: dict[str, Any]) -> N
 
 
 def test_daira_wilaya_name_pairs_are_unique(ground_truth: dict[str, Any]) -> None:
-    """566 pairs, 545 distinct names.
+    """558 pairs, 545 distinct names.
 
     A daira split by the 2026 reform appears under every wilaya it now spans,
     which is why the two numbers differ and why a daira id carries its wilaya.
@@ -148,7 +148,7 @@ def test_duplicated_commune_names_by_wilaya(ground_truth: dict[str, Any]) -> Non
 def test_arabic_names_are_present_everywhere() -> None:
     """Every commune has a non-empty ``nom_ar``.
 
-    Search indexes the Arabic layer for all 2176 records. A blank name would
+    Search indexes the Arabic layer for all 2168 records. A blank name would
     normalize to the empty key and quietly make that record unreachable in
     Arabic while every count still looked right.
     """
@@ -157,10 +157,10 @@ def test_arabic_names_are_present_everywhere() -> None:
 
 
 def test_english_differs_from_french_exactly_once(ground_truth: dict[str, Any]) -> None:
-    """One exonym in 2176 records: wilaya 16, Alger -> Algiers.
+    """One exonym in 2168 records: wilaya 16, Alger -> Algiers.
 
     This is why the search index has no third ``en`` key layer — a full layer
-    would add 2176 keys to serve one record. If a second exonym is ever added,
+    would add 2168 keys to serve one record. If a second exonym is ever added,
     the one-entry override table stops being the right design and this fails.
     """
     differing = (

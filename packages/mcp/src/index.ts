@@ -20,7 +20,7 @@
  *
  * **Every response says how many records it found and carries its provenance.**
  * A bare JSON blob invites a model to pad a short answer. An explicit
- * "3 of 1541, data 2.0.0, Loi 26-06" is harder to talk past.
+ * "3 of 1541, data 3.0.0, Loi 26-06" is harder to talk past.
  *
  * It is its own package, not a bin on `algeria-wilayas-communes`, because that
  * package's zero-runtime-dependency guarantee is a headline property and the

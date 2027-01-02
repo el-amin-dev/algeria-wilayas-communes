@@ -259,7 +259,7 @@ export function AddressPicker() {
 
 ### 2. Arabic names, right-to-left, and searching in Arabic
 
-`name.ar` is present and non-empty for all 1541 communes, all 566 daïras and all 69 wilayas, so an Arabic UI needs no fallback table.
+`name.ar` is present and non-empty for all 1541 communes, all 558 daïras and all 69 wilayas, so an Arabic UI needs no fallback table.
 
 ```tsx
 "use client";
@@ -420,7 +420,7 @@ sqlite.transaction(() => {
 })();
 
 const count = (t: string) => sqlite.prepare(`SELECT count(*) AS n FROM ${t}`).get() as { n: number };
-console.log(count("wilayas").n, count("dairas").n, count("communes").n); // → 69 566 1541
+console.log(count("wilayas").n, count("dairas").n, count("communes").n); // → 69 558 1541
 ```
 
 Insert parents first: the commune rows carry foreign keys to both `wilayas.code` and `dairas.id`.
@@ -688,7 +688,7 @@ could not be established it reads `—`. Versions are the latest published at th
 
 | package | wilayas | daïras | communes | Arabic names | postal codes | types | runtime deps | browser / edge | provenance published | licence |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **algeria-wilayas-communes** (this) | **69** | 566 † | 1541 | ar + fr + en, all levels | 1493 of 1541, 48 documented `null` | yes | none | yes | yes — three exported constants + `sources` | CC0-1.0 |
+| **algeria-wilayas-communes** (this) | **69** | 558 † | 1541 | ar + fr + en, all levels | 1493 of 1541, 48 documented `null` | yes | none | yes | yes — three exported constants + `sources` | CC0-1.0 |
 | `geoalgeria` 2.0.0 | 69 | 556, `name_fr` only | 1541 | wilayas + communes; none on daïras | 1405 of 1541 | yes | none | no — `index.js` calls `fs.readFileSync` | yes — `dataset-metadata.json`, `dateModified` 2026-08-21 | MIT |
 | `algeria-locations` 1.0.6 | 58 | 548 | 1468 | yes, all levels | 1468 of 1468 | no | none | yes | no | ISC |
 | `algeria-wilayas` 1.0.1 | 58 | 548 | 1541 | yes, all levels | none | yes | none | yes | no | MIT |
@@ -697,12 +697,17 @@ could not be established it reads `—`. Versions are the latest published at th
 | `dz-communes` 1.0.1 | 48 | none | 1541 | none | 1541 of 1541 | no | none | yes | no | MIT |
 | `othmanus/algeria-cities` (GitHub) | 58 | 548, denormalized | 1541 | yes | separate file, keyed by commune | n/a | n/a | n/a | prose claim, no date | none declared |
 
-**† The daïra count is not comparable across rows, and 566 is not a claim about the official
+**† The daïra count is not comparable across rows, and 558 is not a claim about the official
 total.** Daïra→commune membership in this dataset comes from the pre-2025 structure, regrouped under
 the 69 new wilayas, so a daïra that the reform split across two wilayas appears under each one it
-touches. That is what `note_daira` in `data/algeria.json` records, and it is why the figure is 566
-over only 545 distinct names. `geoalgeria` states the post-reform official count as 564 and ships
-556. Read the column as "does this dataset model daïras at all", not as a scoreboard.
+touches. That is what `note_daira` in `data/algeria.json` records, and it is why the figure is 558
+over only 545 distinct names — eleven names genuinely sit under more than one wilaya, some because
+the reform split a daïra and some because two unrelated places share a name (`Mansourah` is four
+different daïras). Until v3 the figure was 566, inflated by eight entries that were split across a
+wilaya boundary only because fourteen communes sat in the wrong wilaya; correcting them against the
+Journal Officiel (ADR-024) collapsed those eight into four. `geoalgeria` states the post-reform
+official count as 564 and ships 556. Read the column as "does this dataset model daïras at all",
+not as a scoreboard.
 
 Two rows worth reading twice. `geoalgeria` is the only other package here carrying the 69-wilaya
 map, and it publishes a dated provenance file — if you do not need a browser build it is a real

@@ -1,15 +1,15 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`dataset fingerprint > COMMUNES fingerprint is unchanged 1`] = `"a96eba5d0d0b34dd4de02492a3610ffbb9313d7b2075256347753bc866cfa805"`;
+exports[`dataset fingerprint > COMMUNES fingerprint is unchanged 1`] = `"c5a4f47c6c6a9e88282d982c21376cf0afdf72eeb873a69da9c33b829e87177d"`;
 
-exports[`dataset fingerprint > DAIRAS fingerprint is unchanged 1`] = `"da4d0f86472f53e95605842d842c473f0e0254a88eec639233efc7a125dff911"`;
+exports[`dataset fingerprint > DAIRAS fingerprint is unchanged 1`] = `"b134226b317eaee066821f8cddfb3cc581d535f4edc732582e92fccf7d117895"`;
 
-exports[`dataset fingerprint > WILAYAS fingerprint is unchanged 1`] = `"4b5d0defa0fcf8aa2ba33246ef3faa847d7c54b0d75e2d2db6ed886ef4f066a8"`;
+exports[`dataset fingerprint > WILAYAS fingerprint is unchanged 1`] = `"d3b754b595cfbe03cbb67829aba928efbcb71f0e10ec7bd696b7633747595cb2"`;
 
 exports[`dataset summary > dataset summary is unchanged 1`] = `
 {
   "communes": 1541,
-  "dairas": 566,
+  "dairas": 558,
   "distinctPostalCodes": 1476,
   "missing": [
     "04-souk-naamane-ouled-zouai",
@@ -34,7 +34,6 @@ exports[`dataset summary > dataset summary is unchanged 1`] = `
     "26-tablat-mezerana",
     "27-bouguirat-safsaf",
     "27-mesra-mansourah",
-    "28-khoubana-el-houamed",
     "29-ain-fares-ain-fares",
     "29-mohammadia-mohammadia",
     "29-tizi-tizi",
@@ -59,6 +58,7 @@ exports[`dataset summary > dataset summary is unchanged 1`] = `
     "48-ammi-moussa-el-ouldja",
     "48-thenia-souk-el-had",
     "67-chahbounia-bouaiche",
+    "68-khoubana-el-houamed",
     "68-sidi-ameur-sidi-ameur",
   ],
   "missingPostalCode": 48,

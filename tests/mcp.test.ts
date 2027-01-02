@@ -186,7 +186,7 @@ describe.skipIf(!HAS_SERVER)("the MCP server", () => {
         ["get_algeria_reform_info", {}],
       ] as const) {
         const { text } = await session((rpc) => call(rpc, name, args));
-        expect(text, name).toContain("data 2.0.0");
+        expect(text, name).toContain("data 3.0.0");
         expect(text, name).toContain("Loi 26-06");
       }
     });

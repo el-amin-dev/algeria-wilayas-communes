@@ -75,8 +75,8 @@ describe("/wilayas matches the root", () => {
 });
 
 describe("/dairas matches the root", () => {
-  it("getDairas() returns the same 566 records", () => {
-    expect(dairasEntry.getDairas()).toHaveLength(566);
+  it("getDairas() returns the same 558 records", () => {
+    expect(dairasEntry.getDairas()).toHaveLength(558);
     expect(dairasEntry.getDairas()).toEqual(root.getDairas());
   });
 

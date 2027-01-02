@@ -242,7 +242,7 @@ export interface Country {
  * ```ts
  * const dz = getAll();
  * dz.nb_wilayas;                 // → 69
- * dz.nb_dairas;                  // → 566
+ * dz.nb_dairas;                  // → 558
  * dz.nb_communes;                // → 1541
  * dz.codes_postaux_manquants;    // → 27      (a number in v2; `unknown` in v1)
  * dz.wilayas[18]?.nom_fr;        // → "Setif"

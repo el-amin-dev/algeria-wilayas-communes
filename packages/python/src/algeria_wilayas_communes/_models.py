@@ -35,7 +35,7 @@ __all__ = ["Commune", "Daira", "DairaSubtree", "Name", "Wilaya", "WilayaTree"]
 #   dataclasses in Python 3.10 and this package supports 3.9.
 #
 #   The memory it costs to go without is BOUNDED: the model projects
-#   69 + 566 + 1541 = 2176 records, not millions, so a __dict__ per instance is
+#   69 + 558 + 1541 = 2168 records, not millions, so a __dict__ per instance is
 #   a few hundred KB - noise next to the parsed JSON already resident. The
 #   install-base cost of dropping 3.9 is NOT bounded; it is every user on a
 #   distro Python (Debian 11, RHEL 9, a long tail of Docker images).
@@ -48,7 +48,7 @@ __all__ = ["Commune", "Daira", "DairaSubtree", "Name", "Wilaya", "WilayaTree"]
 class Name:
     """A place name in the three languages the dataset carries.
 
-    ``en`` equals ``fr`` for all but one record in 2176: wilaya 16, ``Alger`` /
+    ``en`` equals ``fr`` for all but one record in 2168: wilaya 16, ``Alger`` /
     ``Algiers``. That is not an oversight - Algerian place names are generally
     not exonymized in English.
 
@@ -107,7 +107,7 @@ class Daira:
     """A daira - the level between a wilaya and its communes.
 
     A daira split by the 2026 reform appears under more than one wilaya, which
-    is why there are 566 (wilaya, daira) pairs for only 545 distinct names.
+    is why there are 558 (wilaya, daira) pairs for only 545 distinct names.
 
     Example:
         >>> from algeria_wilayas_communes import get_daira
@@ -173,7 +173,7 @@ class DairaSubtree:
 
     Separate from :class:`Daira` on purpose. ``Daira`` is a flat record and
     carries ``commune_count``; this carries the communes themselves. Collapsing
-    the two would mean every flat ``get_dairas()`` call paid to build 566
+    the two would mean every flat ``get_dairas()`` call paid to build 558
     commune tuples nobody asked for.
     """
 

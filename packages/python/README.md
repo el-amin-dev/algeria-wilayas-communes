@@ -1,6 +1,6 @@
 # algeria-wilayas-communes
 
-Algeria's administrative divisions as a zero-dependency Python package — **69 wilayas**, **566 daïras**, **1541 communes** with **Arabic / French / English** names and **postal codes**.
+Algeria's administrative divisions as a zero-dependency Python package — **69 wilayas**, **558 daïras**, **1541 communes** with **Arabic / French / English** names and **postal codes**.
 
 [![PyPI](https://img.shields.io/pypi/v/algeria-wilayas-communes)](https://pypi.org/project/algeria-wilayas-communes/)
 ![Python](https://img.shields.io/badge/python-3.9--3.13-blue)
@@ -182,7 +182,7 @@ Measured against v1's `find_commune` on CPython 3.9.25:
 | `"ain"` | 40 µs | 117 µs |
 | `"a"` | 36 µs | 340 µs |
 
-**`search("bej")` is slower than v1**, and that row is here on purpose. v2 scans 4352 keys across 2176 records in two scripts, then ranks, dedupes and resolves parents; v1 scanned 1541 French names with `in`. On a three-letter query that reaches the substring tier and matches little, v1's smaller job wins. On anything that matches broadly, v2 wins by 3–9x. Pick the trade knowingly.
+**`search("bej")` is slower than v1**, and that row is here on purpose. v2 scans 4336 keys across 2168 records in two scripts, then ranks, dedupes and resolves parents; v1 scanned 1541 French names with `in`. On a three-letter query that reaches the substring tier and matches little, v1's smaller job wins. On anything that matches broadly, v2 wins by 3–9x. Pick the trade knowingly.
 
 ### Guards
 
@@ -316,7 +316,7 @@ from geo.models import Commune, Daira, Wilaya
 
 
 class Command(BaseCommand):
-    help = "Seed 69 wilayas, 566 daïras and 1541 communes."
+    help = "Seed 69 wilayas, 558 daïras and 1541 communes."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -370,7 +370,7 @@ class Command(BaseCommand):
 
 ```console
 $ ./manage.py seed_geo
-data 2.0.0: 69 wilayas, 566 daïras, 1541 communes
+data 3.0.0: 69 wilayas, 558 daïras, 1541 communes
 ```
 
 `update_conflicts=True` needs **Django 4.1+** and makes the command idempotent: run it again after a data release and it upserts instead of failing on the primary key. Because `c.wilaya` and `c.daira` are already the parent ids, `wilaya_id=` / `daira_id=` assign the foreign keys with no extra query.
@@ -760,7 +760,7 @@ def test_dataset_is_the_one_we_reviewed():
     assert DATA_VERSION == "3.0.0"
     assert SOURCE_LAW == "Loi 26-06 du 4 avril 2026, JO n°25; décret présidentiel 26-206 du 25 mai 2026, JO n°40"
     assert LAST_VERIFIED == "2027-01-02"
-    assert (WILAYA_COUNT, DAIRA_COUNT, COMMUNE_COUNT) == (69, 566, 1541)
+    assert (WILAYA_COUNT, DAIRA_COUNT, COMMUNE_COUNT) == (69, 558, 1541)
     assert POSTAL_CODE_COUNT == 1493
     assert MISSING_POSTAL_CODE_COUNT == len(COMMUNES_MISSING_POSTAL_CODE) == 48
 ```
@@ -973,9 +973,9 @@ No scoring, no comparison table against packages whose current releases have not
 | | |
 |---|---|
 | Wilayas | 69 — the post-*Loi 26-06* map |
-| Daïras | 566, as a first-class layer with its own records |
+| Daïras | 558, as a first-class layer with its own records |
 | Communes | 1541 |
-| Names | Arabic, French and English, non-empty for all 2176 records |
+| Names | Arabic, French and English, non-empty for all 2168 records |
 | Postal codes | 1493 of 1541; the other 48 are `None` and published as a list |
 | Type hints | `py.typed` in the wheel; clean under `mypy --strict` |
 | Runtime dependencies | none |

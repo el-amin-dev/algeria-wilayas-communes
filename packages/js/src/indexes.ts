@@ -217,10 +217,10 @@ let dairaIndex: Map<string, Daira> | undefined;
  * Daïra id (`"19-ain-azel"`) → daïra.
  *
  * The id already *is* the composite `(wilaya, slug)` key — there are only 545
- * distinct daïra names for 566 daïras, which is precisely why the wilaya prefix
+ * distinct daïra names for 558 daïras, which is precisely why the wilaya prefix
  * is baked into the id rather than left to the caller to assemble.
  *
- * @returns The 566-entry daïra index.
+ * @returns The 558-entry daïra index.
  */
 export function dairaIdx(): Map<string, Daira> {
   if (dairaIndex === undefined) {
@@ -331,7 +331,7 @@ let dairasOfWilayaIndex: Map<WilayaCode, readonly Daira[]> | undefined;
 /**
  * `WilayaCode` → every daïra of that wilaya, in dataset order.
  *
- * @returns The 69-entry grouping; the union over all codes is 566 daïras.
+ * @returns The 69-entry grouping; the union over all codes is 558 daïras.
  */
 export function dairasOfWilayaIdx(): Map<WilayaCode, readonly Daira[]> {
   if (dairasOfWilayaIndex === undefined) {
@@ -379,7 +379,7 @@ let treeCache: Map<WilayaCode, WilayaTree> | undefined;
  *
  * Deliberately not a single 69-wilaya tree built in one pass: `byWilaya(19)` is
  * a request for Setif, and materializing the other 68 subtrees to answer it
- * would allocate 566 daïra wrappers and 1541 commune references nobody asked
+ * would allocate 558 daïra wrappers and 1541 commune references nobody asked
  * for. The cache is keyed per wilaya, so the second call for the same code is a
  * `Map` hit.
  *

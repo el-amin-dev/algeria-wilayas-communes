@@ -80,14 +80,14 @@ def get_wilayas(*, as_of: str = "69") -> tuple[Wilaya, ...]:
 
 
 def get_dairas() -> tuple[Daira, ...]:
-    """All 566 daires, in document order.
+    """All 558 daires, in document order.
 
-    566 pairs carry only 545 distinct names, because a daira split by the 2026
+    558 pairs carry only 545 distinct names, because a daira split by the 2026
     reform appears under each wilaya it now spans.
 
     Example:
         >>> len(get_dairas())
-        566
+        558
     """
     return _indexes.all_dairas()
 

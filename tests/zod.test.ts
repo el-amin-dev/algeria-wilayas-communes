@@ -1,7 +1,7 @@
 /**
  * The `/zod` schemas, exercised against the real dataset rather than fixtures.
  *
- * The round-trip cases are the point: parsing all 1541 communes, 566 daïras and
+ * The round-trip cases are the point: parsing all 1541 communes, 558 daïras and
  * 69 wilayas through their schemas is what proves the schema and the API have
  * not drifted apart. A hand-written fixture would keep passing after the data
  * shape changed underneath it.
@@ -75,7 +75,7 @@ describe("record schemas round-trip the whole dataset", () => {
     expect(nulls.every((c) => communeSchema.safeParse(c).success)).toBe(true);
   });
 
-  it("all 566 daïras parse", () => {
+  it("all 558 daïras parse", () => {
     expect(getDairas().filter((d) => !dairaSchema.safeParse(d).success)).toEqual([]);
   });
 

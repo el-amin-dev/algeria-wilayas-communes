@@ -6,7 +6,7 @@
   "lastVerified": "2027-01-02",
   "counts": {
     "wilayas": 69,
-    "dairas": 566,
+    "dairas": 558,
     "communes": 1541
   },
   "postal": {
@@ -18,6 +18,9 @@
     "sharedCodes": 17,
     "communesSharingACode": 34,
     "maxCommunesPerCode": 2
+  },
+  "records": {
+    "total": 2168
   },
   "corrections": {
     "total": 26,

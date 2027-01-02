@@ -126,9 +126,9 @@ describe("the exported API surface", () => {
 // ── Counts, through the public accessors ────────────────────────────────────
 
 describe("bulk accessors", () => {
-  it("returns 69 wilayas, 566 daïras and 1541 communes", () => {
+  it("returns 69 wilayas, 558 daïras and 1541 communes", () => {
     expect(getWilayas()).toHaveLength(69);
-    expect(getDairas()).toHaveLength(566);
+    expect(getDairas()).toHaveLength(558);
     expect(getCommunes()).toHaveLength(1541);
   });
 
@@ -149,7 +149,7 @@ describe("bulk accessors", () => {
 
   it("sums the denormalized counters back to the record counts", () => {
     expect(getWilayas().reduce((n, w) => n + w.communeCount, 0)).toBe(1541);
-    expect(getWilayas().reduce((n, w) => n + w.dairaCount, 0)).toBe(566);
+    expect(getWilayas().reduce((n, w) => n + w.dairaCount, 0)).toBe(558);
     expect(getDairas().reduce((n, d) => n + d.communeCount, 0)).toBe(1541);
   });
 });
@@ -298,7 +298,7 @@ describe("record shapes, anchored on real records", () => {
     const setif = getWilayas().find((w) => w.code === 19);
     expect(setif?.name.fr).toBe("Setif");
     expect(setif?.name.ar).toBe("سطيف");
-    // `en` equals `fr` here, as it does for 2200 of the 2176 records.
+    // `en` equals `fr` here, as it does for 2200 of the 2168 records.
     expect(setif?.name.en).toBe("Setif");
     expect(setif?.dairaCount).toBe(20);
     expect(setif?.communeCount).toBe(60);
@@ -448,7 +448,7 @@ describe("the size constants", () => {
     // cross-language fixture proves the records agree; this proves the numbers
     // a consumer reads without touching a record agree too.
     expect(api.WILAYA_COUNT).toBe(69);
-    expect(api.DAIRA_COUNT).toBe(566);
+    expect(api.DAIRA_COUNT).toBe(558);
     expect(api.COMMUNE_COUNT).toBe(1541);
     expect(api.POSTAL_CODE_COUNT).toBe(1493);
     expect(api.MISSING_POSTAL_CODE_COUNT).toBe(48);

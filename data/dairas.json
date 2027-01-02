@@ -1,5 +1,5 @@
 {
-  "nb_dairas": 566,
+  "nb_dairas": 558,
   "dairas": [
     {
       "wilaya_num": 1,
@@ -3039,7 +3039,7 @@
       "nom_ar": "شلال",
       "nom_fr": "Chellal",
       "nom_en": "Chellal",
-      "nb_communes": 3
+      "nb_communes": 4
     },
     {
       "wilaya_num": 28,
@@ -3069,17 +3069,7 @@
       "nom_ar": "عين الحجل",
       "nom_fr": "Ain El Hadjel",
       "nom_en": "Ain El Hadjel",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 28,
-      "wilaya_code": "28",
-      "wilaya_fr": "M'Sila",
-      "wilaya_en": "M'Sila",
-      "nom_ar": "جبل مساعد",
-      "nom_fr": "Djebel Messaad",
-      "nom_en": "Djebel Messaad",
-      "nb_communes": 1
+      "nb_communes": 2
     },
     {
       "wilaya_num": 28,
@@ -3109,17 +3099,7 @@
       "nom_ar": "أولاد دراج",
       "nom_fr": "Ouled Derradj",
       "nom_en": "Ouled Derradj",
-      "nb_communes": 3
-    },
-    {
-      "wilaya_num": 28,
-      "wilaya_code": "28",
-      "wilaya_fr": "M'Sila",
-      "wilaya_en": "M'Sila",
-      "nom_ar": "خبانة",
-      "nom_fr": "Khoubana",
-      "nom_en": "Khoubana",
-      "nb_communes": 3
+      "nb_communes": 5
     },
     {
       "wilaya_num": 29,
@@ -3426,20 +3406,10 @@
       "wilaya_code": "32",
       "wilaya_fr": "El Bayadh",
       "wilaya_en": "El Bayadh",
-      "nom_ar": "الأبيض سيدي الشيخ",
-      "nom_fr": "Labiodh Sidi Cheikh",
-      "nom_en": "Labiodh Sidi Cheikh",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 32,
-      "wilaya_code": "32",
-      "wilaya_fr": "El Bayadh",
-      "wilaya_en": "El Bayadh",
       "nom_ar": "بريزينة",
       "nom_fr": "Brezina",
       "nom_en": "Brezina",
-      "nb_communes": 1
+      "nb_communes": 3
     },
     {
       "wilaya_num": 32,
@@ -3489,17 +3459,7 @@
       "nom_ar": "رقاصة",
       "nom_fr": "Rogassa",
       "nom_en": "Rogassa",
-      "nb_communes": 2
-    },
-    {
-      "wilaya_num": 32,
-      "wilaya_code": "32",
-      "wilaya_fr": "El Bayadh",
-      "wilaya_en": "El Bayadh",
-      "nom_ar": "شلالة",
-      "nom_fr": "Chellala",
-      "nom_en": "Chellala",
-      "nb_communes": 1
+      "nb_communes": 3
     },
     {
       "wilaya_num": 33,
@@ -5506,16 +5466,6 @@
       "wilaya_code": "68",
       "wilaya_fr": "Bou Saada",
       "wilaya_en": "Bou Saada",
-      "nom_ar": "عين الحجل",
-      "nom_fr": "Ain El Hadjel",
-      "nom_en": "Ain El Hadjel",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 68,
-      "wilaya_code": "68",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
       "nom_ar": "بوسعادة",
       "nom_fr": "Bousaada",
       "nom_en": "Bousaada",
@@ -5589,16 +5539,6 @@
       "nom_ar": "جبل مساعد",
       "nom_fr": "Djebel Messaad",
       "nom_en": "Djebel Messaad",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 68,
-      "wilaya_code": "68",
-      "wilaya_fr": "Bou Saada",
-      "wilaya_en": "Bou Saada",
-      "nom_ar": "أولاد دراج",
-      "nom_fr": "Ouled Derradj",
-      "nom_en": "Ouled Derradj",
       "nb_communes": 2
     },
     {
@@ -5606,20 +5546,10 @@
       "wilaya_code": "68",
       "wilaya_fr": "Bou Saada",
       "wilaya_en": "Bou Saada",
-      "nom_ar": "شلال",
-      "nom_fr": "Chellal",
-      "nom_en": "Chellal",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 69,
-      "wilaya_code": "69",
-      "wilaya_fr": "El Abiodh Sidi Cheikh",
-      "wilaya_en": "El Abiodh Sidi Cheikh",
-      "nom_ar": "بريزينة",
-      "nom_fr": "Brezina",
-      "nom_en": "Brezina",
-      "nb_communes": 2
+      "nom_ar": "خبانة",
+      "nom_fr": "Khoubana",
+      "nom_en": "Khoubana",
+      "nb_communes": 3
     },
     {
       "wilaya_num": 69,
@@ -5629,7 +5559,7 @@
       "nom_ar": "الأبيض سيدي الشيخ",
       "nom_fr": "Labiodh Sidi Cheikh",
       "nom_en": "Labiodh Sidi Cheikh",
-      "nb_communes": 2
+      "nb_communes": 4
     },
     {
       "wilaya_num": 69,
@@ -5646,20 +5576,10 @@
       "wilaya_code": "69",
       "wilaya_fr": "El Abiodh Sidi Cheikh",
       "wilaya_en": "El Abiodh Sidi Cheikh",
-      "nom_ar": "رقاصة",
-      "nom_fr": "Rogassa",
-      "nom_en": "Rogassa",
-      "nb_communes": 1
-    },
-    {
-      "wilaya_num": 69,
-      "wilaya_code": "69",
-      "wilaya_fr": "El Abiodh Sidi Cheikh",
-      "wilaya_en": "El Abiodh Sidi Cheikh",
       "nom_ar": "شلالة",
       "nom_fr": "Chellala",
       "nom_en": "Chellala",
-      "nb_communes": 1
+      "nb_communes": 2
     }
   ]
 }

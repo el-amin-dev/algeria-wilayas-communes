@@ -1,0 +1,43 @@
+{
+  "$comment": "Fourteen communes were assigned to the wrong wilaya, in two perfectly balanced swaps that no count-based check could detect: 28 M'Sila <-> 68 Bou Saada (4 for 4) and 32 El Bayadh <-> 69 El Abiodh Sidi Cheikh (3 for 3). Each row cites the article of Loi 26-06 that lists the commune, and the article it was wrongly placed under. Applied by scripts/apply-membership.mjs. See docs/DECISIONS.md ADR-024.",
+  "source": "Loi n° 26-06 du 16 Chaoual 1447 correspondant au 4 avril 2026, modifiant et complétant la loi n° 84-09 du 4 février 1984 relative au découpage territorial du pays — Journal Officiel n° 25 du 5 avril 2026, articles 2 et 3",
+  "sourceUrl": "https://www.joradp.dz/FTP/jo-francais/2026/F2026025.pdf",
+  "retrieved": "2027-01-02",
+  "extract": "data/raw/jo/jo25-loi-26-06-art3-nouvelles-wilayas.txt",
+  "confidence": "confirmed",
+  "articleMap": {
+    "$comment": "In Loi 84-09 a wilaya's article number is its code + 4. Loi 26-06 art. 2 restates the ten amended mother articles; its art. 3 appends 52 bis 10..20 for the eleven new wilayas, in the order decret 26-206 then numbers 59..69.",
+    "art. 32": 28,
+    "art. 36": 32,
+    "art. 52 bis 19": 68,
+    "art. 52 bis 20": 69
+  },
+  "moves": [
+    { "commune": "Djebel Messaad", "from": 28, "to": 68, "article": "art. 52 bis 19", "item": 20 },
+    { "commune": "El Houamed",     "from": 28, "to": 68, "article": "art. 52 bis 19", "item": 11 },
+    { "commune": "Khoubana",       "from": 28, "to": 68, "article": "art. 52 bis 19", "item": 2 },
+    { "commune": "M'cif",          "from": 28, "to": 68, "article": "art. 52 bis 19", "item": 3 },
+
+    { "commune": "Maadid",         "from": 68, "to": 28, "article": "art. 32", "item": 2 },
+    { "commune": "M'tarfa",        "from": 68, "to": 28, "article": "art. 32", "item": 6 },
+    { "commune": "Sidi Hadjeres",  "from": 68, "to": 28, "article": "art. 32", "item": 16 },
+    { "commune": "Maarif",         "from": 68, "to": 28, "article": "art. 32", "item": 19 },
+
+    { "commune": "Brezina",        "from": 69, "to": 32, "article": "art. 36", "item": 4 },
+    { "commune": "Ghassoul",       "from": 69, "to": 32, "article": "art. 36", "item": 5 },
+    { "commune": "Cheguig",        "from": 69, "to": 32, "article": "art. 36", "item": 11 },
+
+    { "commune": "Ain El Orak",    "from": 32, "to": 69, "article": "art. 52 bis 20", "item": 2 },
+    { "commune": "El Bnoud",       "from": 32, "to": 69, "article": "art. 52 bis 20", "item": 5 },
+    { "commune": "El Mehara",      "from": 32, "to": 69, "article": "art. 52 bis 20", "item": 6 }
+  ],
+  "expectedAfter": {
+    "$comment": "The commune count of each affected wilaya, as stated in the law's own article. Asserted by the script before it writes.",
+    "28": 24,
+    "32": 15,
+    "68": 23,
+    "69": 7,
+    "dairaTotal": 558,
+    "dairaTotalNote": "566 before. The eight daira entries that were split across a wilaya boundary by these misplacements collapse into four once every commune sits in the wilaya the law puts it in. The daira layer is NOT defined by Loi 26-06 -- it comes from the pre-2025 structure -- so each commune keeps its daira name and the merge is a consequence, not a choice."
+  }
+}

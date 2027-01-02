@@ -26,11 +26,11 @@ code,wilaya_num,nom_ar,nom_fr,nom_en,nb_dairas,nb_communes
 25,25,قسنطينة,Constantine,Constantine,6,12
 26,26,المدية,Medea,Medea,13,43
 27,27,مستغانم,Mostaganem,Mostaganem,10,32
-28,28,المسيلة,M'Sila,M'Sila,9,24
+28,28,المسيلة,M'Sila,M'Sila,7,24
 29,29,معسكر,Mascara,Mascara,16,47
 30,30,ورقلة,Ouargla,Ouargla,5,8
 31,31,وهران,Oran,Oran,9,26
-32,32,البيض,El Bayadh,El Bayadh,8,15
+32,32,البيض,El Bayadh,El Bayadh,6,15
 33,33,إليزي,Illizi,Illizi,2,4
 34,34,برج بوعريريج,Bordj Bou Arreridj,Bordj Bou Arreridj,10,34
 35,35,بومرداس,Boumerdes,Boumerdes,9,32
@@ -66,5 +66,5 @@ code,wilaya_num,nom_ar,nom_fr,nom_en,nb_dairas,nb_communes
 65,65,عين وسارة,Ain Oussara,Ain Oussara,4,10
 66,66,مسعد,Messaad,Messaad,2,8
 67,67,قصر البخاري,Ksar El Boukhari,Ksar El Boukhari,6,21
-68,68,بوسعادة,Bou Saada,Bou Saada,11,23
-69,69,الأبيض سيدي الشيخ,El Abiodh Sidi Cheikh,El Abiodh Sidi Cheikh,5,7
+68,68,بوسعادة,Bou Saada,Bou Saada,9,23
+69,69,الأبيض سيدي الشيخ,El Abiodh Sidi Cheikh,El Abiodh Sidi Cheikh,3,7

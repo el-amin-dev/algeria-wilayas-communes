@@ -24,7 +24,7 @@ export const SOURCE_LAW = "Loi 26-06 du 4 avril 2026, JO n°25; décret préside
 export const LAST_VERIFIED = "2027-01-02";
 
 export const WILAYA_COUNT = 69;
-export const DAIRA_COUNT = 566;
+export const DAIRA_COUNT = 558;
 export const COMMUNE_COUNT = 1541;
 export const POSTAL_CODE_COUNT = 1493;
 

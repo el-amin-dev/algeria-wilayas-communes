@@ -1,6 +1,6 @@
 # Data provenance
 
-Where the 69 wilayas, 566 daïras and 1541 communes came from, what has been verified and
+Where the 69 wilayas, 558 daïras and 1541 communes came from, what has been verified and
 when, and — stated openly rather than hidden — exactly what is missing.
 
 Companion documents: [`DATA_POLICY.md`](DATA_POLICY.md) (versioning),
@@ -299,7 +299,7 @@ The dataset's own note on how the hierarchy was reassembled around them, quoted 
 > 69 nouvelles wilayas. Une daira scindee par la reforme apparait sous chaque wilaya
 > concernee."*
 
-That is why a daïra name can legitimately appear under more than one wilaya: 566
+That is why a daïra name can legitimately appear under more than one wilaya: 558
 (wilaya, daïra) pairs carry only 545 distinct names, because the reform split some daïras
 across new wilaya boundaries. `El Marsa` appears under 2, 16 and 21; `Ain Bessem` under 10 and
 20.
@@ -458,7 +458,7 @@ library-assigned, not official. What that does and does not promise is set out i
 | Claim | Value | Pinned by |
 |---|---|---|
 | Wilayas | 69 | build assertion; `WILAYA_COUNT`; `shared/validate.py` |
-| Daïras | 566 | build assertion; `DAIRA_COUNT` |
+| Daïras | 558 | build assertion; `DAIRA_COUNT` |
 | Communes | 1541 | build assertion; `COMMUNE_COUNT` |
 | Communes with a postal code | 1493 | `POSTAL_CODE_COUNT`; `ground-truth.json` |
 | Communes without one | 27 | `MISSING_POSTAL_CODE_COUNT`; `COMMUNES_MISSING_POSTAL_CODE` |

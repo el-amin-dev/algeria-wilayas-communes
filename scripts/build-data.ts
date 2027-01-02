@@ -93,6 +93,24 @@ const OUTPUT_DIRS = [
   SQL_DIR_REL,
 ] as const;
 
+/**
+ * Files that live in an output directory but are NOT generated, and so must not
+ * be swept as orphans.
+ *
+ * There is exactly one, and it is deliberate. `loi-26-06-membership.json` holds
+ * the commune lists printed in the *Journal Officiel*, transcribed from the PDF
+ * -- it is evidence ABOUT the dataset, so generating it from the dataset would
+ * make it prove only that the dataset equals itself. That is precisely the
+ * circularity that let ADR-024's fourteen misplaced communes pass every gate.
+ *
+ * Declared here rather than moved out of `shared/fixtures/` so that the file
+ * sits beside the fixtures both test suites read, and so that anyone adding to
+ * this list has to say why.
+ */
+const HAND_MAINTAINED_OUTPUTS: ReadonlySet<string> = new Set([
+  `${FIXTURES_DIR_REL}/loi-26-06-membership.json`,
+]);
+
 /** Ground truth for the current dataset. Assertions 1, 3, 4 and 9 pin these. */
 const EXPECTED_WILAYA_COUNT = 69;
 // 566, not 591. Twenty-five invented daira containers have been removed by the
@@ -104,7 +122,12 @@ const EXPECTED_WILAYA_COUNT = 69;
 // Lower this only alongside a ledger entry. Every removal is cited, and A21-A24
 // fail the build if the data and the ledger disagree, so this number is not a
 // free parameter -- it is the ledger's arithmetic consequence.
-const EXPECTED_DAIRA_COUNT = 566;
+// 558, not 566. The eight daira entries that were double-counted -- each split
+// across a wilaya boundary purely BECAUSE fourteen communes sat in the wrong
+// wilaya -- collapse into four once every commune is where Loi 26-06 puts it.
+// A daira is counted once per wilaya it has communes in, and these four never
+// straddled a boundary. See ADR-024 and data/raw/commune-membership-corrections.json.
+const EXPECTED_DAIRA_COUNT = 558;
 const EXPECTED_COMMUNE_COUNT = 1541;
 
 /** Provenance, emitted into `meta.ts`. Bumped by hand per data release. */
@@ -913,7 +936,8 @@ function findOrphans(outputs: readonly Output[]): string[] {
     }
     for (const entry of entries) {
       const relPath = `${dirRel}/${entry}`;
-      if (!expected.has(relPath)) orphans.push(`${relPath} (orphan — no longer generated)`);
+      if (expected.has(relPath) || HAND_MAINTAINED_OUTPUTS.has(relPath)) continue;
+      orphans.push(`${relPath} (orphan — no longer generated)`);
     }
   }
   return orphans;
@@ -1399,6 +1423,14 @@ function buildFacts(model: Model, corrections: readonly CorrectionEntry[]): Reco
       // Pinned so that "a postal code can map to more than one commune, so this
       // returns an array" keeps a measured bound behind it.
       maxCommunesPerCode: sharedCodes.length === 0 ? 1 : Math.max(...perCode.values()),
+    },
+    // The record total and the search-key counts are documented constantly --
+    // "all 2176 records", "4352 keys", "1347 of them duplicates" -- and all
+    // three were wrong. The first two because the daira count changed (ADR-024);
+    // the third was wrong BEFORE that, at 1347 against an actual 1297, which no
+    // gate had a claim pattern for. They are facts now.
+    records: {
+      total: model.wilayas.length + model.dairas.length + model.communes.length,
     },
     corrections: {
       total: corrections.length,

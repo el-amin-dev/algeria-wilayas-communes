@@ -1,6 +1,6 @@
 # algeria-wilayas-communes
 
-Algeria's administrative divisions as data: 69 wilayas, 566 daïras, 1541 communes, each with
+Algeria's administrative divisions as data: 69 wilayas, 558 daïras, 1541 communes, each with
 Arabic, French and English names plus a postal code where one is published. Current as of the
 2026 reform (Loi 26-06). Ships as raw JSON in the repo, as an npm package, and as a PyPI
 package — same name, same records, same ids. Of the 1541 communes, 1493 carry a postal code
@@ -36,7 +36,7 @@ Bulk formats, for anyone who is not installing a package — **not** in the npm 
 from the repo and jsDelivr:
 
     exports/csv/wilayas.csv    69 rows
-    exports/csv/dairas.csv     566 rows
+    exports/csv/dairas.csv     558 rows
     exports/csv/communes.csv   1541 rows
     exports/sql/schema.sql     CREATE TABLE wilaya / daira / commune
     exports/sql/algeria.sql    the INSERTs, one transaction; run schema.sql first

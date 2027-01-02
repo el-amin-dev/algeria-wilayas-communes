@@ -78,7 +78,7 @@ def get_wilayas() -> list[dict[str, Any]]:
 
 
 def get_dairas() -> list[dict[str, Any]]:
-    """Deprecated. Flat list of the 566 daires, in v1 dict shape.
+    """Deprecated. Flat list of the 558 daires, in v1 dict shape.
 
     Note the frozen quirk: a daira row has **8** fields and carries no
     ``wilaya_ar``, while a commune row has 12 and does. That asymmetry is an
@@ -87,7 +87,7 @@ def get_dairas() -> list[dict[str, Any]]:
 
     Example:
         >>> len(get_dairas())
-        566
+        558
         >>> "wilaya_ar" in get_dairas()[0]
         False
     """

@@ -36,15 +36,15 @@ const EXPECTED_WILAYA_CODES: number[] = Array.from({ length: 69 }, (_, i) => i +
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("counts", () => {
-  it("has 69 wilayas, 566 daïras and 1541 communes", () => {
+  it("has 69 wilayas, 558 daïras and 1541 communes", () => {
     expect(WILAYAS).toHaveLength(69);
-    expect(DAIRAS).toHaveLength(566);
+    expect(DAIRAS).toHaveLength(558);
     expect(COMMUNES).toHaveLength(1541);
   });
 
   it("sums the denormalized counters back to the record counts", () => {
     expect(WILAYAS.reduce((n, w) => n + w.communeCount, 0)).toBe(1541);
-    expect(WILAYAS.reduce((n, w) => n + w.dairaCount, 0)).toBe(566);
+    expect(WILAYAS.reduce((n, w) => n + w.dairaCount, 0)).toBe(558);
     expect(DAIRAS.reduce((n, d) => n + d.communeCount, 0)).toBe(1541);
   });
 
@@ -123,14 +123,14 @@ describe("postal codes", () => {
 });
 
 describe("uniqueness", () => {
-  it("mints 566 unique daira ids and 1541 unique commune ids", () => {
-    expect(new Set<string>(DAIRAS.map((d) => d.id)).size).toBe(566);
+  it("mints 558 unique daira ids and 1541 unique commune ids", () => {
+    expect(new Set<string>(DAIRAS.map((d) => d.id)).size).toBe(558);
     expect(new Set<string>(COMMUNES.map((c) => c.id)).size).toBe(1541);
   });
 
   it("has unique (wilaya, name) composite keys — this is what makes the ids safe", () => {
     expect(new Set<string>(COMMUNES.map((c) => `${c.wilaya}|${c.name.fr}`)).size).toBe(1541);
-    expect(new Set<string>(DAIRAS.map((d) => `${d.wilaya}|${d.name.fr}`)).size).toBe(566);
+    expect(new Set<string>(DAIRAS.map((d) => `${d.wilaya}|${d.name.fr}`)).size).toBe(558);
   });
 
   it("does NOT have unique bare names — 38 commune names repeat across wilayas", () => {
@@ -145,7 +145,7 @@ describe("uniqueness", () => {
     expect([...occurrences.values()].filter((n) => n > 1)).toHaveLength(38);
   });
 
-  it("has 545 distinct daira names for 566 daïras", () => {
+  it("has 545 distinct daira names for 558 daïras", () => {
     expect(new Set<string>(DAIRAS.map((d) => d.name.fr)).size).toBe(545);
   });
 
@@ -208,7 +208,7 @@ describe("provenance", () => {
 
   it("exports the five count constants, and they agree with the arrays", () => {
     expect(WILAYA_COUNT).toBe(69);
-    expect(DAIRA_COUNT).toBe(566);
+    expect(DAIRA_COUNT).toBe(558);
     expect(COMMUNE_COUNT).toBe(1541);
     expect(POSTAL_CODE_COUNT).toBe(1493);
     expect(MISSING_POSTAL_CODE_COUNT).toBe(48);

@@ -302,15 +302,13 @@ daira_id,code,wilaya_num,nom_ar,nom_fr,nom_en,nb_communes
 27-achaacha,27,27,عشعاشة,Achaacha,Achaacha,4
 27-bouguirat,27,27,بوقيراط,Bouguirat,Bouguirat,4
 27-mesra,27,27,ماسرة,Mesra,Mesra,4
-28-chellal,28,28,شلال,Chellal,Chellal,3
+28-chellal,28,28,شلال,Chellal,Chellal,4
 28-magra,28,28,مقرة,Magra,Magra,5
 28-sidi-aissa,28,28,سيدي عيسى,Sidi Aissa,Sidi Aissa,3
-28-ain-el-hadjel,28,28,عين الحجل,Ain El Hadjel,Ain El Hadjel,1
-28-djebel-messaad,28,28,جبل مساعد,Djebel Messaad,Djebel Messaad,1
+28-ain-el-hadjel,28,28,عين الحجل,Ain El Hadjel,Ain El Hadjel,2
 28-msila,28,28,المسيلة,M'sila,M'sila,1
 28-hammam-dalaa,28,28,حمام الضلعة,Hammam Dalaa,Hammam Dalaa,4
-28-ouled-derradj,28,28,أولاد دراج,Ouled Derradj,Ouled Derradj,3
-28-khoubana,28,28,خبانة,Khoubana,Khoubana,3
+28-ouled-derradj,28,28,أولاد دراج,Ouled Derradj,Ouled Derradj,5
 29-oued-el-abtal,29,29,وادي الأبطال,Oued El Abtal,Oued El Abtal,3
 29-mohammadia,29,29,المحمدية,Mohammadia,Mohammadia,6
 29-tighennif,29,29,تيغنيف,Tighennif,Tighennif,3
@@ -341,14 +339,12 @@ daira_id,code,wilaya_num,nom_ar,nom_fr,nom_en,nb_communes
 31-ain-turk,31,31,عين الترك,Ain Turk,Ain Turk,4
 31-oued-tlelat,31,31,وادي تليلات,Oued Tlelat,Oued Tlelat,4
 31-boutlelis,31,31,بوتليليس,Boutlelis,Boutlelis,3
-32-labiodh-sidi-cheikh,32,32,الأبيض سيدي الشيخ,Labiodh Sidi Cheikh,Labiodh Sidi Cheikh,2
-32-brezina,32,32,بريزينة,Brezina,Brezina,1
+32-brezina,32,32,بريزينة,Brezina,Brezina,3
 32-boualem,32,32,بوعلام,Boualem,Boualem,4
 32-sidi-ameur,32,32,سيدي عامر,Sidi Ameur,Sidi Ameur,1
 32-bougtoub,32,32,بوقطب,Bougtoub,Bougtoub,3
 32-el-bayadh,32,32,البيض,El Bayadh,El Bayadh,1
-32-rogassa,32,32,رقاصة,Rogassa,Rogassa,2
-32-chellala,32,32,شلالة,Chellala,Chellala,1
+32-rogassa,32,32,رقاصة,Rogassa,Rogassa,3
 33-in-amenas,33,33,إن أمناس,In Amenas,In Amenas,3
 33-illizi,33,33,إيليزي,Illizi,Illizi,1
 34-el-hamadia,34,34,الحمادية,El Hamadia,El Hamadia,4
@@ -549,7 +545,6 @@ daira_id,code,wilaya_num,nom_ar,nom_fr,nom_en,nb_communes
 67-ain-boucif,67,67,عين بوسيف,Ain Boucif,Ain Boucif,5
 67-chellalat-el-adhaoura,67,67,شلالة العذاورة,Chellalat El Adhaoura,Chellalat El Adhaoura,4
 67-aziz,67,67,عزيز,Aziz,Aziz,3
-68-ain-el-hadjel,68,68,عين الحجل,Ain El Hadjel,Ain El Hadjel,1
 68-bousaada,68,68,بوسعادة,Bousaada,Bousaada,3
 68-ouled-sidi-brahim,68,68,أولاد سيدي ابراهيم,Ouled Sidi Brahim,Ouled Sidi Brahim,2
 68-sidi-ameur,68,68,سيدي عامر,Sidi Ameur,Sidi Ameur,2
@@ -557,11 +552,8 @@ daira_id,code,wilaya_num,nom_ar,nom_fr,nom_en,nb_communes
 68-ain-el-melh,68,68,عين الملح,Ain El Melh,Ain El Melh,4
 68-sidi-mhamed,68,68,سيدي امحمد,Sidi M'hamed,Sidi M'hamed,1
 68-medjedel,68,68,امجدل,Medjedel,Medjedel,2
-68-djebel-messaad,68,68,جبل مساعد,Djebel Messaad,Djebel Messaad,1
-68-ouled-derradj,68,68,أولاد دراج,Ouled Derradj,Ouled Derradj,2
-68-chellal,68,68,شلال,Chellal,Chellal,1
-69-brezina,69,69,بريزينة,Brezina,Brezina,2
-69-labiodh-sidi-cheikh,69,69,الأبيض سيدي الشيخ,Labiodh Sidi Cheikh,Labiodh Sidi Cheikh,2
+68-djebel-messaad,68,68,جبل مساعد,Djebel Messaad,Djebel Messaad,2
+68-khoubana,68,68,خبانة,Khoubana,Khoubana,3
+69-labiodh-sidi-cheikh,69,69,الأبيض سيدي الشيخ,Labiodh Sidi Cheikh,Labiodh Sidi Cheikh,4
 69-boussemghoun,69,69,بوسمغون,Boussemghoun,Boussemghoun,1
-69-rogassa,69,69,رقاصة,Rogassa,Rogassa,1
-69-chellala,69,69,شلالة,Chellala,Chellala,1
+69-chellala,69,69,شلالة,Chellala,Chellala,2

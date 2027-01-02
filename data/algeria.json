@@ -13,7 +13,7 @@
   "reforme": "69 wilayas (Loi 26-06, 2025/2026)",
   "hierarchie": "pays > wilaya > daira > commune",
   "nb_wilayas": 69,
-  "nb_dairas": 566,
+  "nb_dairas": 558,
   "nb_communes": 1541,
   "codes_postaux_renseignes": 1493,
   "codes_postaux_manquants": 48,
@@ -8054,7 +8054,7 @@
       "nom_ar": "المسيلة",
       "nom_fr": "M'Sila",
       "nom_en": "M'Sila",
-      "nb_dairas": 9,
+      "nb_dairas": 7,
       "nb_communes": 24,
       "dairas": [
         {
@@ -8079,9 +8079,15 @@
               "nom_fr": "Khettouti Sed-El-Jir",
               "nom_en": "Khettouti Sed-El-Jir",
               "code_postal": "28056"
+            },
+            {
+              "nom_ar": "معاريف",
+              "nom_fr": "Maarif",
+              "nom_en": "Maarif",
+              "code_postal": "28041"
             }
           ],
-          "nb_communes": 3
+          "nb_communes": 4
         },
         {
           "nom_ar": "مقرة",
@@ -8157,23 +8163,15 @@
               "nom_fr": "Ain El Hadjel",
               "nom_en": "Ain El Hadjel",
               "code_postal": "28003"
-            }
-          ],
-          "nb_communes": 1
-        },
-        {
-          "nom_ar": "جبل مساعد",
-          "nom_fr": "Djebel Messaad",
-          "nom_en": "Djebel Messaad",
-          "communes": [
+            },
             {
-              "nom_ar": "جبل مساعد",
-              "nom_fr": "Djebel Messaad",
-              "nom_en": "Djebel Messaad",
-              "code_postal": "28024"
+              "nom_ar": "سيدي هجرس",
+              "nom_fr": "Sidi Hadjeres",
+              "nom_en": "Sidi Hadjeres",
+              "code_postal": "28036"
             }
           ],
-          "nb_communes": 1
+          "nb_communes": 2
         },
         {
           "nom_ar": "المسيلة",
@@ -8243,35 +8241,21 @@
               "nom_fr": "Ouled Addi Guebala",
               "nom_en": "Ouled Addi Guebala",
               "code_postal": "28021"
-            }
-          ],
-          "nb_communes": 3
-        },
-        {
-          "nom_ar": "خبانة",
-          "nom_fr": "Khoubana",
-          "nom_en": "Khoubana",
-          "communes": [
-            {
-              "nom_ar": "الحوامد",
-              "nom_fr": "El Houamed",
-              "nom_en": "El Houamed",
-              "code_postal": null
             },
             {
-              "nom_ar": "خبانة",
-              "nom_fr": "Khoubana",
-              "nom_en": "Khoubana",
-              "code_postal": "28030"
+              "nom_ar": "المعاضيد",
+              "nom_fr": "Maadid",
+              "nom_en": "Maadid",
+              "code_postal": "28011"
             },
             {
-              "nom_ar": "مسيف",
-              "nom_fr": "M'cif",
-              "nom_en": "M'cif",
-              "code_postal": "28029"
+              "nom_ar": "المطارفة",
+              "nom_fr": "M'tarfa",
+              "nom_en": "M'tarfa",
+              "code_postal": "01033"
             }
           ],
-          "nb_communes": 3
+          "nb_communes": 5
         }
       ]
     },
@@ -9040,29 +9024,9 @@
       "nom_ar": "البيض",
       "nom_fr": "El Bayadh",
       "nom_en": "El Bayadh",
-      "nb_dairas": 8,
+      "nb_dairas": 6,
       "nb_communes": 15,
       "dairas": [
-        {
-          "nom_ar": "الأبيض سيدي الشيخ",
-          "nom_fr": "Labiodh Sidi Cheikh",
-          "nom_en": "Labiodh Sidi Cheikh",
-          "communes": [
-            {
-              "nom_ar": "عين العراك",
-              "nom_fr": "Ain El Orak",
-              "nom_en": "Ain El Orak",
-              "code_postal": "32019"
-            },
-            {
-              "nom_ar": "البنود",
-              "nom_fr": "El Bnoud",
-              "nom_en": "El Bnoud",
-              "code_postal": "32025"
-            }
-          ],
-          "nb_communes": 2
-        },
         {
           "nom_ar": "بريزينة",
           "nom_fr": "Brezina",
@@ -9073,9 +9037,21 @@
               "nom_fr": "Krakda",
               "nom_en": "Krakda",
               "code_postal": "32027"
+            },
+            {
+              "nom_ar": "بريزينة",
+              "nom_fr": "Brezina",
+              "nom_en": "Brezina",
+              "code_postal": "32002"
+            },
+            {
+              "nom_ar": "الغاسول",
+              "nom_fr": "Ghassoul",
+              "nom_en": "Ghassoul",
+              "code_postal": "32017"
             }
           ],
-          "nb_communes": 1
+          "nb_communes": 3
         },
         {
           "nom_ar": "بوعلام",
@@ -9179,23 +9155,15 @@
               "nom_fr": "Kef El Ahmar",
               "nom_en": "Kef El Ahmar",
               "code_postal": "32013"
-            }
-          ],
-          "nb_communes": 2
-        },
-        {
-          "nom_ar": "شلالة",
-          "nom_fr": "Chellala",
-          "nom_en": "Chellala",
-          "communes": [
+            },
             {
-              "nom_ar": "المحرة",
-              "nom_fr": "El Mehara",
-              "nom_en": "El Mehara",
-              "code_postal": "32024"
+              "nom_ar": "الشقيق",
+              "nom_fr": "Cheguig",
+              "nom_en": "Cheguig",
+              "code_postal": "32022"
             }
           ],
-          "nb_communes": 1
+          "nb_communes": 3
         }
       ]
     },
@@ -14232,23 +14200,9 @@
       "nom_ar": "بوسعادة",
       "nom_fr": "Bou Saada",
       "nom_en": "Bou Saada",
-      "nb_dairas": 11,
+      "nb_dairas": 9,
       "nb_communes": 23,
       "dairas": [
-        {
-          "nom_ar": "عين الحجل",
-          "nom_fr": "Ain El Hadjel",
-          "nom_en": "Ain El Hadjel",
-          "communes": [
-            {
-              "nom_ar": "سيدي هجرس",
-              "nom_fr": "Sidi Hadjeres",
-              "nom_en": "Sidi Hadjeres",
-              "code_postal": "28036"
-            }
-          ],
-          "nb_communes": 1
-        },
         {
           "nom_ar": "بوسعادة",
           "nom_fr": "Bousaada",
@@ -14423,43 +14377,41 @@
               "nom_fr": "Slim",
               "nom_en": "Slim",
               "code_postal": "28037"
-            }
-          ],
-          "nb_communes": 1
-        },
-        {
-          "nom_ar": "أولاد دراج",
-          "nom_fr": "Ouled Derradj",
-          "nom_en": "Ouled Derradj",
-          "communes": [
-            {
-              "nom_ar": "المعاضيد",
-              "nom_fr": "Maadid",
-              "nom_en": "Maadid",
-              "code_postal": "28011"
             },
             {
-              "nom_ar": "المطارفة",
-              "nom_fr": "M'tarfa",
-              "nom_en": "M'tarfa",
-              "code_postal": "01033"
+              "nom_ar": "جبل مساعد",
+              "nom_fr": "Djebel Messaad",
+              "nom_en": "Djebel Messaad",
+              "code_postal": "28024"
             }
           ],
           "nb_communes": 2
         },
         {
-          "nom_ar": "شلال",
-          "nom_fr": "Chellal",
-          "nom_en": "Chellal",
+          "nom_ar": "خبانة",
+          "nom_fr": "Khoubana",
+          "nom_en": "Khoubana",
           "communes": [
             {
-              "nom_ar": "معاريف",
-              "nom_fr": "Maarif",
-              "nom_en": "Maarif",
-              "code_postal": "28041"
+              "nom_ar": "الحوامد",
+              "nom_fr": "El Houamed",
+              "nom_en": "El Houamed",
+              "code_postal": null
+            },
+            {
+              "nom_ar": "خبانة",
+              "nom_fr": "Khoubana",
+              "nom_en": "Khoubana",
+              "code_postal": "28030"
+            },
+            {
+              "nom_ar": "مسيف",
+              "nom_fr": "M'cif",
+              "nom_en": "M'cif",
+              "code_postal": "28029"
             }
           ],
-          "nb_communes": 1
+          "nb_communes": 3
         }
       ]
     },
@@ -14469,29 +14421,9 @@
       "nom_ar": "الأبيض سيدي الشيخ",
       "nom_fr": "El Abiodh Sidi Cheikh",
       "nom_en": "El Abiodh Sidi Cheikh",
-      "nb_dairas": 5,
+      "nb_dairas": 3,
       "nb_communes": 7,
       "dairas": [
-        {
-          "nom_ar": "بريزينة",
-          "nom_fr": "Brezina",
-          "nom_en": "Brezina",
-          "communes": [
-            {
-              "nom_ar": "بريزينة",
-              "nom_fr": "Brezina",
-              "nom_en": "Brezina",
-              "code_postal": "32002"
-            },
-            {
-              "nom_ar": "الغاسول",
-              "nom_fr": "Ghassoul",
-              "nom_en": "Ghassoul",
-              "code_postal": "32017"
-            }
-          ],
-          "nb_communes": 2
-        },
         {
           "nom_ar": "الأبيض سيدي الشيخ",
           "nom_fr": "Labiodh Sidi Cheikh",
@@ -14508,9 +14440,21 @@
               "nom_fr": "Arbaouat",
               "nom_en": "Arbaouat",
               "code_postal": "32005"
+            },
+            {
+              "nom_ar": "عين العراك",
+              "nom_fr": "Ain El Orak",
+              "nom_en": "Ain El Orak",
+              "code_postal": "32019"
+            },
+            {
+              "nom_ar": "البنود",
+              "nom_fr": "El Bnoud",
+              "nom_en": "El Bnoud",
+              "code_postal": "32025"
             }
           ],
-          "nb_communes": 2
+          "nb_communes": 4
         },
         {
           "nom_ar": "بوسمغون",
@@ -14527,20 +14471,6 @@
           "nb_communes": 1
         },
         {
-          "nom_ar": "رقاصة",
-          "nom_fr": "Rogassa",
-          "nom_en": "Rogassa",
-          "communes": [
-            {
-              "nom_ar": "الشقيق",
-              "nom_fr": "Cheguig",
-              "nom_en": "Cheguig",
-              "code_postal": "32022"
-            }
-          ],
-          "nb_communes": 1
-        },
-        {
           "nom_ar": "شلالة",
           "nom_fr": "Chellala",
           "nom_en": "Chellala",
@@ -14550,9 +14480,15 @@
               "nom_fr": "Chellala",
               "nom_en": "Chellala",
               "code_postal": "32015"
+            },
+            {
+              "nom_ar": "المحرة",
+              "nom_fr": "El Mehara",
+              "nom_en": "El Mehara",
+              "code_postal": "32024"
             }
           ],
-          "nb_communes": 1
+          "nb_communes": 2
         }
       ]
     }

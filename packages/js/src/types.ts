@@ -258,7 +258,7 @@ export interface WilayaTree extends Wilaya {
  *
  * type AlgerName = NameOf<16>;
  * // → { readonly ar: "الجزائر"; readonly fr: "Alger"; readonly en: "Algiers" }
- * //   the one record in 2176 where `en` differs from `fr`
+ * //   the one record in 2168 where `en` differs from `fr`
  * ```
  *
  * @since 2.0.0

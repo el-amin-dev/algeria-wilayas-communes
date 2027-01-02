@@ -54,7 +54,7 @@ def test_get_wilaya_code_text_is_the_padded_form() -> None:
 
 
 def test_the_single_english_exonym() -> None:
-    """Wilaya 16 is the one record in 2176 where ``en`` differs from ``fr``."""
+    """Wilaya 16 is the one record in 2168 where ``en`` differs from ``fr``."""
     wilaya = get_wilaya(16)
     assert wilaya is not None
     assert wilaya.name.fr == "Alger"

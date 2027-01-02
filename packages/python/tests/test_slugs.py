@@ -111,14 +111,14 @@ def test_arabic_only_input_slugs_to_empty() -> None:
 
 
 def test_daira_ids_are_unique() -> None:
-    """566 ids, 0 collisions.
+    """558 ids, 0 collisions.
 
-    Only ``(wilaya, nom_fr)`` is unique — 566 daires share just 545 distinct
+    Only ``(wilaya, nom_fr)`` is unique — 558 daires share just 545 distinct
     names — so the wilaya prefix is what makes the id safe, not decoration.
     """
     ids = [d.id for d in get_dairas()]
-    assert len(ids) == 566
-    assert len(set(ids)) == 566
+    assert len(ids) == 558
+    assert len(set(ids)) == 558
 
 
 def test_commune_ids_are_unique() -> None:

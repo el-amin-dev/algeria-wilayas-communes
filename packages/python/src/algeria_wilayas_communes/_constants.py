@@ -23,19 +23,22 @@ __all__ = [
 ]
 
 #: Version of the *data*, bumped per data release - not the package version.
-DATA_VERSION = "2.0.0"
+DATA_VERSION = "3.0.0"
 
 #: The legal instrument these administrative boundaries come from.
-SOURCE_LAW = "Loi 26-06 du 4 avril 2026, JO n°25"
+SOURCE_LAW = (
+    "Loi 26-06 du 4 avril 2026, JO n°25; "
+    "décret présidentiel 26-206 du 25 mai 2026, JO n°40"
+)
 
 #: The date the dataset was last checked against its sources.
 #:
 #: An ISO ``YYYY-MM-DD`` string, deliberately NOT a ``date``: dates are not
 #: JSON-serializable in a config dump, and a ``date`` object buys nothing here.
-LAST_VERIFIED = "2026-07-20"
+LAST_VERIFIED = "2027-01-02"
 
 WILAYA_COUNT = 69
-DAIRA_COUNT = 566
+DAIRA_COUNT = 558
 COMMUNE_COUNT = 1541
 POSTAL_CODE_COUNT = 1493
 
