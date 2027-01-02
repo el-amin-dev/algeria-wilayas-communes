@@ -46,6 +46,11 @@ const STATE_MODULES = [
   ["indexes", "indexes.ts", "__indexState"],
   ["search", "search.ts", "__searchState"],
   ["asof", "asof.ts", "__asOfState"],
+  // Split out of asof.ts by the root tree-shaking fix: a single hook covering
+  // all five asOf structures would have to import this module from asof.ts,
+  // re-linking the commune array to getWilayas and undoing that fix. Both hooks
+  // are read here for the same reason tests/import-purity.test.ts merges them.
+  ["asof-records", "asof-records.ts", "__asOfRecordsState"],
   ["reform", "reform.ts", "__reformState"],
   ["legacy", "legacy/project.ts", "__legacyState"],
   ["tier:wilayas", "tiers/wilayas.ts", "__wilayaTierState"],
