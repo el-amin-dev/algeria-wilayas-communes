@@ -24,9 +24,9 @@ import subprocess
 from typing import Any
 
 import pytest
-from conftest import REPO_ROOT, load_fixture
 
 from algeria_wilayas_communes import get_communes, get_dairas, search
+from conftest import REPO_ROOT, load_fixture
 
 JS_BUNDLE = REPO_ROOT / "packages" / "js" / "dist" / "index.cjs"
 

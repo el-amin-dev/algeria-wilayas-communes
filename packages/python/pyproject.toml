@@ -144,3 +144,19 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 # line that mentions a letter.
 ignore = ["RUF001", "RUF002", "RUF003"]
 
+[tool.ruff.lint.isort]
+# Stated rather than inferred, because the inference is not stable across the
+# two ways this package gets linted. Ruff decides first-party by looking for the
+# module under its `src` paths, which default to the directory holding this
+# file. `algeria_wilayas_communes` lives under `src/`, which is not one of them,
+# so it is classified by whether it is INSTALLED in the environment doing the
+# linting -- third-party when it is. `conftest.py` sits beside this file, so it
+# is first-party, and third-party sorts first: ruff then wants the conftest
+# import moved below the package imports.
+#
+# Locally that ordering passed and in CI it failed, on the same source, because
+# the two environments resolve `algeria_wilayas_communes` differently. Naming
+# both as first-party makes the order the same everywhere, and alphabetical
+# within the group, which is the order the files already use.
+known-first-party = ["algeria_wilayas_communes", "conftest"]
+
